@@ -756,8 +756,8 @@ function loadWallet() {
 function paintWallet() {
   if (!WALLET) return;
   $('homeSub').innerHTML = `<b class="coin">${fmtN(WALLET.coins)}</b> pièces`;
-  if (WALLET.daily && !store.get('chaumiere-geoquiz-daily-' + dayKey())) { $('dailyP').textContent = 'Tu as déjà fait le défi aujourd’hui. Touche pour voir le classement.'; $('daily').querySelector('.go').textContent = 'Classement'; }
-  if (!WALLET.daily && !store.get('chaumiere-geoquiz-daily-' + dayKey())) $('dailyP').textContent = 'Sept questions mêlées, les mêmes pour toute la salle · 500 à 800 pièces à gagner.';
+  if (WALLET.daily && !store.get(dailyKey())) { $('dailyP').textContent = 'Tu as déjà fait le défi aujourd’hui. Touche pour voir le classement.'; $('daily').querySelector('.go').textContent = 'Classement'; }
+  if (!WALLET.daily && !store.get(dailyKey())) $('dailyP').textContent = 'Sept questions mêlées, les mêmes pour toute la salle · 500 à 800 pièces à gagner.';
 }
 function showCoins(n) {
   $('fCoins').innerHTML = n > 0 ? `<b>+${fmtN(n)}</b> pièces` : 'Pas de pièces pour cette partie';
@@ -1147,6 +1147,8 @@ function bfs(a) { const g = graph(), d = { [a]: 0 }, q = [a]; while (q.length) {
 let SES = null, raf = 0, t0 = 0, locked = false, zoomed = false;
 const sel = { game: 'geo', level: 'facile', format: 'normal', cat: {}, multi: 'duel' };
 const DAILY_MIX = ['geo', 'flag', 'cap', 'neighbor', 'cmp', 'world', 'culture', 'touch', 'place', 'hdate', 'chrono', 'hplace'];
+/* le défi du jour change d'une salle à l'autre (graine et « déjà fait » propres à la salle) */
+function dailyKey() { return 'chaumiere-geoquiz-daily-' + (ROOM ? ROOM + '-' : '') + dayKey(); }
 function dayKey(d = new Date()) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 /* Ordre des jeux d'un mélange : chaque jeu revient à tour de rôle, dans un ordre tiré au sort (le même chez tous, via la graine) */
 function mixSeq(ids, n) { const out = []; while (out.length < n) { let b = shuf(ids); if (out.length && b[0] === out[out.length - 1] && b.length > 1) b.push(b.shift()); out.push(...b); } return out.slice(0, n); }
@@ -1789,7 +1791,7 @@ async function startDefi() {
 }
 
 /* ================= Fin ================= */
-const bestKey = () => SES.daily ? 'chaumiere-geoquiz-daily-' + dayKey() : `chaumiere-geoquiz-${SES.game}-${SES.level}-${SES.format}-${SES.cat || ''}`;
+const bestKey = () => SES.daily ? dailyKey() : `chaumiere-geoquiz-${SES.game}-${SES.level}-${SES.format}-${SES.cat || ''}`;
 function recapHTML(log) {
   return log.map(l => {
     const q = l.q;
@@ -1914,14 +1916,14 @@ function renderHome() {
   requestAnimationFrame(() => go(page)); setTimeout(() => go(page), 150);
   $('homeSub').textContent = `${GAMES.filter(g => !g.parent).length} jeux · réponds vite`;
   renderOnline(); loadOnline(); loadWallet();
-  const d = new Date(), done = store.get('chaumiere-geoquiz-daily-' + dayKey());
+  const d = new Date(), done = store.get(dailyKey());
   $('dailyT').textContent = 'Défi du ' + d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   $('dailyP').textContent = done ? `Ton score du jour : ${done} pts. Touche pour voir le classement.` : 'Sept questions mêlées, les mêmes pour tout le groupe aujourd’hui.';
   $('daily').querySelector('.go').textContent = done ? 'Classement' : 'Jouer';
 }
 /* Défi du jour déjà fait : le classement de la salle, sans avoir à rejouer */
 function openDailyBoard() {
-  const done = store.get('chaumiere-geoquiz-daily-' + dayKey());
+  const done = store.get(dailyKey());
   const title = 'Défi du ' + new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
   const replay = `<button class="ghost" data-act="replayDaily">Rejouer pour s’entraîner</button>`;
   const mine = done ? `<p class="boardT">Ton score : <b>${done} pts</b> (seule ta première partie compte)</p>` : '';
@@ -2094,9 +2096,9 @@ async function startSel() {
 }
 $('again').addEventListener('click', () => { if (SES && SES.online && $('again').dataset.rematch) return askRematch(); if (SES.online) { const m = MP.match || {}; mpClose(); openDefi({ ids: SES.game === 'mix' ? (m.cat || '').split('.') : [SES.game], level: SES.level, kind: SES.mode === 'duel' ? 'duel' : SES.rules === 'elim' ? 'elim' : 'points', n: m.n && m.n <= 15 ? m.n : DF.n }); return; } if (SES.daily) startDaily(); else startSel(); });
 // défi déjà fait (sur ce téléphone, ou ailleurs d'après les pièces du jour) : le classement d'abord
-$('daily').addEventListener('click', () => store.get('chaumiere-geoquiz-daily-' + dayKey()) || (WALLET && WALLET.daily) ? openDailyBoard() : startDaily());
+$('daily').addEventListener('click', () => store.get(dailyKey()) || (WALLET && WALLET.daily) ? openDailyBoard() : startDaily());
 function startDaily() {
-  const k = dayKey(), seed = [...k].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261);
+  const k = (ROOM ? ROOM + ':' : '') + dayKey(), seed = [...k].reduce((h, ch) => Math.imul(h ^ ch.charCodeAt(0), 16777619), 2166136261);
   RNG = mulberry(seed ^ 0x9e3779b9);
   const mix = shuf(DAILY_MIX).slice(0, N);
   newSession({ daily: true, mix, game: 'mix', level: 'facile', format: 'normal', seed });
