@@ -12,7 +12,7 @@ export type Recent = { id: string; at: string; game: string; cat: string; rank: 
 export function winnerOf(m: DoneMatch): string | null {
   const r = ranking(m.rules, m.players, m.n).filter((x) => m.players.find((p) => p.user_id === x.user)?.answers.length);
   if (!r.length) return null;
-  if (r.length > 1 && (m.rules === "elim" ? r[0].out === r[1].out && r[0].score === r[1].score : r[0].score === r[1].score)) return null;
+  if (r.length > 1 && (m.rules !== "points" ? r[0].out === r[1].out && r[0].score === r[1].score : r[0].score === r[1].score)) return null;
   return r[0].user;
 }
 

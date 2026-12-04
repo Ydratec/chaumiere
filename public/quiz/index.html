@@ -784,6 +784,7 @@ const ICON_SWAP = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 2
 const ICON_UNDO = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>';
 const ICON_SHUFFLE = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4l10 12h4M3 18h4l3.5-4.2M14.5 10.2L17 6h4M18 3l3 3-3 3M18 15l3 3-3 3"/></svg>';
 const ICON_PODIUM = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M5 20v-6h4v6M10 20V8h4v12M15 20v-9h4v9"/></svg>';
+const ICON_STREAK = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.2 3 2.5 3-.5-3 0-5.5 0-8z"/></svg>';
 const ICON_OUT = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M9 9l6 6M15 9l-6 6"/></svg>';
 const ICON_PHONE = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg>';
 const jget = (k, d) => { try { return JSON.parse(store.get(k)) || d; } catch (e) { return d; } };
@@ -838,7 +839,9 @@ const THEMES = [
   { t: 'Culture et loisirs', c: '#C99BC4', lay: 't-rows', show: 3, demo: [3, 4, 2] },
 ];
 const FORMATS = { normal: { b: 'Normal', s: '7 questions' }, survie: { b: 'Survie', s: '1 erreur = fin' }, multi: { b: 'À plusieurs', s: 'En ligne ou à deux' } };
-const MULTIS = { duel: 'Duel en ligne', points: 'Partie · points', elim: 'Partie · élimination', local: 'Même téléphone' };
+const MULTIS = { duel: 'Duel en ligne', points: 'Partie · points', elim: 'Partie · élimination', survie: 'Partie · survie', local: 'Même téléphone' };
+/* En ligne, une erreur fait sortir : élimination (jusqu’au dernier) et survie (chacun jusqu’à sa première erreur) */
+const koRules = () => !!SES && (SES.rules === 'elim' || SES.rules === 'survie');
 const fmtY = e => (e.ap ? 'vers ' : '') + (e.y < 0 ? -e.y + ' av. J.-C.' : e.y);
 const byGame = Object.fromEntries(GAMES.map(g => [g.id, g]));
 
@@ -1163,7 +1166,7 @@ function newSession(opt) {
 }
 function makeQ(i) {
   const gid = SES.mix ? SES.mix[i] : SES.game;
-  const L = SES.format === 'survie' || SES.rules === 'elim' ? (i < 8 ? (SES.rules === 'elim' ? SES.level : 'facile') : 'expert') : SES.level;
+  const L = SES.format === 'survie' || koRules() ? (i < 8 ? (koRules() ? SES.level : 'facile') : 'expert') : SES.level;
   const q = GEN[gid](L, SES.used, SES.mix ? 'tout' : SES.cat);
   SES.used.add(q.key); q.gid = gid; return q;
 }
@@ -1176,12 +1179,12 @@ function begin() {
 function show(id) { for (const s of ['home', 'online', 'setup', 'lobby', 'play', 'hand', 'end']) $(s).hidden = s !== id; window.scrollTo(0, 0); }
 const qAt = i => { while (SES.qs.length <= i) SES.qs.push(makeQ(SES.qs.length)); return SES.qs[i]; };
 const curQ = () => qAt(SES.i);
-const isLast = () => SES.format !== 'survie' && SES.rules !== 'elim' && SES.i === SES.n - 1;
+const isLast = () => SES.format !== 'survie' && !koRules() && SES.i === SES.n - 1;
 
 function ask() {
   const q = curQ(), last = isLast();
   locked = false; zoomed = false; q.pin = SES.online ? SES.myColor : pinColor(); $('mpRev').className = '';
-  $('qn').innerHTML = SES.online ? (SES.rules === 'elim' ? `Question <b>${SES.i + 1}</b> · ${mpAlive(SES.i).length} en lice` : `Question <b>${SES.i + 1}</b> / ${SES.n}`) : SES.format === 'survie' ? `Question <b>${SES.i + 1}</b>` : `Question <b>${SES.i + 1}</b> / ${SES.n}` + (SES.format === 'duel' ? ` · ${esc(SES.names[SES.player - 1])}` : '');
+  $('qn').innerHTML = SES.online ? (SES.async && SES.rules === 'survie' ? `Question <b>${SES.i + 1}</b> · série de ${SES.i}` : koRules() ? `Question <b>${SES.i + 1}</b> · ${mpAlive(SES.i).length} en lice` : `Question <b>${SES.i + 1}</b> / ${SES.n}`) : SES.format === 'survie' ? `Question <b>${SES.i + 1}</b>` : `Question <b>${SES.i + 1}</b> / ${SES.n}` + (SES.format === 'duel' ? ` · ${esc(SES.names[SES.player - 1])}` : '');
   $('tag').textContent = last ? 'Points doublés' : '';
   $('tag').className = 'tag' + (last ? ' x2' : '');
   $('reveal').className = 'reveal'; $('reveal').textContent = ''; $('gain').className = 'gain'; $('hint').innerHTML = ''; $('unzoom').hidden = true; $('mres').hidden = true; $('tag').style.visibility = ''; CAMTOK = {}; duoBars();
@@ -1384,7 +1387,7 @@ function floatPts(el, txt, ko) {
   el.appendChild(f); setTimeout(() => f.remove(), 1400);
 }
 function duoBars(mine) {
-  const on = !!(SES && SES.online && MP.match && MP.match.rules !== 'elim' && mpPlayers().length === 2);
+  const on = !!(SES && SES.online && MP.match && MP.match.rules === 'points' && mpPlayers().length === 2);
   $('play').classList.toggle('duo', on);
   if (!on) return;
   // les barres partent du bas du chrono et longent les bords de l'appli (bords de l'écran sur téléphone)
@@ -1415,10 +1418,13 @@ function versusHTML(A, B, rows) {
   return `<div class="vh"><div class="p${A.total > B.total ? ' win' : ''}" style="--pc:${A.color}"><span>${esc(A.name)}</span><strong>${A.total}</strong></div><em>VS</em><div class="p r${B.total > A.total ? ' win' : ''}" style="--pc:${B.color}"><span>${esc(B.name)}</span><strong>${B.total}</strong></div></div>`
     + rows.map(r => `<div class="vr">${side(r.a, r.b, 'l', A.color)}<div class="t">${esc(r.t)}</div>${side(r.b, r.a, 'r', B.color)}</div>`).join('');
 }
+/* série : bonnes réponses d’affilée depuis la première question (même règle que streakOf dans match.ts) */
+function streakOf(p, max = Infinity) { let k = 0; while (k < max && p.answers.some(a => a.i === k && a.good)) k++; return k; }
 const mpPlayers = () => MP.players.map(p => ({ user_id: p.user_id, answers: p.answers || [], left: p.left_game, name: p.name, me: p.me }));
 function mpAlive(i) {
   // même règle que src/modules/quiz/match.ts (aliveAt)
   const ps = mpPlayers(); let alive = ps.filter(p => !p.left).map(p => p.user_id);
+  if (SES && SES.rules === 'survie') return alive.filter(u => streakOf(ps.find(p => p.user_id === u), i) >= i);
   if (!SES || SES.rules !== 'elim') return alive;
   for (let j = 0; j < i && alive.length > 1; j++) {
     const ok = alive.filter(u => ps.find(p => p.user_id === u).answers.some(a => a.i === j && a.good));
@@ -1464,6 +1470,7 @@ function sched() {
   if (now < t) return { phase: 'count', left: t - now };
   for (let i = 0; i < m.n; i++) {
     if (SES.rules === 'elim' && i > 0 && mpAlive(i).length <= 1) return { phase: 'done' };
+    if (SES.rules === 'survie' && i > 0 && !mpAlive(i).length) return { phase: 'done' }; // tout le monde s’est trompé
     const q = qAt(i), e = m.ends && m.ends[i] ? Date.parse(m.ends[i]) : Infinity;
     const end = Math.min(t + q.T * 1000, e);
     if (now < end) return { phase: 'q', i, start: t, end };
@@ -1495,7 +1502,7 @@ function mpTick() {
   }
   if (s.phase === 'rev') {
     if (!locked) forceTimeout();
-    if (MP.revI !== s.i) { MP.revI = s.i; mpReveal(s.i); mpLoad().catch(() => {}); if (mpAlive(s.i).includes(meId())) $('hint').textContent = SES.rules === 'elim' && !mpAlive(s.i + 1).includes(meId()) ? 'Éliminé !' : ''; }
+    if (MP.revI !== s.i) { MP.revI = s.i; mpReveal(s.i); mpLoad().catch(() => {}); if (mpAlive(s.i).includes(meId())) $('hint').textContent = koRules() && !mpAlive(s.i + 1).includes(meId()) ? (SES.rules === 'survie' ? `Fin de ta série : ${s.i} d’affilée` : 'Éliminé !') : ''; }
   }
 }
 function forceTimeout() {
@@ -1517,7 +1524,7 @@ function mpReveal(i) {
   // réponses de tous les joueurs à la question i, et punaises des autres sur les cartes
   const q = qAt(i), ps = mpPlayers(), aliveBefore = mpAlive(i), aliveAfter = mpAlive(i + 1);
   const chips = ps.filter(p => aliveBefore.includes(p.user_id) || p.answers.some(a => a.i === i)).map(p => {
-    const a = p.answers.find(a => a.i === i), out = SES.rules === 'elim' && aliveBefore.includes(p.user_id) && !aliveAfter.includes(p.user_id);
+    const a = p.answers.find(a => a.i === i), out = koRules() && aliveBefore.includes(p.user_id) && !aliveAfter.includes(p.user_id);
     return `<span class="${a ? (a.good ? 'ok' : 'ko') : 'ko'}${out ? ' out' : ''}"><i style="background:${colorOf(p.user_id)}"></i>${esc(p.name)}${p.me ? ' (toi)' : ''} · ${a ? (a.good ? '' : '× ') + '+' + a.pts : '—'}</span>`;
   });
   $('mpRev').innerHTML = chips.join(''); $('mpRev').className = 'on'; duoBars();
@@ -1533,9 +1540,10 @@ function mpReveal(i) {
 }
 function mpRanking() {
   const ps = mpPlayers(), n = MP.match.n, out = new Map(ps.map(p => [p.user_id, null]));
+  if (SES.rules === 'survie') ps.forEach(p => { const k = streakOf(p, n); out.set(p.user_id, k >= n ? null : k); });
   if (SES.rules === 'elim') for (let j = 0; j < n; j++) { const b = mpAlive(j), a = mpAlive(j + 1); b.filter(u => !a.includes(u)).forEach(u => out.set(u, j)); if (a.length <= 1) break; }
   return ps.map(p => ({ ...p, score: p.answers.reduce((t, a) => t + a.pts, 0), out: out.get(p.user_id) }))
-    .sort((a, b) => (SES.rules === 'elim' ? (b.out ?? Infinity) - (a.out ?? Infinity) : 0) || b.score - a.score);
+    .sort((a, b) => (koRules() ? (b.out ?? Infinity) - (a.out ?? Infinity) : 0) || b.score - a.score);
 }
 function mpFinish() {
   MP.finished = true; clearInterval(MP.loop);
@@ -1546,14 +1554,16 @@ function mpFinish() {
     show('end'); $('end').scrollTop = 0;
     ['pRank', 'pDuo', 'pMap', 'pRecap', 'pRoom', 'pShare', 'pChat'].forEach(id => { $(id).hidden = true; });
     $('pChat').hidden = !(SES && SES.online); renderChat();
-    const r = mpRanking(), myRank = r.findIndex(p => p.me) + 1, elim = SES.rules === 'elim';
-    $('fScore').textContent = myRank === 1 ? 'Victoire !' : `${myRank}e / ${r.length}`;
-    $('fLine').textContent = r.length ? `${r[0].name} gagne${elim ? ' (dernier en lice)' : ` avec ${r[0].score} pts`}` : '';
-    $('rankT').innerHTML = `<tr><th>#</th><th>Joueur</th><th class="n">${elim ? 'Éliminé' : 'Points'}</th></tr>` + r.map((p, k) =>
-      `<tr${p.me ? ' style="font-weight:700"' : ''}><td>${k + 1}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:8px;background:${colorOf(p.user_id)}"></span>${esc(p.name)}${p.left ? ' (parti)' : ''}</td><td class="n">${elim ? (p.out == null ? (k === 0 ? 'vainqueur' : 'au bout') : 'Q' + (p.out + 1)) + ' · ' + p.score + ' pts' : p.score}</td></tr>`).join('');
+    const r = mpRanking(), myRank = r.findIndex(p => p.me) + 1, elim = SES.rules === 'elim', surv = SES.rules === 'survie';
+    const serie = p => (p.out ?? MP.match.n) + ' d’affilée';
+    const mine = r.find(p => p.me), shared = surv && mine && (r[0].out ?? -1) === (mine.out ?? -1) && (r[0].out ?? 1) > 0; // même série que le premier
+    $('fScore').textContent = myRank === 1 || shared ? 'Victoire !' : `${myRank}e / ${r.length}`;
+    $('fLine').textContent = r.length ? `${r[0].name} gagne${elim ? ' (dernier en lice)' : surv ? ` avec une série de ${r[0].out ?? MP.match.n}` : ` avec ${r[0].score} pts`}` : '';
+    $('rankT').innerHTML = `<tr><th>#</th><th>Joueur</th><th class="n">${elim ? 'Éliminé' : surv ? 'Série' : 'Points'}</th></tr>` + r.map((p, k) =>
+      `<tr${p.me ? ' style="font-weight:700"' : ''}><td>${k + 1}</td><td><span style="display:inline-block;width:10px;height:10px;border-radius:99px;margin-right:8px;background:${colorOf(p.user_id)}"></span>${esc(p.name)}${p.left ? ' (parti)' : ''}</td><td class="n">${surv ? serie(p) + ' · ' + p.score + ' pts' : elim ? (p.out == null ? (k === 0 ? 'vainqueur' : 'au bout') : 'Q' + (p.out + 1)) + ' · ' + p.score + ' pts' : p.score}</td></tr>`).join('');
     $('pRank').hidden = false;
     const ps2 = mpPlayers();
-    if (ps2.length === 2 && !elim) {
+    if (ps2.length === 2 && !elim && !surv) {
       const me = ps2.find(p => p.me) || ps2[0], op = ps2.find(p => p !== me), last = Math.max(-1, ...ps2.flatMap(p => p.answers.map(a => a.i)));
       const pts = (p, i) => { const a = p.answers.find(a => a.i === i); return a ? a.pts : null; }, tot = p => p.answers.reduce((t, a) => t + a.pts, 0);
       $('duo').innerHTML = versusHTML({ name: me.name, color: '#E8B04B', total: tot(me) }, { name: op.name, color: '#6FC3D6', total: tot(op) },
@@ -1579,7 +1589,7 @@ function mpAsync() {
   // reprise après un rechargement : on repart après la dernière question répondue
   const k = Math.max(0, ...(me.answers || []).map(a => a.i + 1));
   SES.score = (me.answers || []).reduce((t, a) => t + a.pts, 0);
-  if (k >= SES.n) { asyncFinish(); return; }
+  if (k >= SES.n || (SES.rules === 'survie' && (me.answers || []).some(a => !a.good))) { asyncFinish(); return; }
   SES.i = k; MP.revI = -1; qAt(k); show('play'); $('sc').textContent = SES.score; ask();
 }
 function asyncSettle(l, delay) {
@@ -1595,7 +1605,7 @@ function asyncSettle(l, delay) {
   setTimeout(() => {
     if (ses.aborted || SES !== ses) return;
     MP.revI = -1; SES.i++;
-    if (SES.i >= SES.n) asyncFinish(); else ask();
+    if (SES.i >= SES.n || (SES.rules === 'survie' && !l.good)) asyncFinish(); else ask(); // survie : la première erreur termine ta série
   }, delay + (seen ? 900 : 0));
 }
 function asyncFinish() {
@@ -1614,16 +1624,18 @@ function asyncEnd(d) {
     $('pChat').hidden = !(SES && SES.online); renderChat();
   if (d && ROOM) { if (d.coins) showCoins(d.coins); loadWallet(); }
   if (over && op) {
-    const a = tot(me), b = tot(op), last = Math.max(-1, ...ps.flatMap(p => p.answers.map(x => x.i)));
+    const surv = SES.rules === 'survie', val = p => surv ? streakOf(p, SES.n) : tot(p);
+    const a = val(me), b = val(op), last = Math.max(-1, ...ps.flatMap(p => p.answers.map(x => x.i)));
     const pts = (p, i) => { const x = p.answers.find(x => x.i === i); return x ? x.pts : null; };
-    $('fScore').textContent = a === b ? 'Égalité' : a > b ? 'Victoire !' : 'Perdu';
-    $('fLine').textContent = `${a} – ${b} contre ${op.name}`;
+    const cmp = a - b; // survie : la plus longue série gagne (même série : égalité, comme côté serveur)
+    $('fScore').textContent = cmp === 0 ? 'Égalité' : cmp > 0 ? 'Victoire !' : 'Perdu';
+    $('fLine').textContent = surv ? `Série de ${a} contre ${b} pour ${op.name}` : `${a} – ${b} contre ${op.name}`;
     $('duo').innerHTML = versusHTML({ name: me.name, color: '#E8B04B', total: a }, { name: op.name, color: '#6FC3D6', total: b },
       Array.from({ length: last + 1 }, (_, i) => ({ t: qTitle(qAt(i)), a: pts(me, i), b: pts(op, i) })));
     $('pDuo').hidden = false;
   } else {
     // l'autre n'a pas encore joué : on attend, sans dévoiler ses questions
-    $('fScore').textContent = tot(me);
+    $('fScore').textContent = SES.rules === 'survie' ? streakOf(me, SES.n) + ' d’affilée' : tot(me);
     $('fLine').textContent = `En attente de ${opName} : le face-à-face s’affichera quand ${opName} aura joué. Tes pièces arriveront à ce moment-là.`;
   }
   if (SES.log.length) { $('pRecap').hidden = false; $('recap').innerHTML = recapHTML(SES.log); }
@@ -1661,9 +1673,9 @@ function renderLobby(countdown) {
   const m = MP.match, g = byGame[m.game] || { id: 'mix', name: 'Défi sur mesure' }, ps = mpPlayers(), host = ps.find(p => p.user_id === m.host), iAmHost = meId() === m.host;
   if ($('lobby').hidden) show('lobby');
   renderChat();
-  const kind = m.target ? `Duel contre ${memberName(m.target)}` : m.mode === 'duel' ? 'Duel en ligne' : m.rules === 'elim' ? 'Partie à élimination' : 'Partie aux points';
+  const kind = m.target ? `${m.rules === 'survie' ? 'Survie' : 'Duel'} contre ${memberName(m.target)}` : m.mode === 'duel' ? (m.rules === 'survie' ? 'Duel de survie' : 'Duel en ligne') : m.rules === 'elim' ? 'Partie à élimination' : m.rules === 'survie' ? 'Partie de survie' : 'Partie aux points';
   $('lbTitle').textContent = matchTitle(m);
-  $('lbSub').textContent = `${kind} · ${m.level === 'expert' ? 'Expert' : 'Classique'}${m.rules === 'elim' ? '' : ' · ' + m.n + ' questions'}${m.cat && m.cat !== 'tout' && g.cats ? ' · ' + g.cats[m.cat] : ''}${m.game === 'mix' && m.cat.split('.').length > 2 ? ' · ' + matchMix(m) : ''}${host ? ' · créée par ' + host.name : ''}`;
+  $('lbSub').textContent = `${kind} · ${m.level === 'expert' ? 'Expert' : 'Classique'}${m.rules === 'elim' ? '' : m.rules === 'survie' ? ' · une erreur et ta série s’arrête' : ' · ' + m.n + ' questions'}${m.cat && m.cat !== 'tout' && g.cats ? ' · ' + g.cats[m.cat] : ''}${m.game === 'mix' && m.cat.split('.').length > 2 ? ' · ' + matchMix(m) : ''}${host ? ' · créée par ' + host.name : ''}`;
   const who = `<div class="who">${ps.map(p => `<span><i style="background:${colorOf(p.user_id)}"></i>${esc(p.name)}${p.me ? ' <small>(toi)</small>' : ''}${p.user_id === m.host ? ' <small>· crée</small>' : ''}</span>`).join('')}</div>`;
   if (countdown != null) {
     const n = Math.max(1, Math.ceil(countdown / 1000)), st = $('lbStage');
@@ -1705,7 +1717,7 @@ function renderOnline() {
     : open.length ? `${open.length} partie${open.length > 1 ? 's' : ''} t’attend${open.length > 1 ? 'ent' : ''} · ${open.map(m => m.hostName).join(', ')}`
     : mine.length ? 'Ta partie est ouverte' : 'Duel, partie à plusieurs, défi sur mesure';
   const list = ONLINE.map(m => {
-    const kind = m.mode === 'duel' ? 'Duel' : m.rules === 'elim' ? 'Élimination' : 'Partie', lv = m.level === 'expert' ? 'Expert' : 'Classique';
+    const kind = m.rules === 'survie' ? 'Survie' : m.mode === 'duel' ? 'Duel' : m.rules === 'elim' ? 'Élimination' : 'Partie', lv = m.level === 'expert' ? 'Expert' : 'Classique';
     if (m.forMe) {
       // un défi qui m'est adressé : en direct si son créateur attend encore, sinon à mon rythme
       const how = m.async ? `${esc(m.hostName)} a déjà joué, à toi` : `${esc(m.hostName)} t’attend, en direct`;
@@ -1726,6 +1738,7 @@ const DF_KINDS = {
   duel: { b: 'Duel', s: 'Une personne, ou la salle', i: ICON_SWAP },
   points: { b: 'Partie', s: 'Jusqu’à 12, aux points', i: ICON_PODIUM },
   elim: { b: 'Élimination', s: 'Une erreur et tu sors', i: ICON_OUT },
+  survie: { b: 'Survie', s: 'La plus longue série gagne', i: ICON_STREAK },
   local: { b: 'Même téléphone', s: 'À deux, chacun son tour', i: ICON_PHONE },
 };
 const DF_GROUPS = [['Reconnaître', '#E8B04B'], ['Comparer', '#E8B04B'], ['Cartes', '#9CC49A'], ['Histoire', '#D98A5F']];
@@ -1758,7 +1771,8 @@ function renderDefi() {
   $('dfNames').hidden = DF.kind !== 'local';
   // duel : contre la salle (le premier qui rejoint) ou contre une personne (elle seule est prévenue)
   if (DF.target && !MEMBERS.some(x => x.id === DF.target)) DF.target = MEMBERS.length ? '' : DF.target;
-  $('dfTargetWrap').hidden = !(ROOM && DF.kind === 'duel' && MEMBERS.length);
+  const vsKind = DF.kind === 'duel' || DF.kind === 'survie'; // défi à une personne ou à la salle
+  $('dfTargetWrap').hidden = !(ROOM && vsKind && MEMBERS.length);
   $('dfTarget').innerHTML = [['', 'Toute la salle'], ...MEMBERS.map(x => [x.id, x.name])].map(([id, n]) => `<button data-t="${id}" aria-pressed="${id === (DF.target || '')}">${esc(n)}</button>`).join('');
   $('dfPre').innerHTML = [['surprise', ICON_SHUFFLE + ' Surprise'], ['all', 'Tout'], ...DF_GROUPS.map(([g]) => [g, g]), ['none', 'Aucun']].map(([k, v]) => `<button data-p="${k}">${v}</button>`).join('');
   $('dfModes').innerHTML = DF_GROUPS.map(([gr, c]) => `<div class="dfgrp" style="--th:${c}">${gr}</div><div class="dfmodes" style="--th:${c}">${GAMES.filter(g => g.g === gr).map(g =>
@@ -1766,14 +1780,14 @@ function renderDefi() {
     + `<div class="dfgrp" style="--th:#8DA7D6">Culture générale · bientôt</div><div class="dfmodes" style="--th:#8DA7D6">${CULTURE.slice(0, 3).map(t => `<button disabled><span class="nm">${t.t}</span></button>`).join('')}</div>`;
   $('dfCount').textContent = DF.ids.length ? `${DF.ids.length} jeu${DF.ids.length > 1 ? 'x' : ''}` : 'aucun';
   seg($('dfLevel'), { facile: { b: 'Classique', s: '' }, expert: { b: 'Expert', s: '' } }, DF.level, v => { DF.level = v; renderDefi(); });
-  const elim = DF.kind === 'elim';
+  const elim = DF.kind === 'elim' || DF.kind === 'survie';
   $('dfNWrap').hidden = elim; elim ? $('dfRow').setAttribute('data-one', '') : $('dfRow').removeAttribute('data-one');
   seg($('dfN'), { 5: { b: '5', s: '' }, 7: { b: '7', s: '' }, 10: { b: '10', s: '' }, 15: { b: '15', s: '' } }, String(DF.n), v => { DF.n = +v; renderDefi(); });
   const k = DF_KINDS[DF.kind];
-  const vs = DF.kind === 'duel' ? (DF.target ? ` contre ${memberName(DF.target)}` : ' contre la salle') : '';
-  $('dfSum').textContent = DF.ids.length ? `${k.b}${vs} · ${DF.ids.length === 1 ? gameName(DF.ids[0]) : DF.ids.length + ' jeux mélangés'} · ${elim ? 'jusqu’au dernier' : DF.n + ' questions'} · ${DF.level === 'expert' ? 'Expert' : 'Classique'}` : 'Choisis au moins un jeu';
+  const vs = vsKind ? (DF.target ? ` contre ${memberName(DF.target)}` : ' contre la salle') : '';
+  $('dfSum').textContent = DF.ids.length ? `${k.b}${vs} · ${DF.ids.length === 1 ? gameName(DF.ids[0]) : DF.ids.length + ' jeux mélangés'} · ${DF.kind === 'survie' ? 'jusqu’à la première erreur' : elim ? 'jusqu’au dernier' : DF.n + ' questions'} · ${DF.level === 'expert' ? 'Expert' : 'Classique'}` : 'Choisis au moins un jeu';
   $('dfGo').disabled = !DF.ids.length;
-  $('dfGo').textContent = DF.kind === 'local' ? 'Jouer à deux' : DF.kind === 'duel' ? (DF.target ? `Défier ${memberName(DF.target)}` : 'Défier la salle') : 'Créer la partie';
+  $('dfGo').textContent = DF.kind === 'local' ? 'Jouer à deux' : vsKind ? (DF.target ? `Défier ${memberName(DF.target)}` : 'Défier la salle') : 'Créer la partie';
 }
 async function startDefi() {
   if (!DF.ids.length) return;
@@ -1785,7 +1799,7 @@ async function startDefi() {
   }
   $('dfGo').disabled = true;
   try {
-    const d = await api('POST', { action: 'create', mode: DF.kind === 'duel' && DF.target ? 'duel' : 'party', rules: DF.kind === 'elim' ? 'elim' : 'points', game: one || 'mix', level: DF.level, cat, n: DF.n, target: DF.kind === 'duel' && DF.target ? DF.target : undefined });
+    const d = await api('POST', { action: 'create', mode: (DF.kind === 'duel' || DF.kind === 'survie') && DF.target ? 'duel' : 'party', rules: DF.kind === 'elim' || DF.kind === 'survie' ? DF.kind : 'points', game: one || 'mix', level: DF.level, cat, n: DF.n, target: (DF.kind === 'duel' || DF.kind === 'survie') && DF.target ? DF.target : undefined });
     await mpOpen(d.id, false);
   } catch (e) { toast(e.message); } finally { $('dfGo').disabled = false; }
 }
@@ -2031,7 +2045,7 @@ function renderSetup() {
   $('optCat').hidden = !g.cats;
   if (g.cats) { $('catT').textContent = g.catT || 'Catégorie'; $('cats').innerHTML = Object.entries(g.cats).map(([k, v]) => `<button data-v="${k}" aria-pressed="${k === sel.cat[g.id]}">${v}</button>`).join(''); $('cats').onclick = e => { const b = e.target.closest('button'); if (b) { sel.cat[g.id] = b.dataset.v; renderSetup(); } }; }
   $('names').hidden = !(sel.format === 'multi' && sel.multi === 'local');
-  $('fmtInfo').textContent = sel.format === 'survie' ? 'Classique pendant 8 questions, puis Expert' : sel.format !== 'multi' ? `${g.n || N} questions` : { duel: 'Ton adversaire rejoint depuis « En ligne »', points: `${g.n || N} questions, jusqu’à 12 joueurs`, elim: 'Une erreur et tu sors', local: 'Chacun joue la même série à tour de rôle' }[sel.multi];
+  $('fmtInfo').textContent = sel.format === 'survie' ? 'Classique pendant 8 questions, puis Expert' : sel.format !== 'multi' ? `${g.n || N} questions` : { duel: 'Ton adversaire rejoint depuis « En ligne »', points: `${g.n || N} questions, jusqu’à 12 joueurs`, elim: 'Une erreur et tu sors', survie: 'Chacun jusqu’à sa première erreur, jusqu’à 12 joueurs', local: 'Chacun joue la même série à tour de rôle' }[sel.multi];
   const k = `chaumiere-geoquiz-${g.id}-${sel.level}-${sel.format}-${sel.cat[g.id] || ''}`, b = store.get(k);
   $('best').innerHTML = sel.format === 'multi' ? '' : 'Meilleur score : ' + (b ? b + (sel.format === 'survie' ? ' d’affilée' : ' pts') : '—') + (rewardHint(sel.game) ? `<br><span class="rw">${rewardHint(sel.game)}</span>` : '');
   $('go').disabled = !ready; $('go').textContent = !ready ? 'Chargement…' : online ? (sel.multi === 'duel' ? 'Créer le duel' : 'Créer la partie') : 'Jouer';
@@ -2086,7 +2100,7 @@ async function startSel() {
   if (sel.format === 'multi' && sel.multi !== 'local' && ROOM) {
     $('go').disabled = true;
     try {
-      const d = await api('POST', { action: 'create', mode: sel.multi === 'duel' ? 'duel' : 'party', rules: sel.multi === 'elim' ? 'elim' : 'points', game: sel.game, level: sel.level, cat: sel.cat[sel.game] || '' });
+      const d = await api('POST', { action: 'create', mode: sel.multi === 'duel' ? 'duel' : 'party', rules: sel.multi === 'elim' || sel.multi === 'survie' ? sel.multi : 'points', game: sel.game, level: sel.level, cat: sel.cat[sel.game] || '' });
       await mpOpen(d.id, false);
     } catch (e) { toast(e.message); } finally { $('go').disabled = false; }
     return;
@@ -2094,7 +2108,7 @@ async function startSel() {
   notePlay(sel.game, { level: sel.level, format: sel.format, cat: sel.cat[sel.game] });
   newSession({ game: sel.game, level: sel.level, format: sel.format === 'multi' ? 'duel' : sel.format, cat: sel.cat[sel.game], names });
 }
-$('again').addEventListener('click', () => { if (SES && SES.online && $('again').dataset.rematch) return askRematch(); if (SES.online) { const m = MP.match || {}; mpClose(); openDefi({ ids: SES.game === 'mix' ? (m.cat || '').split('.') : [SES.game], level: SES.level, kind: SES.mode === 'duel' ? 'duel' : SES.rules === 'elim' ? 'elim' : 'points', n: m.n && m.n <= 15 ? m.n : DF.n }); return; } if (SES.daily) startDaily(); else startSel(); });
+$('again').addEventListener('click', () => { if (SES && SES.online && $('again').dataset.rematch) return askRematch(); if (SES.online) { const m = MP.match || {}; mpClose(); openDefi({ ids: SES.game === 'mix' ? (m.cat || '').split('.') : [SES.game], level: SES.level, kind: SES.rules === 'survie' ? 'survie' : SES.mode === 'duel' ? 'duel' : SES.rules === 'elim' ? 'elim' : 'points', n: m.n && m.n <= 15 ? m.n : DF.n }); return; } if (SES.daily) startDaily(); else startSel(); });
 // défi déjà fait (sur ce téléphone, ou ailleurs d'après les pièces du jour) : le classement d'abord
 $('daily').addEventListener('click', () => store.get(dailyKey()) || (WALLET && WALLET.daily) ? openDailyBoard() : startDaily());
 function startDaily() {

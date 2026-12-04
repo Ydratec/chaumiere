@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { aliveAt, allAnswered, ELIM_QUESTIONS, mixGames, ranking, readAnswer, readNewMatch, type MatchPlayer } from "../../src/modules/quiz/match.ts";
+import { aliveAt, allAnswered, ELIM_QUESTIONS, isWinner, mixGames, ranking, readAnswer, readNewMatch, streakOf, SURVIE_QUESTIONS, type MatchPlayer } from "../../src/modules/quiz/match.ts";
 
 const p = (user_id: string, goods: (boolean | null)[], left = false): MatchPlayer => ({
   user_id, left, answers: goods.flatMap((g, i) => (g === null ? [] : [{ i, good: g, pts: g ? 10 : 0 }])),
@@ -56,4 +56,23 @@ test("défi sur mesure : mélange de jeux et nombre de questions", () => {
   assert.equal(readNewMatch({ mode: "duel", game: "route", level: "facile", n: 99 })?.n, 5); // nombre refusé : celui du jeu
   assert.equal(readNewMatch({ mode: "duel", game: "geo", level: "facile", n: 15 })?.n, 15);
   assert.deepEqual(mixGames("geo.reveal.flag"), ["geo", "reveal", "flag"]);
+});
+
+test("quiz en ligne : survie (chacun jusqu'à sa première erreur, la plus longue série gagne)", () => {
+  assert.equal(readNewMatch({ mode: "duel", rules: "survie", game: "flag", level: "facile" })?.n, SURVIE_QUESTIONS); // la survie se joue aussi en duel
+  assert.equal(readNewMatch({ mode: "party", rules: "survie", game: "flag", level: "facile", n: 5 })?.rules, "survie");
+  const players = [p("A", [true, true, false]), p("B", [true, false, null]), p("C", [false, null, null])];
+  assert.deepEqual(players.map((x) => streakOf(x)), [2, 1, 0]);
+  assert.deepEqual(aliveAt("survie", players, 1), ["A", "B"]);
+  assert.deepEqual(aliveAt("survie", players, 3), []); // tous sortis : contrairement à l'élimination, personne n'est repêché
+  assert.equal(allAnswered("survie", players, 1), true);
+  const rank = ranking("survie", players, SURVIE_QUESTIONS);
+  assert.deepEqual(rank.map((r) => [r.user, r.out]), [["A", 2], ["B", 1], ["C", 0]]);
+  assert.equal(isWinner("survie", rank, "A"), true);
+  assert.equal(isWinner("survie", rank, "B"), false);
+  // même série : les deux gagnent (le classement les départage aux points)
+  const tie = ranking("survie", [p("A", [true, false]), p("B", [true, false])], SURVIE_QUESTIONS);
+  assert.equal(isWinner("survie", tie, "A") && isWinner("survie", tie, "B"), true);
+  // personne n'a rien trouvé : pas de gagnant
+  assert.equal(isWinner("survie", ranking("survie", [p("A", [false]), p("B", [false])], SURVIE_QUESTIONS), "A"), false);
 });
