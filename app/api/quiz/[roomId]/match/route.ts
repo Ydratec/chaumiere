@@ -11,7 +11,7 @@
 import { adminDb } from "@/src/lib/db/server";
 import { notify, roomMembers } from "@/src/modules/notifications/push";
 import { QUIZ_OPEN, quizVisible } from "@/src/modules/quiz/access";
-import { allAnswered, COUNTDOWN_MS, MAX_PLAYERS, ranking, readAnswer, readNewMatch, type MatchPlayer, type Rules } from "@/src/modules/quiz/match";
+import { allAnswered, COUNTDOWN_MS, isWinner, MAX_PLAYERS, ranking, readAnswer, readNewMatch, streakOf, type MatchPlayer, type Rules } from "@/src/modules/quiz/match";
 import { loadOnlineStats } from "@/src/modules/quiz/online-results";
 import { onlineReward } from "@/src/modules/quiz/rewards";
 import { parisDay, QUIZ_GAMES } from "@/src/modules/quiz/scores";
@@ -105,7 +105,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ roomId:
     await db.rpc("quiz_join", { m: match.id, u: me });
     // Défi à la salle : notification « salle » (une seule invitation au quiz tant qu'on n'est pas revenu sur l'appli).
     if (QUIZ_OPEN) {
-      const what = target ? "te défie en duel" : m.mode === "duel" ? "lance un duel" : m.rules === "elim" ? "lance une partie à élimination" : "lance une partie";
+      const what = target ? (m.rules === "survie" ? "te défie en survie" : "te défie en duel") : m.mode === "duel" ? (m.rules === "survie" ? "lance un duel de survie" : "lance un duel") : m.rules === "elim" ? "lance une partie à élimination" : m.rules === "survie" ? "lance une partie de survie" : "lance une partie";
       const to = target ? [target] : await roomMembers(roomId, me);
       await notify(to, "quiz", { title: "Quiz", body: `${ctx.names[me]} ${what} : ${QUIZ_GAMES[m.game] ?? "défi sur mesure"}`, url: `/r/${roomId}/quiz?m=${match.id}`, tag: `quiz-${match.id}` }, target ? {} : { level: "room", topic: "quiz", sender: me }).catch(() => {});
     }
@@ -201,8 +201,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ roomId:
       let coins = 0;
       if (mine && !mine.left_game && mine.answers.length && players.length >= 2) {
         const list = players.map((p) => ({ user_id: p.user_id, answers: p.answers, left: p.left_game }));
-        const rank = ranking(match.rules as Rules, list, match.n), top = rank[0];
-        const won = match.rules === "elim" ? top?.user === me : (top?.score ?? 0) > 0 && rank.find((x) => x.user === me)?.score === top?.score;
+        const won = isWinner(match.rules as Rules, ranking(match.rules as Rules, list, match.n), me);
         const opp = players.length === 2 ? players.find((p) => p.user_id !== me)?.user_id ?? null : null;
         const { data } = await db.rpc("quiz_grant", { r: roomId, u: me, d: parisDay(), k: "online", g: match.game, base: onlineReward(won), m: id, opp });
         coins = typeof data === "number" ? data : 0;
@@ -227,18 +226,18 @@ async function settleAsync(ctx: Ctx, roomId: string, id: string, me?: string) {
     // le créateur a fini : la personne défiée est prévenue (une fois : la notification remplace la précédente)
     const host = players.find((p) => p.user_id === match.host);
     if (me && me === match.host && host?.done_at && match.target && !players.some((p) => p.user_id === match.target) && QUIZ_OPEN) {
-      await notify([match.target], "quiz", { title: "Quiz", body: `${ctx.names[me]} a fait ${host.score} pts : à toi de jouer`, url: `/r/${roomId}/quiz?m=${id}`, tag: `quiz-${id}` }).catch(() => {});
+      await notify([match.target], "quiz", { title: "Quiz", body: `${ctx.names[me]} a fait ${match.rules === "survie" ? `une série de ${streakOf(host)}` : `${host.score} pts`} : à toi de jouer`, url: `/r/${roomId}/quiz?m=${id}`, tag: `quiz-${id}` }).catch(() => {});
     }
     return { over: false, coins: 0 };
   }
   const { data: closed } = await db.from("quiz_matches").update({ status: "done" }).eq("id", id).eq("status", "playing").select("id");
   if (!closed?.length) return { over: true, coins: 0 }; // déjà réglée par l'autre joueur
   const list = players.map((p) => ({ user_id: p.user_id, answers: p.answers, left: p.left_game }));
-  const rank = ranking(match.rules as Rules, list, match.n), top = rank[0];
+  const rank = ranking(match.rules as Rules, list, match.n);
   let mineCoins = 0;
   for (const p of players) {
     if (!p.answers.length) continue;
-    const won = (top?.score ?? 0) > 0 && rank.find((x) => x.user === p.user_id)?.score === top?.score;
+    const won = isWinner(match.rules as Rules, rank, p.user_id);
     const opp = players.find((x) => x.user_id !== p.user_id)?.user_id ?? null;
     const { data } = await db.rpc("quiz_grant", { r: roomId, u: p.user_id, d: parisDay(), k: "online", g: match.game, base: onlineReward(won), m: id, opp });
     if (p.user_id === me) mineCoins = typeof data === "number" ? data : 0;
@@ -246,7 +245,8 @@ async function settleAsync(ctx: Ctx, roomId: string, id: string, me?: string) {
   const other = players.find((p) => p.user_id !== me);
   if (me && other && QUIZ_OPEN) {
     const a = players.find((p) => p.user_id === me)!;
-    await notify([other.user_id], "quiz", { title: "Quiz", body: `${ctx.names[me]} a relevé le défi : ${other.score} – ${a.score}`, url: `/r/${roomId}/quiz?m=${id}`, tag: `quiz-${id}` }).catch(() => {});
+    const res = match.rules === "survie" ? `série de ${streakOf(other)} – ${streakOf(a)}` : `${other.score} – ${a.score}`;
+    await notify([other.user_id], "quiz", { title: "Quiz", body: `${ctx.names[me]} a relevé le défi : ${res}`, url: `/r/${roomId}/quiz?m=${id}`, tag: `quiz-${id}` }).catch(() => {});
   }
   return { over: true, coins: mineCoins };
 }
