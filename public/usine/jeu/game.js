@@ -75,6 +75,7 @@ const PLANCHE = { id:"planche", name:"Planches", in:{ bois:2 }, out:{ planche:2 
 const GONE = ["sciure"];
 function dropGone(st) {
   if (!st) return;
+  pruneSales(st); // vieilles parties : la liste des ventes pouvait faire plus d'un Mo
   st.stock ||= []; // la réserve (bâtiments rangés depuis le mode édition)
   const clean = (box) => { if (box) for (const it of GONE) delete box[it]; };
   st.bag = (st.bag || []).map((sl) => (sl && GONE.includes(sl.it) ? null : sl));
@@ -851,7 +852,7 @@ function updateBelts(dt) {
 function sell(it, n, x, y) {
   const v = price(it) * n;
   S.coins += v; S.earned += v; S.stats[it] = (S.stats[it] || 0) + n;
-  for (let i = 0; i < n; i++) S.sales.push([S.time, it]);
+  logSale(it, n);
   if (v && x != null) fx(x * T + 16, y * T, "+" + fmtN(v), "#ffd65a");
   for (const c of S.contracts) if (!c.done && matches(it, c.key)) {
     c.got = Math.min(c.n, c.got + n);
@@ -925,9 +926,17 @@ function updateContracts() {
   S.contracts = S.contracts.filter((c) => !(c.done || S.time - c.t0 > c.dl));
   while (S.contracts.length < 3) newContract();
 }
+// Ventes des 30 dernières minutes (pour les cadences), regroupées par objet et par tranche de 10 s : [t, objet, nombre].
+// Avant, une ligne par objet vendu, jamais purgée à l'étape 5 : la partie dépassait 1 Mo et ne s'enregistrait plus sur le serveur.
+function pruneSales(st) { if (st) st.sales = (st.sales || []).filter(([t]) => t > (st.time || 0) - 30 * 60); }
+function logSale(it, n) {
+  const t = Math.floor(S.time / 10) * 10, l = S.sales[S.sales.length - 1];
+  if (l && l[0] === t && l[1] === it) l[2] = (l[2] || 1) + n;
+  else { if (S.sales.length && S.sales[0][0] <= S.time - 30 * 60) pruneSales(S); S.sales.push([t, it, n]); }
+}
 function rateOf(key, mins = 10) {
-  S.sales = S.sales.filter(([t]) => t > S.time - 30 * 60);
-  return S.sales.filter(([t, it]) => t > S.time - mins * 60 && matches(it, key)).length / Math.min(mins, Math.max(1, S.time / 60));
+  pruneSales(S);
+  return S.sales.reduce((a, [t, it, n]) => a + (t > S.time - mins * 60 && matches(it, key) ? n || 1 : 0), 0) / Math.min(mins, Math.max(1, S.time / 60));
 }
 function gateStatus() {
   const g = GATES[S.stage + 1]; if (!g) return null;
@@ -2451,6 +2460,7 @@ function load() {
 load(); dropGone(S); useCharacter(); ensureFlowerbed();
 setInterval(save, 4000); setInterval(() => { if (!document.hidden) push(); }, 20000); // onglet caché : l'usine ne tourne pas, rien de neuf à envoyer
 window.addEventListener("beforeunload", push);
+window.addEventListener("pagehide", push); // mobile : l'app peut être fermée sans « beforeunload"
 // onglet caché : on enregistre ; de retour : l'usine rattrape le temps passé
 document.addEventListener("visibilitychange", () => { if (document.hidden) push(); else catchUp(); });
 // Ouverte depuis l'accueil sur un membre (?visit=<id>) : une fois sa propre partie chargée et à jour, on visite son usine.
