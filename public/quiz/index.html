@@ -1437,7 +1437,7 @@ const meId = () => (MP.players.find(p => p.me) || {}).user_id;
 
 async function mpOpen(id, join) {
   mpClose(true);
-  MP.id = id; MP.finished = false; MP.revI = -1;
+  MP.id = id; MP.match = null; MP.players = []; MP.finished = false; MP.revI = -1; // rien de la partie d'avant
   try { if (join) await api('POST', { action: 'join', id }); await mpLoad(); }
   catch (e) { toast(e.message); MP.id = null; renderHome(); show('home'); return; }
   MP.loop = setInterval(mpTick, 200);
@@ -1449,10 +1449,14 @@ function mpClose(keep) {
   if (!keep) { MP.id = null; MP.match = null; MP.players = []; }
 }
 async function mpLoad() {
-  if (!MP.id || MP.busy) return;
-  MP.busy = true;
-  try { const d = await api('GET', null, `?id=${MP.id}`); MP.match = d.match; MP.players = d.players; }
-  finally { MP.busy = false; }
+  // Une réponse ne vaut que pour la partie demandée : en passant à la revanche, une actualisation de la partie finie
+  // encore en route ne doit ni bloquer le chargement de la nouvelle, ni l'écraser en arrivant (sinon on « finissait »
+  // la revanche avant qu'elle commence et chacun se retrouvait de son côté).
+  const id = MP.id;
+  if (!id || MP.busy === id) return;
+  MP.busy = id;
+  try { const d = await api('GET', null, `?id=${id}`); if (MP.id !== id) return; MP.match = d.match; MP.players = d.players; }
+  finally { if (MP.busy === id) MP.busy = false; }
   if (SES && SES.online && MP.revI >= 0) mpReveal(MP.revI);
 }
 function mpSession() {

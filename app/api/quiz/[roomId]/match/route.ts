@@ -196,6 +196,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ roomId:
         const r = await settleAsync(ctx, roomId, id, me);
         return Response.json({ now: now(), ok: true, coins: r.coins, pending: !r.over });
       }
+      // pas avant le début : un téléphone resté sur la partie d'avant ne peut pas clore une revanche qui démarre
+      if (match.status === "playing" && (!match.start_at || Date.parse(match.start_at) > now())) return Response.json({ now: now(), ok: true, coins: 0 });
       if (mine && match.status === "playing") await db.from("quiz_matches").update({ status: "done" }).eq("id", id).eq("status", "playing");
       // pièces : 100 pour la partie, 150 de plus pour la victoire (une fois par partie, limites dans quiz_grant)
       let coins = 0;
