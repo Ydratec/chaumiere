@@ -649,6 +649,7 @@ h1,h2,h3,.big{font-weight:400!important;letter-spacing:0}
       <div id="dfTargetWrap" hidden><h5>Adversaire</h5><div class="dft" id="dfTarget"></div></div>
       <div class="names" id="dfNames" hidden><input id="d1" value="Joueur 1" aria-label="Nom du joueur 1" maxlength="18"><input id="d2" value="Joueur 2" aria-label="Nom du joueur 2" maxlength="18"></div>
       <div><h5><span>Questions : mélange les jeux que tu veux</span><span id="dfCount"></span></h5><div class="dfpre" id="dfPre"></div><div id="dfModes"></div></div>
+      <div id="dfCatWrap" hidden><h5 id="dfCatT">Catégorie</h5><div class="dft" id="dfCat"></div></div>
       <div class="dfrow" id="dfRow"><div><h5>Niveau</h5><div class="seg sm" id="dfLevel"></div></div><div id="dfNWrap"><h5>Questions</h5><div class="seg sm" id="dfN"></div></div></div>
       <p class="credit">Cartes : Natural Earth 1:10m (domaine public) · drapeaux : country-flag-icons (MIT) · population et PIB : Natural Earth, 2019</p>
     </div>
@@ -1746,7 +1747,10 @@ const DF_KINDS = {
   local: { b: 'Même téléphone', s: 'À deux, chacun son tour', i: ICON_PHONE },
 };
 const DF_GROUPS = [['Reconnaître', '#E8B04B'], ['Comparer', '#E8B04B'], ['Cartes', '#9CC49A'], ['Histoire', '#D98A5F']];
-let DF = Object.assign({ kind: 'duel', ids: ['flag', 'cap', 'geo'], level: 'facile', n: 7, target: '' }, jget('chaumiere-geoquiz-defi', {}));
+let DF = Object.assign({ kind: 'duel', ids: ['flag', 'cap', 'geo'], level: 'facile', n: 7, target: '', cats: {} }, jget('chaumiere-geoquiz-defi', {}));
+DF.cats ||= {}; // sous-catégorie choisie par jeu (critère de « Plus grand ? », type de lieu…), pour un défi à un seul jeu
+/** La sous-catégorie du défi : seulement quand un seul jeu est choisi et qu'il en a (sinon « tout »). */
+const dfCat = () => { const g = DF.ids.length === 1 && byGame[DF.ids[0]]; return g && g.cats ? (g.cats[DF.cats[g.id]] ? DF.cats[g.id] : 'tout') : ''; };
 let MEMBERS = []; // autres membres de la salle (défi à une personne)
 const memberName = id => (MEMBERS.find(x => x.id === id) || {}).name || (MP.players.find(p => p.user_id === id) || {}).name || '?';
 /* Résultats en ligne de la salle (classement par victoires, mes face-à-face) ; tout le détail est dans Classements › Quiz */
@@ -1761,7 +1765,7 @@ async function loadResults() {
   $('dfRes').innerHTML = h2h + `<ol>${top.map((x, k) => [k, x]).concat(extra).map(([k, x]) => `<li class="${x.me ? 'me' : ''}"><i>${k + 1}</i><span>${esc(x.name)}</span><b>${x.wins}</b><small>/ ${x.played} partie${x.played > 1 ? 's' : ''}</small></li>`).join('')}</ol>`;
 }
 function openDefi(pre) {
-  if (pre) Object.assign(DF, pre);
+  if (pre) { const { cat, ...rest } = pre; Object.assign(DF, rest); if (cat && rest.ids && rest.ids.length === 1) DF.cats[rest.ids[0]] = cat; }
   if (!ROOM) DF.kind = 'local';
   show('online'); $('dfBody').scrollTop = 0; renderOnline(); loadOnline(); renderDefi(); loadResults();
 }
@@ -1782,6 +1786,14 @@ function renderDefi() {
   $('dfModes').innerHTML = DF_GROUPS.map(([gr, c]) => `<div class="dfgrp" style="--th:${c}">${gr}</div><div class="dfmodes" style="--th:${c}">${GAMES.filter(g => g.g === gr).map(g =>
     `<button data-id="${g.id}" aria-pressed="${DF.ids.includes(g.id)}">${illHTML(g.id)}<span class="nm">${g.parent ? g.v : g.name}</span></button>`).join('')}</div>`).join('')
     + `<div class="dfgrp" style="--th:#8DA7D6">Culture générale · bientôt</div><div class="dfmodes" style="--th:#8DA7D6">${CULTURE.slice(0, 3).map(t => `<button disabled><span class="nm">${t.t}</span></button>`).join('')}</div>`;
+  // un seul jeu avec des sous-catégories : on choisit laquelle (comme en solo)
+  const cg = DF.ids.length === 1 && byGame[DF.ids[0]], cat = dfCat();
+  $('dfCatWrap').hidden = !(cg && cg.cats);
+  if (cg && cg.cats) {
+    $('dfCatT').textContent = `${cg.catT || 'Catégorie'} · ${cg.name}`;
+    $('dfCat').innerHTML = Object.entries(cg.cats).map(([k, v]) => `<button data-c="${k}" aria-pressed="${k === cat}">${v}</button>`).join('');
+    $('dfCat').onclick = e => { const b = e.target.closest('button'); if (b) { DF.cats[cg.id] = b.dataset.c; renderDefi(); } };
+  }
   $('dfCount').textContent = DF.ids.length ? `${DF.ids.length} jeu${DF.ids.length > 1 ? 'x' : ''}` : 'aucun';
   seg($('dfLevel'), { facile: { b: 'Classique', s: '' }, expert: { b: 'Expert', s: '' } }, DF.level, v => { DF.level = v; renderDefi(); });
   const elim = DF.kind === 'elim' || DF.kind === 'survie';
@@ -1789,14 +1801,14 @@ function renderDefi() {
   seg($('dfN'), { 5: { b: '5', s: '' }, 7: { b: '7', s: '' }, 10: { b: '10', s: '' }, 15: { b: '15', s: '' } }, String(DF.n), v => { DF.n = +v; renderDefi(); });
   const k = DF_KINDS[DF.kind];
   const vs = vsKind ? (DF.target ? ` contre ${memberName(DF.target)}` : ' contre la salle') : '';
-  $('dfSum').textContent = DF.ids.length ? `${k.b}${vs} · ${DF.ids.length === 1 ? gameName(DF.ids[0]) : DF.ids.length + ' jeux mélangés'} · ${DF.kind === 'survie' ? 'jusqu’à la première erreur' : elim ? 'jusqu’au dernier' : DF.n + ' questions'} · ${DF.level === 'expert' ? 'Expert' : 'Classique'}` : 'Choisis au moins un jeu';
+  $('dfSum').textContent = DF.ids.length ? `${k.b}${vs} · ${DF.ids.length === 1 ? gameName(DF.ids[0]) + (cat && cat !== 'tout' ? ' (' + cg.cats[cat] + ')' : '') : DF.ids.length + ' jeux mélangés'} · ${DF.kind === 'survie' ? 'jusqu’à la première erreur' : elim ? 'jusqu’au dernier' : DF.n + ' questions'} · ${DF.level === 'expert' ? 'Expert' : 'Classique'}` : 'Choisis au moins un jeu';
   $('dfGo').disabled = !DF.ids.length;
   $('dfGo').textContent = DF.kind === 'local' ? 'Jouer à deux' : vsKind ? (DF.target ? `Défier ${memberName(DF.target)}` : 'Défier la salle') : 'Créer la partie';
 }
 async function startDefi() {
   if (!DF.ids.length) return;
   if (!(S.C.length && S.FRM && S.WRD)) return toast('Chargement des cartes…');
-  const one = DF.ids.length === 1 ? DF.ids[0] : null, cat = one ? (byGame[one].cats ? 'tout' : '') : DF.ids.join('.');
+  const one = DF.ids.length === 1 ? DF.ids[0] : null, cat = one ? dfCat() : DF.ids.join('.');
   if (DF.kind === 'local') {
     const names = [$('d1').value.trim() || 'Joueur 1', $('d2').value.trim() || 'Joueur 2'];
     return newSession(one ? { game: one, level: DF.level, format: 'duel', cat: cat || undefined, n: DF.n, names } : { game: 'mix', mixIds: DF.ids, level: DF.level, format: 'duel', n: DF.n, names });
@@ -2082,7 +2094,7 @@ $('shL').addEventListener('click', e => {
     if (act === 'quit') return abandon();
     if (act === 'replayDaily') { closeTheme(); return startDaily(); }
     const id = a.closest('.conf').dataset.id;
-    if (act === 'defi') { closeTheme(); return openDefi({ ids: [id], level: lastOf(id).level }); }
+    if (act === 'defi') { closeTheme(); return openDefi({ ids: [id], level: lastOf(id).level, cat: lastOf(id).cat }); }
     closeTheme(); if (!(S.C.length && S.FRM && S.WRD)) return toast('Chargement des cartes…');
     const L = lastOf(id);
     Object.assign(sel, { game: id, level: L.level, format: L.format, from: 'home' }); if (L.cat) sel.cat[id] = L.cat; else if (byGame[id].cats) sel.cat[id] = 'tout';
@@ -2112,7 +2124,7 @@ async function startSel() {
   notePlay(sel.game, { level: sel.level, format: sel.format, cat: sel.cat[sel.game] });
   newSession({ game: sel.game, level: sel.level, format: sel.format === 'multi' ? 'duel' : sel.format, cat: sel.cat[sel.game], names });
 }
-$('again').addEventListener('click', () => { if (SES && SES.online && $('again').dataset.rematch) return askRematch(); if (SES.online) { const m = MP.match || {}; mpClose(); openDefi({ ids: SES.game === 'mix' ? (m.cat || '').split('.') : [SES.game], level: SES.level, kind: SES.rules === 'survie' ? 'survie' : SES.mode === 'duel' ? 'duel' : SES.rules === 'elim' ? 'elim' : 'points', n: m.n && m.n <= 15 ? m.n : DF.n }); return; } if (SES.daily) startDaily(); else startSel(); });
+$('again').addEventListener('click', () => { if (SES && SES.online && $('again').dataset.rematch) return askRematch(); if (SES.online) { const m = MP.match || {}; mpClose(); openDefi({ ids: SES.game === 'mix' ? (m.cat || '').split('.') : [SES.game], cat: SES.game === 'mix' ? '' : m.cat, level: SES.level, kind: SES.rules === 'survie' ? 'survie' : SES.mode === 'duel' ? 'duel' : SES.rules === 'elim' ? 'elim' : 'points', n: m.n && m.n <= 15 ? m.n : DF.n }); return; } if (SES.daily) startDaily(); else startSel(); });
 // défi déjà fait (sur ce téléphone, ou ailleurs d'après les pièces du jour) : le classement d'abord
 $('daily').addEventListener('click', () => store.get(dailyKey()) || (WALLET && WALLET.daily) ? openDailyBoard() : startDaily());
 function startDaily() {
