@@ -14,6 +14,8 @@ import { QuestionShop } from "@/src/modules/questions/shop";
 import { questionLabel } from "@/src/modules/questions/themes";
 import { loadStreak } from "@/src/modules/questions/streak";
 import { getRoomContext } from "@/src/modules/rooms/context";
+import { BattleTeaser } from "@/src/modules/battle/teaser";
+import { loadBattle } from "@/src/modules/battle/data";
 import { QUIZ_OPEN, quizVisible } from "@/src/modules/quiz/access";
 
 export default async function RoomHome({ params }: { params: Promise<{ roomId: string }> }) {
@@ -25,13 +27,14 @@ export default async function RoomHome({ params }: { params: Promise<{ roomId: s
     .from("games").select("id", { count: "exact", head: true })
     .eq("room_id", roomId).eq("status", "open").neq("creator", ctx.user.id)
     .or(`target.is.null,target.eq.${ctx.user.id}`);
-  const [{ data: activity }, { count }, inbox, ready, price, { data: wallet }] = await Promise.all([
+  const [{ data: activity }, { count }, inbox, ready, price, { data: wallet }, battle] = await Promise.all([
     ctx.sb.rpc("today_activity", { r: roomId }).single<Activity>(),
     todo,
     isSuperAdmin(ctx.user) ? loadInbox() : [],
     SERRE_OPEN ? readyCount(roomId, ctx.user.id) : 0, // serre fermée : plus de « récoltes prêtes » (on ne peut plus les ramasser)
     questionPrice(roomId),
     adminDb().from("farm_items").select("qty").eq("room_id", roomId).eq("user_id", ctx.user.id).eq("item", "coins").maybeSingle(),
+    loadBattle(roomId).catch(() => null),
   ]);
   const [extras, streak] = await Promise.all([
     todayExtras(ctx.sb, activity),
@@ -81,6 +84,8 @@ export default async function RoomHome({ params }: { params: Promise<{ roomId: s
           ))}
         </div>
       )}
+
+      {battle && <BattleTeaser roomId={roomId} userId={ctx.user.id} data={battle} />}
 
       <div className="grid grid-cols-2 gap-3.5">
         {tiles.map((t) => (

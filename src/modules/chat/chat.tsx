@@ -20,12 +20,15 @@ const same = (a: Reaction, b: Reaction) =>
   a.message_id === b.message_id && a.user_id === b.user_id && a.emoji === b.emoji;
 
 /**
- * Discussion en temps réel : celle de la question du jour (`activityId`), ou celle d'une partie (`gameId` :
- * table game_messages, sans réactions).
+ * Discussion en temps réel : celle de la question du jour (`activityId`), celle d'une partie (`gameId` :
+ * table game_messages, sans réactions) ou celle d'un duel de battle (`battle` : table battle_messages, sans réactions).
  */
 export function Chat({
   activityId: threadId,
   gameId,
+  battle,
+  title = "Discussion",
+  placeholder = "Un message…",
   userId,
   names,
   people,
@@ -34,16 +37,20 @@ export function Chat({
 }: {
   activityId?: string;
   gameId?: string;
+  battle?: { id: string; duel: number };
+  title?: string;
+  placeholder?: string;
   userId: string;
   names: Record<string, string>;
   people: Record<string, Person>;
   initial: Message[];
   initialReactions: Reaction[];
 }) {
-  const game = !!gameId;
-  const activityId = (gameId ?? threadId)!; // identifiant du fil (question ou partie)
-  const table = game ? "game_messages" : "messages";
-  const column = game ? "game_id" : "activity_id";
+  const game = !!gameId || !!battle; // fils sans réactions ni pastille « non lu »
+  const activityId = (battle?.id ?? gameId ?? threadId)!; // identifiant du fil (question, partie ou battle)
+  const table = battle ? "battle_messages" : gameId ? "game_messages" : "messages";
+  const column = battle ? "battle_id" : gameId ? "game_id" : "activity_id";
+  const duel = battle?.duel;
   const [messages, setMessages] = useState(initial);
   const [reactions, setReactions] = useState(initialReactions);
   const [typing, setTyping] = useState<string[]>([]);
@@ -62,12 +69,13 @@ export function Chat({
 
   useEffect(() => {
     const ch = sb
-      .channel(`chat-${activityId}`)
+      .channel(`chat-${activityId}${duel !== undefined ? `-${duel}` : ""}`)
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table, filter: `${column}=eq.${activityId}` },
         (p) => {
-          const m = p.new as Message;
+          const m = p.new as Message & { duel?: number };
+          if (duel !== undefined && m.duel !== duel) return; // autre duel de la même battle
           setMessages((all) => (all.some((x) => x.id === m.id) ? all : [...all, m]));
           stopTyping(m.user_id);
         },
@@ -94,7 +102,7 @@ export function Chat({
       Object.values(pending).forEach(clearTimeout);
       sb.removeChannel(ch);
     };
-  }, [sb, activityId, table, column]);
+  }, [sb, activityId, table, column, duel]);
 
   // Discussion ouverte = messages lus (pour la pastille de l'onglet Question).
   const lastId = messages.at(-1)?.id ?? 0;
@@ -131,9 +139,9 @@ export function Chat({
     if (!content) return;
     setText("");
     lastTyping.current = 0;
-    const { error } = await sb.from(table).insert({ [column]: activityId, content });
+    const { error } = await sb.from(table).insert({ [column]: activityId, content, ...(battle ? { duel: battle.duel } : {}) });
     if (error) setText(content);
-    else void (game ? gameChatSent(activityId) : chatSent(activityId)); // prévient les autres (notification, limitée à une toutes les 10 min)
+    else if (!battle) void (gameId ? gameChatSent(activityId) : chatSent(activityId)); // prévient les autres (notification, limitée à une toutes les 10 min)
   }
 
   async function toggle(message_id: number, emoji: string) {
@@ -151,7 +159,7 @@ export function Chat({
 
   return (
     <section>
-      <h3 className="eyebrow mb-4">Discussion</h3>
+      <h3 className="eyebrow mb-4">{title}</h3>
       <div className="space-y-3">
         {messages.length === 0 && <p className="text-sm text-zinc-500">Aucun message : lance la discussion !</p>}
         {messages.map((m) => {
@@ -233,7 +241,7 @@ export function Chat({
           value={text}
           onChange={(e) => onType(e.target.value)}
           maxLength={1000}
-          placeholder="Un message…"
+          placeholder={placeholder}
           className="min-w-0 flex-1 rounded-full bg-transparent px-4 py-2.5 text-base outline-none placeholder:text-zinc-400"
         />
         <button aria-label="Envoyer" className="btn size-11 shrink-0 p-0">
