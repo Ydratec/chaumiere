@@ -10,14 +10,15 @@ import { chapterDay, questOpensAt } from "@/src/modules/farm/story/state";
 import { activeNews } from "@/src/modules/news/news";
 import { notify, throttle } from "@/src/modules/notifications/push";
 import { notifyHour, paris, questionDay } from "@/src/modules/questions/day";
+import { loadBattle } from "@/src/modules/battle/data";
 
 
 export async function POST(req: Request) {
   if (!process.env.CRON_SECRET || req.headers.get("authorization") !== `Bearer ${process.env.CRON_SECRET}`)
     return new Response("Non autorisé", { status: 401 });
   // Serre fermée : plus de notifications de récolte ni d'histoire (leur code reste en dessous).
-  const [farm, question, story, news] = await Promise.all([SERRE_OPEN ? harvests() : 0, dailyQuestion(), SERRE_OPEN ? storyNews() : 0, newsPush()]);
-  return Response.json({ farm, question, story, news });
+  const [farm, question, story, news, battle] = await Promise.all([SERRE_OPEN ? harvests() : 0, dailyQuestion(), SERRE_OPEN ? storyNews() : 0, newsPush(), battlePush()]);
+  return Response.json({ farm, question, story, news, battle });
 }
 
 /** Récoltes et productions devenues prêtes depuis le dernier passage (une notification par serre). */
@@ -125,6 +126,28 @@ async function newsPush() {
       await notify(to, "farm", { title: n.push.title, body: n.push.body, url: `/r/${m.room_id}/farm`, tag: `news-${n.id}` }, { level: "room", topic: "farm" });
       sent++;
     }
+  }
+  return sent;
+}
+
+/** Battle : une notification quand les propositions ouvrent, puis à chaque nouveau duel (une seule fois chacune, en journée). */
+async function battlePush() {
+  const hour = paris(new Date()).hour;
+  if (hour < 9 || hour >= 22) return 0;
+  const { data: rooms } = await adminDb().from("rooms").select("id");
+  let sent = 0;
+  for (const r of rooms ?? []) {
+    const b = await loadBattle(r.id).catch(() => null);
+    if (!b || b.phase === "soon" || b.phase === "done") continue;
+    const label = (k?: string) => b.entries.find((e) => e.key === k)?.label ?? "?";
+    const step = b.phase === "proposals" ? "p" : b.live?.index;
+    if (step === undefined || (b.live && (!b.live.a || !b.live.b))) continue;
+    const { data: members } = await adminDb().from("room_members").select("user_id").eq("room_id", r.id);
+    const to = await throttle((members ?? []).map((m) => m.user_id as string), `battle:${b.battle.id}:${step}`);
+    await notify(to, "question", b.live
+      ? { title: `Battle · ${b.live.roundName}`, body: `${label(b.live.a)} contre ${label(b.live.b)} : à toi de voter !`, url: `/r/${r.id}/battle`, tag: `battle-${r.id}` }
+      : { title: "Nouvelle battle !", body: `${b.battle.question} Tu as 2 jours pour proposer ta réponse.`, url: `/r/${r.id}/battle`, tag: `battle-${r.id}` });
+    sent += to.length;
   }
   return sent;
 }
