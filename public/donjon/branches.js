@@ -107,6 +107,18 @@ export function read(T, cuts) {
     : (T.burl > 0 && keep[T.burl]) || big.some((a) => a.after < 17) ? "hache" : T.thin && L < 36 ? "baguette" : L < 21 ? "dague" : L < 38 ? "epee" : "lance";
   return { keep, path, along, arms, L, wood, sub, hold: (pair ?? fork)?.s };
 }
+/** Les membres à dessiner : un par rameau, le tronc en dernier, et un moignon à chaque cassure. P : position des nœuds ; from : le morceau qui part du segment `from`. */
+export function limbs(T, P, cuts, z = 1, from = 0) {
+  const N = T.nodes, off = new Set(cuts), out = [], r = (i) => Math.max(0.75, N[i].r * z), start = from ? N[from].p : 0;
+  const walk = (at, k, root) => {
+    const p = [P[at]], w = [r(at)]; let i = k; if (!root) w[0] = r(k);
+    for (; i && i < N.length && !(off.has(i) && i !== from); i = N[i + 1]?.p === i ? i + 1 : 0) { p.push(P[i]); w.push(r(i)); N.forEach((o, q) => { if (o.p === i && q !== i + 1) walk(i, q, false); }); }
+    const cut = !!i && i < N.length; if (p.length < 2) { if (!cut) return; const a = P[N[k].p], b = P[k], f = root ? 0.3 : 0.55; p.push([a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f]); w.push(w[0] * 0.95); }
+    if (!cut) w[w.length - 1] *= 0.6;
+    out.push({ p, r: w, cut, root, flare: !root, salt: (T.seed % 997) + k });
+  };
+  walk(start, from || 1, true); return out;
+}
 const TYPICAL = { arc: [45, 34, 30], fronde: [32, 24, 26], arbalete: [52, 34, 31], harpe: [58, 40, 33], epee: [34, 30, 34], dague: [17, 17, 22], hache: [40, 34, 33], lance: [55, 48, 54], sceptre: [60, 46, 42], torche: [38, 28, 35], baguette: [32, 28, 27], crosse: [50, 44, 36] }; // bois, longueur, taille dessinée
 /** « b-graine-cassures-écorce ôtée-entailles » : la branche sauvage et tout ce qu'on lui a fait. */
 export const wildId = (seed, cuts = [], bare = [], cutsKnife = []) => `b-${seed.toString(36)}-${cuts.map((i) => i.toString(36)).join("")}-${bare.reduce((a, i) => a + 2 ** i, 0).toString(36)}-${cutsKnife.map((i) => i.toString(36)).join("")}`;
@@ -125,11 +137,11 @@ function made(id) {
   const spot = (i) => V.along[V.path.indexOf(i)] / V.L, notches = cutsKnife.filter((i) => V.keep[i]), zone = (i) => { const q = V.path.includes(i) ? spot(i) : 1; return q < 0.36 ? 0 : q < 0.7 ? 1 : 2; }, z3 = [0, 0, 0]; notches.forEach((i) => z3[zone(i)]++);
   const powers = {}, seen = T.knots.filter((k) => V.keep[k.n] && bare[k.n]).slice(0, 2); seen.forEach((k) => (powers[k.k] = 1));
   const heavy = clamp((V.wood / wood - 1) * 0.4, -0.18, 0.18), far = clamp((V.L / long - 1) * 0.3, -0.1, 0.1), short = S.range < 900, reach = (1 + far) * (1 + 0.06 * z3[1]) * (WOODS[T.tree].fx === "elance" ? 1.12 : 1), tipN = V.path.at(-1);
-  const pts = P.filter((_, i) => V.keep[i]), hidden = N.map((_, i) => i).filter((i) => i && V.keep[i] && !bare[i]);
-  return { ...S, id, sub: V.sub, seed, care: 0, tree: T.tree, fx: WOODS[T.tree].fx, peau: WOODS[T.tree].bark, name: `${T.tree} ${T.tale}`, rare: seen.length * 2, powers, notches: z3, dmg: S.dmg * (1 + heavy) * (1 + 0.06 * z3[2]), cd: (S.cd * (1 + heavy)) / (1 + 0.06 * z3[0]), range: short ? S.range * reach : S.range, ...(S.speed ? { speed: S.speed * (short ? 1 : reach) } : {}),
+  const pts = P.filter((_, i) => V.keep[i]);
+  return { ...S, id, sub: V.sub, seed, care: 0, tree: T.tree, fx: WOODS[T.tree].fx, name: `${T.tree} ${T.tale}`, rare: seen.length * 2, powers, notches: z3, dmg: S.dmg * (1 + heavy) * (1 + 0.06 * z3[2]), cd: (S.cd * (1 + heavy)) / (1 + 0.06 * z3[0]), range: short ? S.range * reach : S.range, ...(S.speed ? { speed: S.speed * (short ? 1 : reach) } : {}),
     temper: temper(V.sub, heavy, short ? far : 0), wood: T.wood, light: T.light, green: T.green, w: T.thin ? 2.6 : 3.4, main: curve(V.path.map((i) => P[i])), twigs: chains.map((l) => curve(l)).join(""), burl: V.keep[T.burl] ? [...P[T.burl], 4.6 * z + 1, 4 * z + 1] : undefined,
     tip: V.sub === "sceptre" ? P[V.path.at(-3)] : [P[tipN][0] + 3, P[tipN][1]], dx: P[tipN][0] - ({ epee: 26, dague: 15, hache: 21, lance: 37 }[V.sub] ?? P[tipN][0]), leaves: T.leaves.filter((l) => V.keep[l.n]).map((l) => [...P[l.n], l.a, l.s]),
-    extra: "", at: P[V.path[1]], end: P[tipN], bark: hidden.map((i) => curve([P[N[i].p], P[i]])).join(""), marks: notches.map((i) => { const q = N[i].a + turn + 1.3, o = P[i]; return [o[0] - Math.cos(q) * 2.4, o[1] - Math.sin(q) * 2.4, o[0] + Math.cos(q) * 2.4, o[1] + Math.sin(q) * 2.4]; }),
+    extra: "", at: P[V.path[1]], end: P[tipN], limbs: limbs(T, P, cuts, z * 0.9), marks: notches.map((i) => { const q = N[i].a + turn + 1.3, o = P[i]; return [o[0] - Math.cos(q) * 2.4, o[1] - Math.sin(q) * 2.4, o[0] + Math.cos(q) * 2.4, o[1] + Math.sin(q) * 2.4]; }),
     box: [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))] };
 }
 const temper = (k, heavy, far) => [heavy > 0.07 ? ["lourde", "lourd"] : heavy < -0.07 ? ["légère", "léger"] : "", Math.abs(far) > 0.04 ? (far > 0 ? ["longue", "long"] : ["courte", "court"]) : ""].map((w) => w && w[["arc", "fronde", "sceptre"].includes(k) ? 1 : 0]).filter(Boolean).join(" et ");
@@ -161,10 +173,10 @@ export function branch(id) {
   }
   if (!ends.length) ends.push(F.main.at(-1));
   const leaves = Array.from({ length: Math.floor(rng() * 4) + (rare === 2 ? 1 : 0) }, () => { const e = one(ends); return [e[0], e[1], rng() * 6.28, 2.8 + rng() * 1.6]; });
-  const X = [...F.main, ...twigs.flat()], fx = seed === null ? "" : WOODS[tree].fx, reach = fx === "elance" ? 1.12 : 1, b = { ...S, id, sub: k, seed, care, tree, fx, name: seed === null ? FAMILIES[S.fam] : `${tree} ${one(TALES)}`, rare: rare * 2, peau: WOODS[tree].bark, powers,
+  const X = [...F.main, ...twigs.flat()], fx = seed === null ? "" : WOODS[tree].fx, reach = fx === "elance" ? 1.12 : 1, b = { ...S, id, sub: k, seed, care, tree, fx, name: seed === null ? FAMILIES[S.fam] : `${tree} ${one(TALES)}`, rare: rare * 2, powers,
     dmg: S.dmg * (1 + heavy) * (1 + BONUS[care]), cd: S.cd * (1 + heavy), range: S.range > 900 ? S.range : S.range * (1 + far) * reach, ...(S.range > 900 ? { speed: S.speed * reach } : {}),
     temper: temper(k, heavy, S.range < 900 ? far : 0),
-    wood, light, green, w: (F.w ?? 3.4) + j(0.45), main: curve(F.main, F.sharp), twigs: twigs.map((t) => curve(t)).join(""), burl: F.burl, tip: F.tip ?? F.main.at(-1), leaves, extra: one(EXTRAS), ribbon: one(RIBBONS), at: F.main[1], end: one(ends),
+    wood, light, green, w: (F.w ?? 3.4) + j(0.45), main: curve(F.main, F.sharp), twigs: twigs.map((t) => curve(t)).join(""), burl: F.burl, tip: F.tip ?? F.main.at(-1), leaves, limbs: [...twigs.map((t, i) => ({ p: t, r: t.map((_, q) => (F.w ?? 3.4) * (0.44 - (0.2 * q) / (t.length - 1))), cut: i % 3 === 1, flare: true, salt: i + 2 + ((seed ?? 1) % 997) })), { p: F.main, r: F.main.map((_, q) => (F.w ?? 3.4) * (0.62 - (0.2 * q) / (F.main.length - 1))), cut: true, root: true, salt: (seed ?? 1) % 997 }], extra: one(EXTRAS), ribbon: one(RIBBONS), at: F.main[1], end: one(ends),
     box: [Math.min(...X.map((p) => p[0])), Math.min(...X.map((p) => p[1])), Math.max(...X.map((p) => p[0])), Math.max(...X.map((p) => p[1]))] };
   if (known.size > 2000) known.clear();
   known.set(id, b); return b;
@@ -175,10 +187,10 @@ export function find(fam, luck = 0, rnd = Math.random) {
   let b = one(); for (let i = 0; i < Math.floor(luck / 2); i++) { const c = one(); if (c.rare > b.rare) b = c; }
   return b.id;
 }
-/** Ce qu'on ramasse : une branche encore dans son écorce. luck : 0 au début, 1 à la fin de l'histoire ; min : rareté garantie (boss). */
+/** Ce qu'on ramasse : une branche brute, à casser pour en faire une arme. luck : 0 au début, 1 à la fin de l'histoire ; min : rareté garantie (boss). */
 export function drop(luck = 0, min = 0, rnd = Math.random) {
-  const k = Object.keys(SUBS)[Math.floor(rnd() * 12)], odds = [50 - 28 * luck, 28, 14 + 12 * luck, 6 + 11 * luck, 2 + 5 * luck]; let q = rnd() * 100, rare = 0; while (rare < 4 && (q -= odds[rare]) > 0) rare++;
-  return `${k}-${Math.floor(rnd() * 36 ** 6).toString(36)}.${Math.max(rare, min)}`;
+  const odds = [50 - 28 * luck, 28, 14 + 12 * luck, 6 + 11 * luck, 2 + 5 * luck]; let q = rnd() * 100, rare = 0; while (rare < 4 && (q -= odds[rare]) > 0) rare++;
+  return `${wildId(Math.floor(rnd() * 36 ** 6))}.${Math.max(rare, min)}`;
 }
 /** Greffe : deux autres branches de la même rareté font monter celle-ci d'un cran. Renvoie celles qui seraient données, ou null. */
 export function graft(bundle, id, held = []) {

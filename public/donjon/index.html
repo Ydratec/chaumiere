@@ -55,6 +55,9 @@ b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { c
 #tas { justify-content:flex-end; } #tas .compagnon { position:absolute; width:auto; right:10px; top:max(14px,env(safe-area-inset-top)); }
 #tasbas { max-width:none; padding:34px max(18px,calc(50% - 200px)) max(14px,env(safe-area-inset-bottom)); background:linear-gradient(transparent, color-mix(in srgb, var(--clair) 88%, transparent) 46px); }
 #tasbas { height:60%; display:flex; flex-direction:column; gap:10px; } #tasliste { flex:1; min-height:90px; overflow:hidden auto; display:grid; grid-template-columns:repeat(4,1fr); align-content:start; gap:6px; } #tasliste button { display:grid; place-items:center; min-height:86px; padding:2px 0 10px; } #tasliste button:disabled { opacity:1; }
+#taille { justify-content:flex-end; } #taplan { position:absolute; inset:0; max-width:none; touch-action:none; cursor:grab; } #taplus { position:absolute; left:12px; top:max(14px,env(safe-area-inset-top)); text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); }
+#tabas { position:relative; max-width:none; display:grid; gap:10px; padding:34px max(18px,calc(50% - 200px)) max(14px,env(safe-area-inset-bottom)); background:linear-gradient(transparent, color-mix(in srgb, var(--clair) 88%, transparent) 46px); pointer-events:none !important; } #tabas button { pointer-events:auto; } #taetat { font-weight:600; } .aplat { display:flex; align-items:center; justify-content:center; gap:6px; min-height:150px; } #taimage { flex:none; } #tabas.essai .aplat { opacity:.72; }
+#trouvailles button { display:grid; justify-items:center; animation:monte .5s backwards; } #trouvailles button:disabled { opacity:1; } #trouvailles button .lettres { font-size:15px; margin-top:4px; }
 #tete { position:fixed; left:18px; right:74px; top:max(18px,env(safe-area-inset-top)); pointer-events:none; } #lieu { font-weight:600; font-size:18px; line-height:1.2; }
 #pas { display:flex; gap:5px; align-items:center; height:22px; } #pas i { flex:none; width:4px; height:14px; border-radius:2px; background:var(--ink); opacity:.22; transform:rotate(5deg); transition:opacity .4s; } #pas i:nth-child(2n) { transform:rotate(-6deg); } #pas i.fait { opacity:.9; } #pas i.chef { width:6px; height:21px; }
 #pas .logo { flex:0 1 27px; min-width:0; } #pas i + .logo { margin-left:auto; }
@@ -88,7 +91,7 @@ b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { c
     <p id="niveaunom" aria-live="polite"></p>
   </div>
   <div class="feuille">
-    <div class="outils"><button class="signe" id="arbre"><span data-signe="arbre"></span>Arbre</button><button class="signe" id="fagot"><span data-signe="fagot"></span>Équipement</button></div>
+    <div class="outils"><button class="signe" id="arbre"><span data-signe="arbre"></span>Arbre</button><button class="signe" id="atelier"><span data-signe="casser"></span>Casser</button><button class="signe" id="fagot"><span data-signe="fagot"></span>Équipement</button></div>
     <button class="fort" id="seul" data-bois>Jouer</button>
     <button id="adeux" data-bois>À deux</button>
   </div>
@@ -103,6 +106,10 @@ b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { c
 <section class="voile clair" id="tas" hidden>
   <div class="compagnon"><button class="signe" id="petavant" aria-label="Animal précédent" data-signe="avant"></button><span id="petlogo"></span><button class="signe" id="petapres" aria-label="Animal suivant" data-signe="apres"></button></div>
   <div id="tasbas"><p id="tasinfo" hidden></p><p id="tasdesc" class="fiche" aria-live="polite"></p><div class="bois" id="bois" role="group" aria-label="Arme"></div><div id="tasliste"></div><div class="depart2"><button id="greffer" class="fort"></button><button id="tasfermer"></button></div></div>
+</section>
+<section class="voile clair" id="taille" hidden>
+  <div id="taplan" aria-label="Attrape un rameau et plie-le jusqu'à ce qu'il casse"></div><button id="taplus">Plus tard</button>
+  <div id="tabas"><p id="taetat"></p><div class="aplat"><span id="taimage"></span><p id="tadesc" class="fiche" aria-live="polite"></p></div><div class="depart2"><button class="fort" id="taprendre" data-bois>Prendre</button><button id="taranger" data-bois>Ranger</button></div></div>
 </section>
 <div id="avis" role="status"></div>
 <script type="module" src="game.js"></script>

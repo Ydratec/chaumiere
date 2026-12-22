@@ -1,5 +1,6 @@
 // Le héros : un voyageur du désert en robe et cape, dessiné et animé par le code (aucune image, net à toutes les tailles).
 // Repère : pieds en (0, 0), environ 54 de haut. Il regarde vers l'angle `a`, dans toutes les directions.
+import { carveWood, drawGrip, drawLeaf, drawWood } from "./bois.js";
 import { branch, TINT } from "./branches.js";
 export let LINE = "#4a2f2a"; // couleur des creux, reprise du monde
 const SKIN = "#c98d63";
@@ -36,20 +37,18 @@ const DREAMS = {
   crosse: (g, lit) => { halo(g, 11); stroke(g, "M-6 -9L3 -2L-3 2L7 9", "#fff", 2.6); lit("M-9 -5A11 11 0 0 1 5 -10M9 5A11 11 0 0 1 -5 10", 1.6); },
 };
 const halo = (g, r) => { g.save(); g.globalAlpha *= 0.4; g.fill(ell(0, 0, r, r)); g.restore(); };
-/** Une branche (voir branches.js), poignée en (0, 0), pointe vers la droite. dream : force de l'arme imaginée ; pull : corde tendue. */
-export function drawStick(g, id, dream = 0, pull = 0) {
-  const b = branch(id), all = b.main + b.twigs, c = b.glow;
-  if (b.rare) { g.save(); g.globalAlpha *= 0.14 + b.rare * 0.09; stroke(g, all, TINT[b.rare], b.w + 3 + b.rare); g.restore(); } // sa rareté luit autour
-  stroke(g, all, edge(b.wood), b.w + 1.3); if (b.burl) shape(g, ell(...b.burl), b.wood, 1.2);
-  stroke(g, b.twigs, b.wood, b.w * 0.78); stroke(g, b.main, b.wood, b.w); g.save(); g.translate(-0.3, -0.7); stroke(g, b.main, b.light, b.w * 0.3); g.restore();
-  if (b.burl) stroke(g, `M${b.burl[0] - 2} ${b.burl[1]}A2 2.6 0 1 1 ${b.burl[0] + 2} ${b.burl[1] + 1}`, b.light, 1);
-  if (b.bark) { stroke(g, b.bark, b.peau, b.w + 0.7); g.save(); g.setLineDash([1.2, 2.4]); stroke(g, b.bark, "rgb(18 10 8 / .5)", b.w * 0.4); g.restore(); } // l'écorce qu'on a laissée
+const carved = new Map();
+/** Une branche (voir branches.js), poignée en (0, 0), pointe vers la droite. dream : force de l'arme imaginée ; pull : corde tendue ; raw : encore brute, sans poignée. */
+export function drawStick(g, id, dream = 0, pull = 0, raw = false) {
+  const b = branch(id), all = b.main + b.twigs, c = b.glow; let o = carved.get(id); if (!o) { if (carved.size > 300) carved.clear(); carved.set(id, (o = carveWood(b.limbs, b.tree, { burl: b.burl }))); }
+  if (b.rare) { g.save(); g.globalAlpha *= 0.08 + b.rare * 0.045; for (const w of [1.5, 3, 4.5]) stroke(g, all, TINT[b.rare], b.w + w + b.rare * w * 0.3); g.restore(); } // sa rareté luit autour
+  drawWood(g, o, { wood: b.wood, light: b.light, ink: LINE }); if (!raw) drawGrip(g, o.trunk, b.ribbon ?? "#d8bd8a", LINE);
   for (const [x, y, u, v] of b.marks ?? []) { stroke(g, `M${x} ${y}L${u} ${v}`, LINE, 2.2); stroke(g, `M${x} ${y}L${u} ${v}`, "#f6e2bd", 1.1); } // les entailles
-  for (const [x, y, r, l] of b.leaves) { g.save(); g.translate(x, y); g.rotate(r); shape(g, `M0 0Q${l} ${-l * 0.9} ${l * 2.1} 0Q${l} ${l * 0.9} 0 0Z`, b.green, 0.9); g.restore(); }
+  for (const [x, y, r, l] of b.leaves) { drawLeaf(g, x, y, r + 1.1, l * 0.72, b.green); drawLeaf(g, x, y, r, l, b.green); }
   const [x, y] = b.at, [ex, ey] = b.end;
   if (b.extra === "ruban") { stroke(g, `M${x - 1.5} ${y - 2.6}L${x} ${y + 2.6}M${x + 1.5} ${y - 2.6}L${x + 3} ${y + 2.6}`, b.ribbon, 1.9); stroke(g, `M${x + 1} ${y + 2.4}Q${x - 2} ${y + 6} ${x - 5} ${y + 5}`, b.ribbon, 1.5); }
   else if (b.extra === "peinture") stroke(g, `M${x + 1} ${y - 1.4}V${y + 1.4}M${x + 4} ${y - 1.4}V${y + 1.4}M${x + 7} ${y - 1.2}V${y + 1.2}`, b.ribbon, 1.5);
-  else if (b.extra === "mousse") for (const q of [0, 2.5, 5]) { g.fillStyle = q === 2.5 ? "#8fb65a" : "#6f9a45"; g.fill(ell(x + q, y - 1.8, 2.2, 1.4)); }
+  else if (b.extra === "mousse") for (let q = 0; q < 14; q++) { g.fillStyle = ["#5d8338", "#7ba54a", "#a3c768"][q % 3]; g.fill(ell(x - 1 + ((q * 5) % 14) * 0.5, y - 1.9 + ((q * 7) % 5) * 0.28, 0.95, 0.75)); }
   else if (b.extra === "champignon") { stroke(g, `M${x + 3} ${y - 1}V${y - 4}`, "#f4efe2", 1.6); shape(g, `M${x - 0.5} ${y - 4}Q${x + 3} ${y - 9} ${x + 6.5} ${y - 4}Z`, "#d9503c", 0.9); }
   else if (b.extra === "baies") for (const [q, r] of [[0, 2], [2.6, 3.4], [-1.6, 4.4]]) shape(g, ell(ex + q, ey + r, 1.5, 1.5), "#d23c4b", 0.8);
   else if (b.extra === "plume") { g.save(); g.translate(x, y + 2); g.rotate(2.2); shape(g, "M0 0Q5 -4 12 0Q5 2.5 0 0Z", "#f4efe2", 0.9); stroke(g, "M0 0L9 -.5", b.ribbon, 0.9); g.restore(); }
@@ -60,11 +59,11 @@ export function drawStick(g, id, dream = 0, pull = 0) {
   g.restore();
 }
 /** Portrait d'une branche, centré, pour les menus. */
-export function stickPicture(id, size, dream = 0) {
+export function stickPicture(id, size, dream = 0, raw = false) {
   const c = document.createElement("canvas"), g = c.getContext("2d"), b = branch(id), aura = !dream || b.fam === "arc" ? null : b.fam === "baton" ? [b.tip[0] - 13, b.tip[1] - 13, b.tip[0] + 13, b.tip[1] + 13] : [0, b.sub === "hache" ? -20 : -8, (b.dx ?? 0) + { epee: 43, dague: 28, hache: 38, lance: 57 }[b.sub], b.sub === "hache" ? 15 : 8];
   const [x0, y0, x1, y1] = b.box.map((v, i) => (aura ? (i < 2 ? Math.min : Math.max)(v, aura[i]) : v)), s = Math.min(1.75, 50 / Math.hypot(x1 - x0, y1 - y0)), bow = dream && b.fam === "arc", z = bow ? 0.9 : s;
   c.width = c.height = size * 3; c.style.width = c.style.height = `${size}px`; g.scale((size * 3) / 60, (size * 3) / 60); g.translate(30, 30); g.rotate(-0.8); g.scale(z, z); g.translate(bow ? 0 : -(x0 + x1) / 2, bow ? -3 : -(y0 + y1) / 2);
-  drawStick(g, id, dream); return c;
+  drawStick(g, id, dream, 0, raw); return c;
 }
 
 /** L'arbre de vie, enraciné dans le dos : `leaves` (0 à 1 chacune) = la vie qui reste ; il fleurit à la victoire. Pied en (0, 0). */

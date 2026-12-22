@@ -41,7 +41,7 @@ vec3 ground(vec2 p){
     v=.42+(big-.5)*1.3+(b-.5)*.26+.24*smoothstep(.5,.9,fbm(p*.012+vec2(t*.16,-t*.05)));
   }
   vec3 c=mix(C[4],C[3],clamp(v,0.,1.35));
-  if(K!=1){vec2 g=floor(p*.75);float h=h1(g+seed);c+=(K==3?.25:.7)*C[2]*step(.9962,h)*pow(.5+.5*sin(t*2.6+h*900.),6.);}
+  if(K!=1){vec2 g=floor(p*.75);float h=h1(g+seed);c+=(K==3?.25:.7)*C[2]*step(.9962,h)*smoothstep(.55,.15,length(fract(p*.75)-.5))*pow(.5+.5*sin(t*2.6+h*900.),6.);}
   return c;
 }
 float ridge(float x,float n){ // silhouettes au loin

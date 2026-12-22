@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { create, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
-import { branch, drop, find, FAMILIES, graft, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
+import { branch, drop, find, FAMILIES, graft, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
 import { bot, play } from "../../tools/donjon/bots.mjs";
 
 const run = (st: ReturnType<typeof create>, s: number, inp: object[] = []) => { for (let i = 0; i < s * 60; i++) step(st, inp as never[]); return st; };
@@ -84,6 +84,14 @@ test("donjon : chaque sous-groupe se bat à sa façon", () => {
   assert.deepEqual(fight("arc", [[0, -100], [0, -150]]), [true, false]); assert.deepEqual(fight("arbalete", [[0, -100], [0, -150]]), [true, true]);
   assert.deepEqual(fight("torche", [[0, -100], [40, -110]]), [true, true]); assert.deepEqual(fight("crosse", [[0, -100], [80, -110], [150, -110]]), [true, true, true]);
   assert.deepEqual(fight("harpe", [[0, -160], [36, -160], [-36, -160]]), [true, true, true]);
+});
+
+test("donjon : casser une branche brute garde sa rareté et donne une arme jouable", () => {
+  for (let i = 0; i < 200; i++) {
+    const raw = drop(1), m = /^b-([0-9a-z]+)--0-\.(\d)$/.exec(raw)!, seed = parseInt(m[1], 36), T = wild(seed); assert.ok(branch(raw).dmg > 0);
+    for (const cut of [4 + (i % 8), T.nodes.length - 1]) { const b = branch(`${wildId(seed, [cut])}.${m[2]}`); assert.equal(b.rare, Number(m[2])); assert.ok(b.dmg > 0 && b.limbs.length); assert.ok(!/null|NaN/.test(JSON.stringify(b.limbs))); assert.ok(b.limbs.some((l: { cut: boolean }) => l.cut)); }
+    const P = T.nodes.map((o: { x: number; y: number }) => [o.x, o.y]); assert.ok(limbs(T, P, [], 1, 5).length); // le morceau qui tombe
+  }
 });
 
 test("donjon : une branche sauvage devient l'arme que sa forme évoque", () => {
