@@ -1,0 +1,128 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { create, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
+import { branch, drop, find, FAMILIES, graft, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
+import { bot, play } from "../../tools/donjon/bots.mjs";
+
+const run = (st: ReturnType<typeof create>, s: number, inp: object[] = []) => { for (let i = 0; i < s * 60; i++) step(st, inp as never[]); return st; };
+const duo = () => { const st = create({ players: [{ stick: "arc" }, { stick: "arc" }], seed: 3 }); st.walls = []; st.zones = []; return st; };
+const dummy = (st: ReturnType<typeof create>, x: number, y: number) => { st.foes = [{ ...st.foes[0], k: "squelette", x, y, hp: 999, max: 999, r: 12, dmg: 0, born: 0, slow: 0, burn: 0 }]; };
+
+test("donjon : même graine et mêmes entrées, même partie", () => {
+  assert.deepEqual(play(1, ["arc"], 7, 60), play(1, ["arc"], 7, 60));
+});
+
+test("donjon : la difficulté monte avec les salles, les niveaux et à deux", () => {
+  for (let l = 1; l <= LEVELS; l++) for (let r = 1; r < 6; r++) {
+    assert.ok(difficulty(l, r + 1).budget > difficulty(l, r).budget);
+    if (l < LEVELS) assert.ok(difficulty(l + 1, r).hp > difficulty(l, r).hp && difficulty(l + 1, r).dmg > difficulty(l, r).dmg);
+    assert.ok(difficulty(l, r, 2).budget > difficulty(l, r).budget);
+  }
+});
+
+test("donjon : un tir qui traverse l'ami fait +50 %", () => {
+  const first = (x: number) => { const st = duo(); dummy(st, 192, 300); st.players[0].x = 192; st.players[0].y = 500; st.players[1].x = x; st.players[1].y = x < 100 ? 520 : 400; st.players[1].cd = 99; run(st, 1.5); return st.ev.find((e: { k: string }) => e.k === "hit") as unknown as { n: number; b: number }; };
+  const plain = first(40), crossed = first(192);
+  assert.equal(plain.b, 0); assert.equal(crossed.b, 1);
+  assert.equal(crossed.n, Math.round(SUBS.arc.dmg * 1.5)); assert.equal(plain.n, SUBS.arc.dmg);
+});
+
+test("donjon : on relève l'ami en restant 3 s, les deux à terre c'est perdu", () => {
+  const st = duo(); dummy(st, 30, 30); st.foes[0].born = 99;
+  st.players[1].down = true; st.players[1].hp = 0; st.players[0].x = st.players[1].x + 20;
+  run(st, 2.5); assert.ok(st.players[1].down);
+  run(st, 0.7); assert.ok(!st.players[1].down && st.players[1].hp > 0);
+  st.players.forEach((p: { down: boolean }) => (p.down = true)); step(st); assert.equal(st.phase, "lost");
+});
+
+test("donjon : déconnecté 20 s, l'autre continue seul", () => {
+  const st = duo(); dummy(st, 30, 30); st.foes[0].born = 99; st.players[1].off = true;
+  run(st, 19); assert.ok(!st.players[1].gone); run(st, 1.5); assert.ok(st.players[1].gone); assert.equal(st.phase, "fight");
+});
+
+test("donjon : la salle vide ouvre la porte ; l'XP ramassée fait monter de niveau et donne un bonus", () => {
+  const st = create({ seed: 5 }); st.waves = 0; st.foes = []; step(st); assert.equal(st.phase, "exit"); assert.equal(st.room, 1); // la porte s'ouvre, la salle ne change pas
+  const xp = (v: number) => st.loot.push({ id: 900, k: "xp", x: st.players[0].x, y: st.players[0].y, v, vx: 0, vy: 0, t: 1, go: 0 } as never);
+  xp(need(1) - 1); step(st); assert.equal(st.phase, "exit"); assert.equal(st.lvl, 1); xp(1 + need(2)); step(st); assert.equal(st.phase, "pick"); assert.equal(st.lvl, 3);
+  const of = () => (st.picks as unknown as { of: string[] }[])[0].of, a = of()[0], other = ["double", "rebond", "feu", "glace", "vol", "vitesse"].find((k) => !of().includes(k))!;
+  assert.equal(pick(st, 0, other), false); st.players[0].powers = { [a]: 1 } as never; assert.ok(pick(st, 0, a)); assert.equal((st.players[0].powers as Record<string, number>)[a], 2);
+  step(st); step(st); assert.equal(st.phase, "pick"); pick(st, 0, of()[0]); step(st); assert.equal(st.phase, "exit"); // deux niveaux d'un coup, deux choix
+  for (let i = 0; i < 900 && st.phase === "exit"; i++) step(st, st.players.map((_: unknown, k: number) => bot(st, k)) as never); assert.equal(st.room, 2); assert.equal(st.phase, "enter"); assert.equal(st.foes.length, 0); run(st, 1.5); assert.equal(st.phase, "fight"); assert.ok(st.foes.length);
+});
+
+test("donjon : compagnons (la tortue bloque un coup puis se repose, le lapin accélère, le chat griffe)", () => {
+  const hit = (pet: string) => { const st = create({ players: [{ stick: "arc", pet } as never], seed: 2 }), p = st.players[0]; st.walls = []; p.petCd = 0; p.inv = 0; p.cd = 99; dummy(st, p.x, p.y - 10); st.foes[0].dmg = 10; step(st); return p; };
+  const turtle = hit("turtle"); assert.equal(turtle.hp, 100); assert.ok(turtle.petCd > 9);
+  assert.equal(hit("dog").hp < 100 || hit("bunny").hp < 100, true);
+  const run1 = (pet: string | null) => { const st = create({ players: [{ stick: "arc", pet } as never], seed: 2 }), y = st.players[0].y; step(st, [{ x: 0, y: -1 }] as never); return y - st.players[0].y; };
+  assert.ok(run1("bunny") > run1("cat"));
+  const st = create({ players: [{ stick: "arc", pet: "cat" } as never], seed: 2 }); st.walls = []; st.players[0].cd = 99; dummy(st, st.players[0].x, st.players[0].y - 90); run(st, 2.2);
+  assert.ok(st.ev.some((e: { k: string }) => e.k === "pet"));
+  assert.equal(create({ players: [{ stick: "arc", pet: "__proto__" } as never] }).players[0].pet, null);
+});
+
+test("donjon : terrain spécial de chaque monde, et partie complète dans chacun", () => {
+  const dist = (world: number, zone: boolean) => { const st = create({ world, seed: 2 }), p = st.players[0], y = p.y; st.walls = []; st.zones = zone ? [{ x: p.x, y: p.y, r: 60 }] : []; step(st, [{ x: 0, y: -1 }] as never); return y - p.y; };
+  assert.ok(dist(0, true) < dist(0, false)); assert.ok(dist(2, true) > dist(2, false));
+  const st = create({ world: 1, seed: 2 }), p = st.players[0]; st.zones = [{ x: p.x, y: p.y, r: 60 }]; dummy(st, 20, 20); st.foes[0].born = 99; run(st, 3); assert.ok(p.hp < 100);
+  WORLDS.forEach((_, w) => assert.ok(["won", "lost"].includes(play(1, ["epee"], 11, 600, w).phase)));
+  for (const w of STORY) for (const l of [5, LEVELS]) { const g = play(l, ["epee"], 3, 600, w, 50); assert.equal(g.phase, "won"); assert.equal(g.room, plan(w, l).rooms); assert.ok(g.boss); assert.ok(g.seve > 0); assert.ok(g.found.length); assert.ok(branch(g.found.at(-1)).rare >= (l === LEVELS ? 2 : 1)); }
+});
+
+test("donjon : branches uniques, identiques partout, et identifiants douteux refusés", () => {
+  const ids = Object.keys(FAMILIES).flatMap((f) => Array.from({ length: 400 }, () => find(f)));
+  assert.equal(new Set(ids.map((i) => branch(i).main + branch(i).twigs)).size, new Set(ids).size);
+  assert.equal(new Set(ids.map((i) => branch(i).sub)).size, 12);
+  for (const i of ids) { const b = branch(i), S = SUBS[b.sub as keyof typeof SUBS]; assert.equal(Object.keys(b.powers).length * 2, b.rare); assert.ok(Math.abs(b.dmg / b.cd / (S.dmg / S.cd) - 1) < 1e-9); assert.ok(!/NaN|undefined/.test(b.main + b.twigs)); }
+  const raw = branch("lance-k3f9a"), cut = branch("lance-k3f9a-3"); assert.equal(cut.main, raw.main); assert.equal(cut.name, raw.name); assert.ok(Math.abs(cut.dmg / raw.dmg - 1.1) < 1e-9);
+  for (const x of ["", "__proto__", "constructor", "arc-", "arc-ZZ", "arc-1234567", "arc-1-4", "arc-1-", "arc-1-2-3", "arc-1.5", "arc-1.0.1", "arc.", ".1", null, 3, {}]) assert.equal(branch(x), null);
+});
+
+test("donjon : chaque sous-groupe se bat à sa façon", () => {
+  const fight = (stick: string, at: number[][]) => { const st = create({ players: [{ stick }], seed: 2 }), p = st.players[0]; st.walls = []; p.x = 160; p.y = 400; dummy(st, 0, 0); const f = st.foes[0]; st.foes = at.map(([x, y], i) => ({ ...f, id: 90 + i, x: 160 + x, y: 400 + y, cd: 99 })); run(st, 1.1); return st.foes.map((o: { hp: number }) => o.hp < 999); };
+  assert.deepEqual(fight("epee", [[0, -140]]), [false]); assert.deepEqual(fight("lance", [[0, -140]]), [true]);
+  assert.deepEqual(fight("arc", [[0, -100], [0, -150]]), [true, false]); assert.deepEqual(fight("arbalete", [[0, -100], [0, -150]]), [true, true]);
+  assert.deepEqual(fight("torche", [[0, -100], [40, -110]]), [true, true]); assert.deepEqual(fight("crosse", [[0, -100], [80, -110], [150, -110]]), [true, true, true]);
+  assert.deepEqual(fight("harpe", [[0, -160], [36, -160], [-36, -160]]), [true, true, true]);
+});
+
+test("donjon : une branche sauvage devient l'arme que sa forme évoque", () => {
+  const all: Record<string, number> = {}; let sum = 0, tries = 0;
+  for (let s = 0; s < 150; s++) {
+    const T = wild(s * 7919), n = T.nodes.length, got = new Set<string>(); assert.ok(n <= 36); // un segment = un caractère
+    for (let a = 4; a < n; a++) for (let b = a; b < n; b += 1) for (const c of [0, 4 + ((a * 3 + b) % (n - 4))]) { got.add(read(T, c ? [a, b, c] : [a, b]).sub); tries++; }
+    got.forEach((k) => (all[k] = (all[k] ?? 0) + 1)); sum += got.size;
+  }
+  console.log(`armes possibles par branche : ${(sum / 150).toFixed(1)}`, JSON.stringify(all), tries);
+  assert.equal(Object.keys(all).length, 12); assert.ok(sum / 150 >= 4);
+  for (let i = 0; i < 300; i++) { const s = i * 7919, T = wild(s), b = branch(wildId(s, [5 + (i % 6)], T.nodes.map((_: unknown, k: number) => k).slice(1), [2, 3])); assert.ok(b && b.dmg > 0 && b.cd > 0 && !/NaN|undefined|Infinity/.test(JSON.stringify([b.main, b.twigs, b.box, b.tip, b.dx, b.at]))); }
+  const s = Array.from({ length: 200 }, (_, i) => i).find((i) => wild(i).knots.some((k: { n: number }) => k.n < 4))!, T = wild(s), k = T.knots.find((q: { n: number }) => q.n < 4)!;
+  assert.ok(!(k.k in branch(wildId(s)).powers)); assert.ok(k.k in branch(wildId(s, [], [k.n])).powers); // caché sous l'écorce, puis découvert
+  for (const x of ["b-", "b-1", "b-1-1-0-", "b-1-zz-0-", "b-1--0-1111", "b-1--0-z", "b-1--99999999-"]) assert.equal(branch(x), null);
+});
+
+test("donjon : chaque monstre a son effet, chaque bois le sien", () => {
+  const face = (k: string, x: number, y: number, s: number, more: object = {}, stick = "arc") => { const st = create({ players: [{ stick }], seed: 4 }), p = st.players[0]; st.walls = []; st.zones = []; p.x = 160; p.y = 300; p.inv = 0; p.cd = 99; dummy(st, 160 + x, 300 + y); Object.assign(st.foes[0], { k, cd: 0, dmg: 8, r: FOES[k as keyof typeof FOES].r, n: 0, a: Math.PI / 2, act: "", dx: 0, dy: 0 }, more); st.waves = 0; let ev: { k: string; e?: string }[] = []; for (let i = 0; i < s * 60; i++) { p.cd = 99; step(st); ev = ev.concat(st.ev); st.ev = []; } return { st, p, ev, f: st.foes[0] }; };
+  const did = (r: { ev: { k: string; e?: string }[] }, k: string) => r.ev.some((e) => e.k === k || e.e === k);
+  assert.ok(did(face("scorpion", 0, -90, 3), "psn")); assert.ok(did(face("givreur", 0, -150, 3), "gel")); assert.ok(did(face("ronce", 0, -150, 2), "rac")); assert.ok(did(face("poulpe", 0, -150, 3), "flaque"));
+  assert.ok(did(face("gonfleur", 0, -50, 2), "boom")); assert.ok(did(face("taupe", 0, -120, 3), "terre")); assert.ok(did(face("follet", 0, -150, 1), "tele"));
+  const t = face("tourbillon", 0, -100, 1); assert.ok(t.p.y < 270); assert.ok(face("boule", 90, -90, 4).f.r > 14);
+  const blow = (k: string, y: number, stick = "arc", more = {}) => { const st = create({ players: [{ stick }], seed: 2 }), p = st.players[0]; st.walls = []; p.x = 160; p.y = 300; dummy(st, 160, 300 + y); Object.assign(st.foes[0], { k, a: Math.PI / 2, cd: 9, ...more }); run(st, 0.8); return { lost: 999 - (st.foes[0]?.hp ?? 0), st }; };
+  assert.ok(blow("cuirasse", -100).lost < 4); assert.ok(blow("cuirasse", -100, "arc", { a: -Math.PI / 2 }).lost > 10); // de face, de dos
+  assert.ok(blow("oursin", -150, "arc", { cd: 0 }).st.shots.some((s: { by: number }) => s.by < 0)); assert.equal(blow("mere", -100, "arc", { hp: 1 }).st.foes.filter((f: { k: string }) => f.k === "graine").length, 2);
+  const st = create({ seed: 2 }); st.walls = []; dummy(st, 40, 40); st.foes = [{ ...st.foes[0], k: "soigneur", cd: 0 }, { ...st.foes[0], id: 77, x: 80, hp: 500, k: "ronce", cd: 99 }]; st.players[0].cd = 99; step(st); assert.ok(st.foes[1].hp > 500);
+  for (let w = 0; w < 4; w++) assert.equal(Object.values(FOES).filter((f) => (f as { world?: number }).world === w).length, 2);
+  const mo = blow("momie", -100, "arc", { hp: 1 }).st.foes[0]; assert.equal(mo.act, "tas"); assert.ok(mo.hp > 0); assert.ok(did(face("idole", 0, -150, 2), "rayon")); assert.ok(face("cracheuse", 0, -100, 1.4).p.psn > 0); assert.ok(face("oeuf", 100, -200, 7).st.foes.filter((f: { k: string }) => f.k === "larve").length === 3);
+  const of = (tree: string) => { let i = 0; while (wild(i).tree !== tree) i++; return wildId(i); };
+  assert.equal(create({ players: [{ stick: of("Chêne") }] }).players[0].max, 120);
+  const pace = (stick: string) => { const s = create({ players: [{ stick }], seed: 2 }), y = s.players[0].y; step(s, [{ x: 0, y: -1 }] as never); return y - s.players[0].y; }; assert.ok(pace(of("Érable")) > pace(of("Pin")));
+  const touch = (stick: string) => face("squelette", 0, -10, 0.1, { cd: 9 }, stick); assert.ok(touch(of("Olivier")).p.hp > touch(of("Pin")).p.hp); assert.ok(touch(of("Acacia")).f.hp < 999);
+});
+
+test("donjon : rareté sous l'écorce, greffe et arbre", () => {
+  const ids = Array.from({ length: 4000 }, () => drop(0)), n = [0, 1, 2, 3, 4].map((r) => ids.filter((i) => branch(i).rare === r).length); assert.ok(n[0] > n[1] && n[1] > n[2] && n[2] > n[3] && n[3] > n[4] && n[4] > 0);
+  assert.ok(Array.from({ length: 50 }, () => branch(drop(1, 2)).rare).every((r) => r > 1));
+  for (let r = 0; r < 4; r++) { const a = branch(`epee-k3f.${r}`), b = branch(raised(a.id)); assert.equal(b.rare, r + 1); assert.ok(b.dmg > a.dmg); assert.equal(a.main, b.main); for (const k in a.powers) assert.ok(b.powers[k] >= a.powers[k]); }
+  assert.deepEqual(graft(["arc-1.1", "arc-2.1", "arc-3.0", "epee-4.1"], "arc-1.1"), ["arc-2.1", "epee-4.1"]); assert.equal(graft(["arc-1.1", "arc-2.1", "epee-4.1"], "arc-1.1", ["epee-4.1"] as never), null); assert.equal(graft(["arc-1.4", "arc-2.4", "arc-3.4"], "arc-1.4"), null);
+  const p = (arbre: unknown) => create({ players: [{ stick: "arc-1.0", arbre } as never] }).players[0].max; const base = p(0); assert.equal(p(10), base + 40); assert.equal(p(1e9), base + 240); assert.equal(p("x"), base);
+});

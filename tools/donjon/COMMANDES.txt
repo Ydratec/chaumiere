@@ -1,0 +1,59 @@
+BOUTS DE BOIS : LES COMMANDES
+=============================
+
+1. LANCER LE JEU (terminal Ubuntu / WSL)
+
+cd ~/projects/chaumiere
+pnpm donjon
+
+Sur le PC : http://localhost:3100/donjon/
+Pour arrêter : Ctrl + C
+Si le message dit "EADDRINUSE", le jeu tourne déjà : ouvre simplement l'adresse.
+
+
+2. JOUER SUR TÉLÉPHONE (PowerShell en administrateur, une seule fois)
+
+netsh interface portproxy add v4tov4 listenport=3100 listenaddress=0.0.0.0 connectport=3100 connectaddress=172.17.186.41
+netsh advfirewall firewall add rule name="Donjon" dir=in action=allow protocol=TCP localport=3100
+
+Sur le téléphone, même Wi-Fi que le PC : http://192.168.1.123:3100/donjon/
+
+
+3. SI LE TÉLÉPHONE NE SE CONNECTE PLUS
+
+Les adresses peuvent changer après un redémarrage.
+
+Adresse de WSL (terminal Ubuntu), à mettre après "connectaddress=" :
+hostname -I
+
+Relance ensuite la première commande "netsh" de l'étape 2 avec cette adresse : elle remplace l'ancienne.
+
+Adresse du PC (PowerShell), à taper sur le téléphone, ligne "Adresse IPv4" qui commence par 192.168 :
+ipconfig
+
+
+4. JOUER À DEUX
+
+Joueur 1 : "À deux", "Inviter", puis donner le code à 4 lettres.
+Joueur 2 : taper le code, puis "Rejoindre".
+
+
+5. RÉGLAGES ET TESTS (terminal Ubuntu, dans ~/projects/chaumiere)
+
+Taux de réussite des robots par niveau (dernier chiffre : le lieu, 0 désert, 4 temple, 5 nid) :
+node --no-warnings tools/donjon/bots.mjs 12 0
+
+Tests du donjon :
+node --no-warnings --test tests/unit/donjon.test.ts
+
+Essayer avec un fagot plein, de toutes les raretés :
+http://localhost:3100/donjon/?branches=1
+
+Essayer avec une mauvaise connexion (150 ms), après avoir arrêté le jeu :
+RETARD=150 pnpm donjon
+
+
+6. TOUT RETIRER DE WINDOWS (PowerShell en administrateur)
+
+netsh interface portproxy delete v4tov4 listenport=3100 listenaddress=0.0.0.0
+netsh advfirewall firewall delete rule name="Donjon"

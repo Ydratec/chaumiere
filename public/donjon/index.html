@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#edc6a8">
+<title>Bouts de bois</title>
+<style>
+@font-face { font-family:Jost; src:url(police/jost.woff2) format("woff2"); font-weight:300 600; font-display:block; }
+:root { --ink:#54302b; --clair:#fbeeda; --ciel:#edc6a8; --accent:#d4472f; --creux:#4a2f22; --bois:#87583a; --reflet:#cf9f6c; --planche:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 60%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M6 5L60 2L140 5L228 1L296 4L291 14L299 24L293 35L298 47L292 57L210 55L120 59L48 56L3 58L8 46L1 36L7 24L2 14Z%22 fill=%22%236b4530%22/%3E%3Cpath d=%22M6 5L60 2L140 5L228 1L296 4L293 10L200 8L90 11L5 10Z%22 fill=%22%23a87650%22/%3E%3Cpath d=%22M12 22Q80 17 150 22T288 20M14 34Q60 40 130 35T286 39M10 48Q90 44 170 49T284 48%22 fill=%22none%22 stroke=%22%234f3022%22 stroke-width=%221.500%22 opacity=%22.6%22/%3E%3Cpath d=%22M60 29q14 -6 28 0q-14 6 -28 0Z%22 fill=%22none%22 stroke=%22%234f3022%22 stroke-width=%221.500%22 opacity=%22.6%22/%3E%3C/svg%3E"); --trait:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 8%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M2 5Q30 2 52 4.500T98 3.500%22 fill=%22none%22 stroke=%22%236b4530%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--ciel); color:var(--ink); font:500 17px/1.35 Jost, "Futura", sans-serif; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+canvas.plan { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
+#air { pointer-events:none; }
+[hidden] { display:none !important; }
+p,h1,h2 { margin:0; font-weight:500; }
+button,input { font:inherit; color:inherit; }
+button { min-height:48px; min-width:48px; padding:6px 10px; cursor:pointer; background:none; border:0; border-radius:6px; transition:transform .12s; }
+button:active { transform:scale(.95) rotate(-1deg); }
+button:focus-visible,input:focus-visible { outline:2px dashed var(--ink); outline-offset:3px; }
+button:disabled { opacity:.3; cursor:default; }
+/* une planche : l'action principale */
+button.fort { min-height:62px; padding:8px 26px; background:var(--planche) center/100% 100% no-repeat; --creux:#3a2217; --bois:#f2d7a4; --reflet:#fff5dc; }
+.lettres { display:flex; flex-wrap:wrap; justify-content:center; gap:0 .42em; } .lettres svg { display:block; height:1.55em; width:auto; max-width:100%; flex:none; }
+h1.lettres { font-size:27px; } h2.lettres { font-size:25px; } button.lettres { font-size:17px; align-items:center; }
+.signe svg { display:block; height:26px; width:auto; margin:auto; }
+#menu { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:space-between; pointer-events:none; }
+#menu > * { pointer-events:auto; width:100%; max-width:430px; margin:0 auto; }
+.haut { padding:max(20px,env(safe-area-inset-top)) 14px 0; }
+.monde { display:flex; align-items:center; margin-top:14px; } #mondenom { flex:1; min-width:0; font-size:15px; }
+.niv { display:flex; justify-content:center; align-items:flex-end; margin-top:6px; } .niv button { flex:1 1 0; min-width:0; max-width:36px; padding:6px 0 10px; } .niv svg { display:block; height:24px; width:auto; max-width:100%; margin:auto; } .niv button[aria-pressed=true] svg { height:32px; }
+.niv button:not(:disabled):not([aria-pressed=true]) { opacity:.6; }
+.niv button[aria-pressed=true], .bois button[aria-pressed=true], #tasliste button[aria-pressed=true] { background:var(--trait) center bottom 1px/72% 7px no-repeat; }
+.feuille { padding:4px 16px max(14px,env(safe-area-inset-bottom)); display:grid; gap:6px; }
+.compagnon { display:flex; align-items:center; gap:2px; } .compagnon .logo { width:46px; height:46px; } .compagnon .signe svg { height:20px; }
+.outils { display:flex; justify-content:space-around; } .outils .signe { position:relative; padding:4px 12px; font-weight:600; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } .outils svg { height:46px; } .outils [data-n]::after { content:attr(data-n); position:absolute; right:14px; top:0; min-width:24px; height:24px; border-radius:12px; background:var(--accent); color:#fff6e4; font-weight:600; font-size:15px; line-height:24px; text-shadow:none; }
+.bois { display:flex; justify-content:space-around; } .bois button { padding:4px 12px 12px; } .bois .lettres { font-size:15px; } .bois button[aria-pressed=false] { opacity:.55; }
+#adeux { justify-self:center; }
+.fiche b { display:block; font-weight:600; font-size:20px; } .dons { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; margin-top:8px; } .dons > span { display:flex; align-items:center; gap:7px; } .dons em { font-style:normal; } .dons .logo { width:30px; height:30px; }
+.bois1 { flex:none; width:20px; height:20px; border-radius:48% 52% 55% 45%; background:#ecd3a4; border:3px solid; }
+b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { color:#8d5c06; } b em { display:block; font-style:normal; font-size:16px; }
+.voile { position:fixed; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:16px; padding:max(24px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom)); overflow-y:auto; text-align:center; background:color-mix(in srgb, var(--clair) 80%, transparent); animation:vient .35s ease-out; }
+.voile > * { width:100%; max-width:360px; } .voile > button { width:auto; } .voile > button.fort { width:min(100%,280px); }
+@keyframes vient { from { opacity:0; } }
+@keyframes monte { from { opacity:0; transform:translateY(22px); } }
+/* choix : une rondelle de tronc, un nom, une ligne ; un rameau entre chaque */
+#cartes { display:grid; } .carte { width:100%; display:flex; align-items:center; gap:18px; padding:15px 4px 19px; text-align:left; background:var(--trait) center bottom/100% 6px no-repeat; animation:monte .45s backwards cubic-bezier(.2,.8,.3,1); } .carte:last-child { background:none; } .carte:nth-child(2) { animation-delay:.07s; } .carte:nth-child(3) { animation-delay:.14s; }
+.carte b { font-weight:600; font-size:20px; line-height:1.2; } .carte b span { display:block; font-weight:500; font-size:16px; line-height:1.3; margin-top:3px; } .carte .logo { width:68px; height:68px; }
+.logo { display:block; flex:none; position:relative; } .logo svg { display:block; width:100%; height:100%; } .logo[data-n]::after { content:attr(data-n); position:absolute; right:-4px; bottom:-5px; font-weight:600; font-size:13px; line-height:1; color:var(--ink); text-shadow:0 0 3px var(--clair),0 0 3px var(--clair),0 0 3px var(--clair); }
+#trouvailles { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; } #trouvailles div { display:grid; justify-items:center; animation:monte .5s backwards; }
+#mespouvoirs { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; } #mespouvoirs .logo { width:54px; height:54px; } #mespouvoirs .logo[data-n]::after { font-size:18px; }
+.code { font-size:42px; } .code .lettres svg { height:1.4em; }
+#rejoindre { display:grid; justify-items:center; gap:14px; margin-top:12px; } #code { width:230px; height:58px; padding:0 0 6px; border:0; border-radius:0; background:var(--trait) center bottom/100% 8px no-repeat; text-align:center; text-transform:uppercase; font-size:32px; letter-spacing:.3em; text-indent:.3em; -webkit-user-select:auto; user-select:auto; } #code::placeholder { color:inherit; opacity:.35; }
+.voile.clair { background:none; padding:0; overflow:hidden; pointer-events:none; } .voile.clair > * { pointer-events:auto; }
+#tas { justify-content:flex-end; } #tas .compagnon { position:absolute; width:auto; right:10px; top:max(14px,env(safe-area-inset-top)); }
+#tasbas { max-width:none; padding:34px max(18px,calc(50% - 200px)) max(14px,env(safe-area-inset-bottom)); background:linear-gradient(transparent, color-mix(in srgb, var(--clair) 88%, transparent) 46px); }
+#tasbas { height:60%; display:flex; flex-direction:column; gap:10px; } #tasliste { flex:1; min-height:90px; overflow:hidden auto; display:grid; grid-template-columns:repeat(4,1fr); align-content:start; gap:6px; } #tasliste button { display:grid; place-items:center; min-height:86px; padding:2px 0 10px; } #tasliste button:disabled { opacity:1; }
+#tete { position:fixed; left:18px; right:74px; top:max(18px,env(safe-area-inset-top)); pointer-events:none; } #lieu { font-weight:600; font-size:18px; line-height:1.2; }
+#pas { display:flex; gap:5px; align-items:center; height:22px; } #pas i { flex:none; width:4px; height:14px; border-radius:2px; background:var(--ink); opacity:.22; transform:rotate(5deg); transition:opacity .4s; } #pas i:nth-child(2n) { transform:rotate(-6deg); } #pas i.fait { opacity:.9; } #pas i.chef { width:6px; height:21px; }
+#pas .logo { flex:0 1 27px; min-width:0; } #pas i + .logo { margin-left:auto; }
+#vie { height:9px; margin-top:7px; clip-path:polygon(0 25%,30% 5%,70% 18%,99% 0,100% 80%,60% 95%,25% 82%,1% 100%); background:rgb(255 255 255 / .5); } #vie i { display:block; height:100%; background:var(--accent); transition:width .15s; }
+#pause { position:fixed; right:12px; top:max(8px,env(safe-area-inset-top)); z-index:2; } #pause svg { height:25px; }
+#niveaunom { font-weight:600; text-align:center; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } .titre { font-size:28px; font-weight:600; } #sevegain span:first-child { white-space:pre-line; }
+#xp { display:flex; align-items:center; gap:8px; margin-top:4px; } #niv { min-width:24px; height:24px; border-radius:50% 46% 52% 48%; background:#5f8f35; color:#fbffe6; text-align:center; font-size:15px; line-height:24px; } #xp span { flex:1; max-width:104px; height:8px; border-radius:4px; background:rgb(255 255 255 / .5); overflow:hidden; } #xpbarre { display:block; height:100%; border-radius:4px; background:#7fb93f; transition:width .2s; }
+#tasliste button span { font-weight:600; font-size:16px; line-height:1; } #tasliste .plus { color:#2f7a2c; } #tasliste .plus::before { content:"▲ "; font-size:11px; } #tasliste .neuve { position:relative; } #tasliste .neuve::after { content:""; position:absolute; right:14px; top:4px; width:12px; height:12px; border-radius:50%; background:var(--accent); } #tasinfo { font-weight:600; }
+.gain { display:flex; justify-content:center; align-items:center; gap:9px; font-size:22px; font-weight:600; } .gain svg { height:28px; } #seve .gain { flex-wrap:wrap; } #seve .gain span:first-child { flex-basis:100%; } #sevedessin svg { height:190px; } #recitexte { font-size:20px; line-height:1.45; text-wrap:balance; }
+#arbre.pret::after { content:""; position:absolute; right:4px; top:4px; width:12px; height:12px; border-radius:50% 50% 50% 0; background:#e9a432; transform:rotate(135deg); }
+.depart2:has([hidden]) { grid-template-columns:1fr !important; }
+.depart2 { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; gap:10px; } .depart2 .lettres { font-size:16px; }
+#avis { position:fixed; z-index:5; left:50%; top:max(76px,env(safe-area-inset-top)); transform:translateX(-50%); width:max-content; max-width:92%; padding:13px 26px; text-align:center; background:var(--planche) center/100% 100% no-repeat; color:#fdeccb; } #avis:empty { display:none; } #avis.bas { top:auto; bottom:22px; }
+@media (max-height:700px) { h1.lettres { font-size:20px; } .monde { margin-top:4px; } .outils svg { height:38px; } #tasbas { height:66%; gap:4px; } .feuille { gap:0; } .niv button { padding:4px 8px; } button.fort { min-height:54px; } }
+@media (prefers-reduced-motion:reduce) { *,*::before { animation:none !important; transition:none !important; } }
+</style>
+</head>
+<body>
+<canvas class="plan" id="fond" aria-hidden="true"></canvas>
+<canvas class="plan" id="jeu" aria-label="Terrain de jeu"></canvas>
+<canvas class="plan" id="air" aria-hidden="true"></canvas>
+
+<div id="tete" hidden><div id="lieu"></div><div id="pas" aria-hidden="true"></div><div id="vie" hidden><i></i></div><div id="xp"><b id="niv">1</b><span><i id="xpbarre"></i></span></div></div>
+<button class="signe" id="pause" aria-label="Pause" data-signe="pause" hidden></button>
+
+<main id="menu">
+  <div class="haut">
+    <h1 data-bois>Bouts de bois</h1>
+    <div class="monde"><button class="signe" id="mondeavant" aria-label="Monde précédent" data-signe="avant"></button><div id="mondenom" aria-live="polite"></div><button class="signe" id="mondeapres" aria-label="Monde suivant" data-signe="apres"></button></div>
+    <div class="niv" id="niveaux" role="group" aria-label="Niveau"></div>
+    <p id="niveaunom" aria-live="polite"></p>
+  </div>
+  <div class="feuille">
+    <div class="outils"><button class="signe" id="arbre"><span data-signe="arbre"></span>Arbre</button><button class="signe" id="fagot"><span data-signe="fagot"></span>Équipement</button></div>
+    <button class="fort" id="seul" data-bois>Jouer</button>
+    <button id="adeux" data-bois>À deux</button>
+  </div>
+</main>
+<section class="voile" id="deux" hidden><button class="fort" id="creer" data-bois>Inviter</button><form id="rejoindre"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code de la partie"><button class="fort" data-bois>Rejoindre</button></form><button data-quitter>Retour</button></section>
+<section class="voile" id="recit" hidden><h2 id="recititre"></h2><p id="recitexte"></p><button class="fort" id="recisuite" data-bois>Continuer</button></section>
+<section class="voile" id="seve" hidden><h2 id="sevetitre" class="titre"></h2><div id="sevedessin"></div><p class="gain" id="sevegain"></p><button class="fort" id="nourrir"></button><button data-quitter>Retour</button></section>
+<section class="voile" id="attente" hidden><h2 data-bois>Ton code</h2><div class="code" id="moncode"></div><button data-quitter>Annuler</button></section>
+<section class="voile" id="choix" hidden><h2 id="choixtitre" class="titre"></h2><p id="choixinfo"></p><div id="cartes"></div></section>
+<section class="voile" id="fin" hidden><h2 id="fintitre"></h2><div class="gain" id="fingain"></div><div id="trouvailles"></div><button class="fort" id="suite"></button><button data-quitter>Menu</button></section>
+<section class="voile" id="arret" hidden><h2 id="arrettitre" data-bois>Pause</h2><div id="mespouvoirs"></div><button class="fort" id="reprendre" data-bois>Reprendre</button><button data-quitter>Abandonner</button></section>
+<section class="voile clair" id="tas" hidden>
+  <div class="compagnon"><button class="signe" id="petavant" aria-label="Animal précédent" data-signe="avant"></button><span id="petlogo"></span><button class="signe" id="petapres" aria-label="Animal suivant" data-signe="apres"></button></div>
+  <div id="tasbas"><p id="tasinfo" hidden></p><p id="tasdesc" class="fiche" aria-live="polite"></p><div class="bois" id="bois" role="group" aria-label="Arme"></div><div id="tasliste"></div><div class="depart2"><button id="greffer" class="fort"></button><button id="tasfermer"></button></div></div>
+</section>
+<div id="avis" role="status"></div>
+<script type="module" src="game.js"></script>
+</body>
+</html>
