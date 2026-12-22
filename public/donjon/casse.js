@@ -7,7 +7,7 @@ import { SHAPE } from "./decor.js";
 
 const R = Math.random, hyp = Math.hypot, TURN = -1.25; // la branche est posée presque debout
 let audio = null;
-function noise(len, freq, vol) { // un craquement : un souffle très court
+export function noise(len, freq, vol) { // un craquement : un souffle très court
   try {
     audio ??= new AudioContext(); if (audio.state === "suspended") audio.resume();
     const n = Math.floor(audio.sampleRate * len), buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0), src = audio.createBufferSource(), f = audio.createBiquadFilter(), v = audio.createGain();
@@ -20,11 +20,11 @@ export function open(raw) { const m = /^b-([0-9a-z]+)-([0-9a-z]*)-0-\.([0-4])$/.
 /** Le segment qui cède quand on tire sur le nœud n : la base du rameau, ou le tronc à cet endroit (0 : trop près de la main). */
 export function weak(T, n) { const N = T.nodes; while (n > 11 && N[n].p > 11 && N[n].p === n - 1) n--; return n > 11 ? n : n >= 4 ? n : 0; }
 
-/** Une séance, posée au sol en (x, y). spray : particules ; onForm(id, encours) : l'arme du moment, ou celle qu'on aurait en cassant ; onSnap(id) : c'est cassé. */
+/** Une séance, posée au sol en (x, y). spray : particules ; onForm(id, encours) : l'arme du moment, ou celle qu'on aurait en cassant ; onSnap(id, repris) : c'est cassé, ou recollé. */
 export function breaker(raw, x, y, spray, onForm, onSnap) {
   const O = open(raw), T = wild(O.seed), N = T.nodes, kids = N.map((_, i) => N.map((o, q) => (q && o.p === i ? q : 0)).filter(Boolean)), look = { wood: T.wood, light: T.light, ink: LINE };
   const c = Math.cos(TURN), s = Math.sin(TURN), flat = N.map((o) => [o.x * c - o.y * s, o.x * s + o.y * c]), lo = [0, 1].map((k) => Math.min(...flat.map((p) => p[k]))), hi = [0, 1].map((k) => Math.max(...flat.map((p) => p[k]))), ox = x - (lo[0] + hi[0]) / 2, oy = y - (lo[1] + hi[1]) / 2;
-  let cuts = [...O.cuts], grab = null, bend = 0, speed = 0, seg = 0, heard = 0, t = 0, still = null, pieces = []; const torn = {};
+  let cuts = [...O.cuts], past = [], grab = null, bend = 0, speed = 0, seg = 0, heard = 0, t = 0, still = null, pieces = []; const torn = {};
   const id = (l = cuts) => `${wildId(O.seed, l)}.${O.rare}`, gone = (i, l = cuts) => { for (; i; i = N[i].p) if (l.includes(i)) return true; return false; }, under = (i, top) => { for (; i; i = N[i].p) if (i === top) return true; return false; };
   /** Les nœuds une fois la branche pliée : surtout au point faible, un peu juste avant. */
   const pose = () => { const P = [[flat[0][0] + ox, flat[0][1] + oy]], A = [0]; for (let i = 1; i < N.length; i++) { const p = N[i].p; A[i] = A[p] + (i === seg ? bend * 0.78 : i === N[seg]?.p && i ? bend * 0.22 : 0) + Math.sin(t * 1.3 + i) * 0.0025; const u = flat[i][0] - flat[p][0], v = flat[i][1] - flat[p][1], a = Math.cos(A[i]), b = Math.sin(A[i]); P[i] = [P[p][0] + u * a - v * b, P[p][1] + u * b + v * a]; } P.A = A; return P; };
@@ -36,7 +36,7 @@ export function breaker(raw, x, y, spray, onForm, onSnap) {
     const hit = P[N[seg].p], l = [...cuts.filter((i) => !under(i, seg)), seg], far = grab ? grab.pull : [0, 0], d = hyp(...far) || 1; if (l.length > 12) return;
     pieces.push({ w: wood(P, cuts, seg), l: foliage(P, cuts, seg), x: hit[0], y: hit[1], dx: 0, dy: 0, vx: (far[0] / d) * 34, vy: (far[1] / d) * 34 - 8, a: 0, va: Math.sign(bend) * 2.4, t: 0 }); if (pieces.length > 4) pieces.shift();
     chips(20, hit, 46); spray(6, { x: hit[0], y: hit[1], v: 22, life: 1.4, size: 1.5, color: T.green, shape: SHAPE.petal, drag: 2, spin: 4, g: 14 }); noise(0.05, 2600 - N[seg].r * 300, 0.9); noise(0.16, 720 - N[seg].r * 90, 0.8); setTimeout(() => noise(0.04, 3200, 0.3), 45); navigator.vibrate?.(35);
-    cuts = l; delete torn[seg]; grab = null; seg = 0; bend = speed = 0; still = null; onSnap(id()); onForm(id(), false);
+    past.push(cuts); cuts = l; delete torn[seg]; grab = null; seg = 0; bend = speed = 0; still = null; onSnap(id()); onForm(id(), false);
   }
   onForm(id(), false);
   return {
@@ -49,6 +49,11 @@ export function breaker(raw, x, y, spray, onForm, onSnap) {
     },
     pull(px, py) { if (grab) grab.pull = [px - grab.x, py - grab.y]; },
     release() { if (!grab) return; grab = null; onForm(id(), false); },
+    /** Recolle le dernier morceau cassé. */
+    undo() {
+      if (!cuts.length) return false; const old = cuts; cuts = past.pop() ?? cuts.slice(0, -1); pieces = []; still = null; grab = null; seg = 0; bend = speed = 0; for (const k in torn) delete torn[k];
+      const P = pose(), back = old.find((i) => !cuts.includes(i)); if (back) spray(14, { x: P[back][0], y: P[back][1], v: 24, life: 0.8, size: 1.2, color: [T.green, "#fff3cf"], shape: SHAPE.petal, drag: 3, spin: 4 }); noise(0.05, 900, 0.25); onSnap(id(), true); onForm(id(), false); return true;
+    },
     step(dt) {
       t += dt; for (const p of pieces) { p.t += dt; p.dx += p.vx * dt; p.dy += p.vy * dt; p.a += p.va * dt; const k = Math.exp(-4 * dt); p.vx *= k; p.vy *= k; p.va *= k; } pieces = pieces.filter((p) => p.t < 2.6); if (!seg) return;
       if (grab) { // on tire en travers ou dans le sens du bois : dans les deux cas ça plie

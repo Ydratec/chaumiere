@@ -189,12 +189,21 @@ export function find(fam, luck = 0, rnd = Math.random) {
 }
 /** Ce qu'on ramasse : une branche brute, à casser pour en faire une arme. luck : 0 au début, 1 à la fin de l'histoire ; min : rareté garantie (boss). */
 export function drop(luck = 0, min = 0, rnd = Math.random) {
-  const odds = [50 - 28 * luck, 28, 14 + 12 * luck, 6 + 11 * luck, 2 + 5 * luck]; let q = rnd() * 100, rare = 0; while (rare < 4 && (q -= odds[rare]) > 0) rare++;
+  const odds = [74 - 52 * luck, 24 + 4 * luck, 2 + 24 * luck, 17 * luck, 7 * luck]; let q = rnd() * 100, rare = 0; while (rare < 4 && (q -= odds[rare]) > 0) rare++;
   return `${wildId(Math.floor(rnd() * 36 ** 6))}.${Math.max(rare, min)}`;
 }
+/** Une arme s'éveille avec celui qui la tient : au début elle ne fait que frapper. WAKE : niveau du héros (0 = le premier) où chaque niveau de pouvoir se réveille ; WAKE_WOOD : où son bois montre ce qu'il sait faire. */
+export const WAKE = [2, 7, 13], WAKE_WOOD = 4;
+/** Les pouvoirs qu'elle donne vraiment à ce niveau. */
+export function awake(id, level) { const out = {}; Object.entries(branch(id)?.powers ?? {}).flatMap(([k, n]) => Array(n).fill(k)).forEach((k, i) => { if (level >= (WAKE[i] ?? WAKE.at(-1))) out[k] = (out[k] ?? 0) + 1; }); return out; }
 /** Greffe : deux autres branches de la même rareté font monter celle-ci d'un cran. Renvoie celles qui seraient données, ou null. */
 export function graft(bundle, id, held = []) {
   const b = branch(id); if (!b || b.rare > 3) return null;
   const l = bundle.filter((o) => o !== id && !held.includes(o) && branch(o).rare === b.rare).slice(0, 2); return l.length > 1 ? l : null;
+}
+/** La forge : `main` monte d'une rareté, les deux branches `gifts` brûlent. Renvoie { id, bundle }, ou null si ce n'est pas permis. */
+export function forge(bundle, main, gifts, held = []) {
+  const b = branch(main); if (!b || b.rare > 3 || !bundle.includes(main) || gifts.length !== 2 || new Set([main, ...gifts]).size < 3 || gifts.some((o) => !bundle.includes(o) || held.includes(o) || branch(o).rare !== b.rare)) return null;
+  const id = raised(main); return { id, bundle: [...new Set(bundle.map((o) => (o === main ? id : o)).filter((o) => !gifts.includes(o)))] };
 }
 export const raised = (id) => `${id.replace(/\.\d$/, "")}.${branch(id).rare + 1}`;

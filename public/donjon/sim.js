@@ -1,6 +1,6 @@
 // Combat du donjon : règles pures, sans affichage. Le même fichier tourne dans le navigateur (seul) et sur le serveur (à deux).
 // Une partie = create(...) puis step(st, entrées) à pas fixe. Même graine + mêmes entrées = même partie.
-import { branch, drop, SUBS } from "./branches.js";
+import { awake, branch, drop, SUBS, WAKE_WOOD } from "./branches.js";
 export const W = 320, H = 576, T = 32, DT = 1 / 60, LEVELS = 11;
 /** La porte, en haut au milieu : demi-largeur du passage. GAP : longueur du pont jusqu'à la salle suivante. */
 export const GATE = 36, GAP = 80, NEXT = H + GAP;
@@ -23,9 +23,14 @@ export const stage = (world, level) => Math.max(0, STORY.indexOf(world) >= 0 ? S
 export const plan = (world, level) => ({ rooms: [3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 4][level - 1], boss: level === LEVELS ? WORLDS[world].boss ?? "roi" : level === 5 ? "brute" : "" });
 /** XP pour passer du niveau `l` au suivant, dans une partie : chaque niveau donne un bonus au choix. */
 export const need = (l) => 2.5 + 2.5 * l;
-/** Sève : ce que valent, par point de budget, les monstres d'une étape. Nourrir l'arbre : +5 % de dégâts et +4 points de vie par niveau. */
+/** Sève : l'expérience du héros, gardée d'une partie à l'autre. Ici, ce que valent, par point de budget, les monstres d'une étape. */
 const sapRate = (world, level) => { const s = stage(world, level), { rooms } = plan(world, level); let b = 0; for (let r = 1; r <= rooms; r++) b += 1.2 * difficulty(level, r, 1, world).budget; return (12 + 2 * s) / b; };
-export const MAX_TREE = 60, treeCost = (n) => 10 + 6 * n;
+/** Le niveau du héros, compté à partir de 0 (l'écran affiche un de plus) : son arbre pousse avec lui. +5 % de dégâts et +4 points de vie par niveau. */
+export const MAX_TREE = 59, treeCost = (n) => 10 + 6 * n;
+/** La sève gagnée fait monter tout seul : renvoie [sève restante, niveau]. */
+export function climb(seve, tree) { while (tree < MAX_TREE && seve >= treeCost(tree)) seve -= treeCost(tree++); return [seve, tree]; }
+/** Au début les gestes sont amples : moins d'attaques, mais chacune compte autant de plus. Le rythme normal vient avec le niveau. */
+export const tempo = (tree) => 1 + 0.35 * Math.max(0, 1 - tree / 14);
 /** Mondes : noms et terrain spécial. L'apparence est dans mondes.js (même ordre).
  *  zone : slow = on s'enlise, geyser = brûle par moments, ice = on file plus vite, light = on attaque plus vite */
 export const WORLDS = [
@@ -115,18 +120,24 @@ const here = (st) => st.players.filter((p) => !p.gone);
 const targets = (st) => st.players.filter((p) => !p.gone && !p.off && !p.down);
 const n = (p, k) => p.powers[k] ?? 0;
 /** Ce que sait faire le bois de son bâton (WOODS dans branches.js). */
-const fx = (p) => branch(p.stick)?.fx ?? "";
+const fx = (p) => (p.arbre >= WAKE_WOOD && branch(p.stick)?.fx) || "";
 
 /** Phases : fight (vagues), pick (pouvoir), exit (porte ouverte), enter (on traverse), won, lost.
  * @returns {any} l'état de la partie */
 export function create({ world = 0, level = 1, players = [{ stick: "arc" }], seed = 1 }) {
   const st = { rng: seed | 0, t: 0, world, level, room: 0, rooms: plan(world, level).rooms, boss: "", xp: 0, lvl: 1, due: 0, owed: 0, seve: 0, found: [], loot: [], phase: "fight", id: 1, waves: 0, pickT: 0,
     walls: [], zones: [], pools: [], foes: [], shots: [], ev: [], picks: null,
-    players: players.map((p, i) => ({ i, name: p.name ?? "", stick: branch(p.stick) ? p.stick : "arc", pet: isPet(p.pet) ? p.pet : null, color: Number.isInteger(p.color) && p.color >= 0 && p.color < 8 ? p.color : 0, arbre: Number.isInteger(p.arbre) ? clamp(p.arbre, 0, MAX_TREE) : 0, petCd: 2, x: W / 2, y: H - 60, a: -Math.PI / 2, hp: 100, max: 100, powers: { ...branch(p.stick)?.powers },
+    players: players.map((p, i) => ({ i, name: p.name ?? "", stick: branch(p.stick) ? p.stick : "arc", pet: isPet(p.pet) ? p.pet : null, color: Number.isInteger(p.color) && p.color >= 0 && p.color < 8 ? p.color : 0, arbre: Number.isInteger(p.arbre) ? clamp(p.arbre, 0, MAX_TREE) : 0, petCd: 2, x: W / 2, y: H - 60, a: -Math.PI / 2, hp: 100, max: 100, powers: {},
       cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, off: false, offT: 0, gone: false, kills: 0 })) };
-  st.players.forEach((p) => { p.hp = p.max = 100 + 4 * p.arbre + (fx(p) === "solide" ? 20 : 0); });
+  st.players.forEach((p) => { p.powers = awake(p.stick, p.arbre); p.hp = p.max = 100 + 4 * p.arbre + (fx(p) === "solide" ? 20 : 0); });
   enterRoom(st);
   return st;
+}
+
+/** Il monte de niveau en pleine partie : vie, et ce que son arme vient d'apprendre. */
+export function grow(p, level) {
+  const old = awake(p.stick, p.arbre), fresh = awake(p.stick, level), was = fx(p) === "solide"; let life = 4 * (level - p.arbre); p.arbre = level; if (!was && fx(p) === "solide") life += 20;
+  for (const k in fresh) p.powers[k] = Math.min(MAX_STACK, n(p, k) + fresh[k] - (old[k] ?? 0)); p.max += life; if (!p.down) p.hp += life;
 }
 
 const LAYOUTS = [ // arène de 10 × 18 blocs de 32 px : [colonne, ligne, largeur, hauteur]
@@ -279,13 +290,13 @@ function petStep(st, p) {
 
 // ---------- héros ----------
 function attack(st, p, S, foe) {
-  p.since = 0; p.cd = S.cd / (1 + 0.25 * n(p, "vitesse")) / (S.fx === "souple" ? 1.1 : 1);
+  const slow = tempo(p.arbre), dmg = S.dmg * slow; p.since = 0; p.cd = (S.cd * slow) / (1 + 0.25 * n(p, "vitesse")) / (fx(p) === "souple" ? 1.1 : 1);
   const mates = targets(st).filter((q) => q !== p);
   if (!S.speed) { // épée : balayage devant soi, casse les tirs ennemis ; dos à dos avec l'ami, +50 %
     const R = S.range * (1 + 0.25 * n(p, "rebond")), boost = mates.some((q) => dist(p, q) < 60);
     const front = (o, r) => dist(p, o) < R + r && Math.cos(Math.atan2(o.y - p.y, o.x - p.x) - p.a) > Math.cos(S.wide);
     for (const f of st.foes) if (reachable(f) && front(f, f.r)) {
-      hitFoe(st, p, f, S.dmg * (1 + 0.5 * n(p, "double")) * (boost ? 1.5 : 1), boost, p);
+      hitFoe(st, p, f, dmg * (1 + 0.5 * n(p, "double")) * (boost ? 1.5 : 1), boost, p);
       if (S.push) { const d = dist(f, p) || 1, m = FOES[f.k].boss ? 4 : S.push; slide(st, f, ((f.x - p.x) / d) * m, ((f.y - p.y) / d) * m, f.r * 0.8, FOES[f.k].fly); }
     }
     st.shots = st.shots.filter((s) => s.by >= 0 || !front(s, 4));
@@ -295,7 +306,7 @@ function attack(st, p, S, foe) {
   const fan = S.fan ?? 1, c = fan + n(p, "double"), a0 = Math.atan2(foe.y - p.y, foe.x - p.x);
   for (let i = 0; i < c; i++) {
     const k = i - (c - 1) / 2, a = a0 + (fan > 1 ? k * 0.2 : 0), off = fan > 1 ? 0 : k * (S.r * 2 + 4);
-    st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x - Math.sin(a) * off, y: p.y + Math.cos(a) * off, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: S.r, dmg: S.dmg * (i >= fan ? 0.75 : 1), life: Math.min(3, (S.range + 30) / S.speed), bounce: n(p, "rebond") + (S.bounce ?? 0), hit: [], boost: false });
+    st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x - Math.sin(a) * off, y: p.y + Math.cos(a) * off, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: S.r, dmg: dmg * (i >= fan ? 0.75 : 1), life: Math.min(3, (S.range + 30) / S.speed), bounce: n(p, "rebond") + (S.bounce ?? 0), hit: [], boost: false });
   }
 }
 function heroStep(st, p, inp) {

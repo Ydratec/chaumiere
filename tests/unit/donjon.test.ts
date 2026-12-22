@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { create, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
-import { branch, drop, find, FAMILIES, graft, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
+import { climb, create, grow, tempo, treeCost, MAX_TREE, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
+import { awake, branch, drop, WAKE, WAKE_WOOD, find, FAMILIES, forge, graft, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
 import { bot, play } from "../../tools/donjon/bots.mjs";
 
 const run = (st: ReturnType<typeof create>, s: number, inp: object[] = []) => { for (let i = 0; i < s * 60; i++) step(st, inp as never[]); return st; };
@@ -24,7 +24,7 @@ test("donjon : un tir qui traverse l'ami fait +50 %", () => {
   const first = (x: number) => { const st = duo(); dummy(st, 192, 300); st.players[0].x = 192; st.players[0].y = 500; st.players[1].x = x; st.players[1].y = x < 100 ? 520 : 400; st.players[1].cd = 99; run(st, 1.5); return st.ev.find((e: { k: string }) => e.k === "hit") as unknown as { n: number; b: number }; };
   const plain = first(40), crossed = first(192);
   assert.equal(plain.b, 0); assert.equal(crossed.b, 1);
-  assert.equal(crossed.n, Math.round(SUBS.arc.dmg * 1.5)); assert.equal(plain.n, SUBS.arc.dmg);
+  assert.equal(crossed.n, Math.round(SUBS.arc.dmg * tempo(0) * 1.5)); assert.equal(plain.n, Math.round(SUBS.arc.dmg * tempo(0)));
 });
 
 test("donjon : on relève l'ami en restant 3 s, les deux à terre c'est perdu", () => {
@@ -110,7 +110,7 @@ test("donjon : une branche sauvage devient l'arme que sa forme évoque", () => {
 });
 
 test("donjon : chaque monstre a son effet, chaque bois le sien", () => {
-  const face = (k: string, x: number, y: number, s: number, more: object = {}, stick = "arc") => { const st = create({ players: [{ stick }], seed: 4 }), p = st.players[0]; st.walls = []; st.zones = []; p.x = 160; p.y = 300; p.inv = 0; p.cd = 99; dummy(st, 160 + x, 300 + y); Object.assign(st.foes[0], { k, cd: 0, dmg: 8, r: FOES[k as keyof typeof FOES].r, n: 0, a: Math.PI / 2, act: "", dx: 0, dy: 0 }, more); st.waves = 0; let ev: { k: string; e?: string }[] = []; for (let i = 0; i < s * 60; i++) { p.cd = 99; step(st); ev = ev.concat(st.ev); st.ev = []; } return { st, p, ev, f: st.foes[0] }; };
+  const face = (k: string, x: number, y: number, s: number, more: object = {}, stick = "arc") => { const st = create({ players: [{ stick, arbre: WAKE_WOOD } as never], seed: 4 }), p = st.players[0]; st.walls = []; st.zones = []; p.x = 160; p.y = 300; p.inv = 0; p.cd = 99; dummy(st, 160 + x, 300 + y); Object.assign(st.foes[0], { k, cd: 0, dmg: 8, r: FOES[k as keyof typeof FOES].r, n: 0, a: Math.PI / 2, act: "", dx: 0, dy: 0 }, more); st.waves = 0; let ev: { k: string; e?: string }[] = []; for (let i = 0; i < s * 60; i++) { p.cd = 99; step(st); ev = ev.concat(st.ev); st.ev = []; } return { st, p, ev, f: st.foes[0] }; };
   const did = (r: { ev: { k: string; e?: string }[] }, k: string) => r.ev.some((e) => e.k === k || e.e === k);
   assert.ok(did(face("scorpion", 0, -90, 3), "psn")); assert.ok(did(face("givreur", 0, -150, 3), "gel")); assert.ok(did(face("ronce", 0, -150, 2), "rac")); assert.ok(did(face("poulpe", 0, -150, 3), "flaque"));
   assert.ok(did(face("gonfleur", 0, -50, 2), "boom")); assert.ok(did(face("taupe", 0, -120, 3), "terre")); assert.ok(did(face("follet", 0, -150, 1), "tele"));
@@ -122,15 +122,27 @@ test("donjon : chaque monstre a son effet, chaque bois le sien", () => {
   for (let w = 0; w < 4; w++) assert.equal(Object.values(FOES).filter((f) => (f as { world?: number }).world === w).length, 2);
   const mo = blow("momie", -100, "arc", { hp: 1 }).st.foes[0]; assert.equal(mo.act, "tas"); assert.ok(mo.hp > 0); assert.ok(did(face("idole", 0, -150, 2), "rayon")); assert.ok(face("cracheuse", 0, -100, 1.4).p.psn > 0); assert.ok(face("oeuf", 100, -200, 7).st.foes.filter((f: { k: string }) => f.k === "larve").length === 3);
   const of = (tree: string) => { let i = 0; while (wild(i).tree !== tree) i++; return wildId(i); };
-  assert.equal(create({ players: [{ stick: of("Chêne") }] }).players[0].max, 120);
-  const pace = (stick: string) => { const s = create({ players: [{ stick }], seed: 2 }), y = s.players[0].y; step(s, [{ x: 0, y: -1 }] as never); return y - s.players[0].y; }; assert.ok(pace(of("Érable")) > pace(of("Pin")));
+  const oak = (arbre: number) => create({ players: [{ stick: of("Chêne"), arbre } as never] }).players[0].max; assert.equal(oak(0), 100); assert.equal(oak(WAKE_WOOD), 120 + 4 * WAKE_WOOD); // le bois dort au début
+  const pace = (stick: string) => { const s = create({ players: [{ stick, arbre: WAKE_WOOD } as never], seed: 2 }), y = s.players[0].y; step(s, [{ x: 0, y: -1 }] as never); return y - s.players[0].y; }; assert.ok(pace(of("Érable")) > pace(of("Pin")));
   const touch = (stick: string) => face("squelette", 0, -10, 0.1, { cd: 9 }, stick); assert.ok(touch(of("Olivier")).p.hp > touch(of("Pin")).p.hp); assert.ok(touch(of("Acacia")).f.hp < 999);
 });
 
 test("donjon : rareté sous l'écorce, greffe et arbre", () => {
-  const ids = Array.from({ length: 4000 }, () => drop(0)), n = [0, 1, 2, 3, 4].map((r) => ids.filter((i) => branch(i).rare === r).length); assert.ok(n[0] > n[1] && n[1] > n[2] && n[2] > n[3] && n[3] > n[4] && n[4] > 0);
+  const ids = Array.from({ length: 4000 }, () => drop(0)), n = [0, 1, 2, 3, 4].map((r) => ids.filter((i) => branch(i).rare === r).length); assert.ok(n[0] > n[1] && n[1] > n[2] && n[2] > 0 && !n[3] && !n[4]); assert.ok(Array.from({ length: 2000 }, () => branch(drop(1)).rare).includes(4)); // épiques et légendaires viennent plus loin
   assert.ok(Array.from({ length: 50 }, () => branch(drop(1, 2)).rare).every((r) => r > 1));
   for (let r = 0; r < 4; r++) { const a = branch(`epee-k3f.${r}`), b = branch(raised(a.id)); assert.equal(b.rare, r + 1); assert.ok(b.dmg > a.dmg); assert.equal(a.main, b.main); for (const k in a.powers) assert.ok(b.powers[k] >= a.powers[k]); }
   assert.deepEqual(graft(["arc-1.1", "arc-2.1", "arc-3.0", "epee-4.1"], "arc-1.1"), ["arc-2.1", "epee-4.1"]); assert.equal(graft(["arc-1.1", "arc-2.1", "epee-4.1"], "arc-1.1", ["epee-4.1"] as never), null); assert.equal(graft(["arc-1.4", "arc-2.4", "arc-3.4"], "arc-1.4"), null);
-  const p = (arbre: unknown) => create({ players: [{ stick: "arc-1.0", arbre } as never] }).players[0].max; const base = p(0); assert.equal(p(10), base + 40); assert.equal(p(1e9), base + 240); assert.equal(p("x"), base);
+  const p = (arbre: unknown) => create({ players: [{ stick: "arc-1.0", arbre } as never] }).players[0].max; const base = p(0); assert.equal(p(10), base + 40); assert.equal(p(1e9), base + 4 * MAX_TREE); assert.equal(p("x"), base);
+});
+
+test("donjon : la sève fait monter de niveau, et l'arme s'éveille avec le héros", () => {
+  assert.deepEqual(climb(9, 0), [9, 0]); assert.deepEqual(climb(treeCost(0) + treeCost(1) + 3, 0), [3, 2]); assert.equal(climb(1e6, 0)[1], MAX_TREE);
+  const id = "epee-k3f.4", sum = (o: object) => Object.values(o).reduce((a: number, b) => a + (b as number), 0); assert.equal(sum(awake(id, 0)), 0); WAKE.forEach((l, i) => { assert.equal(sum(awake(id, l - 1)), i); assert.equal(sum(awake(id, l)), i + 1); }); assert.deepEqual(awake(id, MAX_TREE), branch(id).powers);
+  assert.ok(tempo(0) > tempo(5)); assert.equal(tempo(14), 1); assert.equal(tempo(MAX_TREE), 1);
+  const p = create({ players: [{ stick: id }] }).players[0], q = create({ players: [{ stick: id, arbre: 20 } as never] }).players[0]; for (let l = 1; l <= 20; l++) grow(p, l); assert.equal(p.max, q.max); assert.equal(p.hp, q.hp); assert.deepEqual(p.powers, q.powers); // monter en jouant ou avant de jouer : pareil
+});
+
+test("donjon : la forge", () => {
+  const l = ["arc-1.1", "arc-2.1", "epee-3.1", "arc-4.0"], out = forge(l, "arc-1.1", ["arc-2.1", "epee-3.1"])!; assert.equal(out.id, "arc-1.2"); assert.deepEqual(out.bundle, ["arc-1.2", "arc-4.0"]);
+  assert.equal(forge(l, "arc-1.1", ["arc-2.1", "arc-4.0"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1", "arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-1.1", "arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1", "epee-3.1"], ["epee-3.1"] as never), null);
 });

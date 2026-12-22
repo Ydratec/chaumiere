@@ -33,7 +33,7 @@ h1.lettres { font-size:27px; } h2.lettres { font-size:25px; } button.lettres { f
 .niv button[aria-pressed=true], .bois button[aria-pressed=true], #tasliste button[aria-pressed=true] { background:var(--trait) center bottom 1px/72% 7px no-repeat; }
 .feuille { padding:4px 16px max(14px,env(safe-area-inset-bottom)); display:grid; gap:6px; }
 .compagnon { display:flex; align-items:center; gap:2px; } .compagnon .logo { width:46px; height:46px; } .compagnon .signe svg { height:20px; }
-.outils { display:flex; justify-content:space-around; } .outils .signe { position:relative; padding:4px 12px; font-weight:600; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } .outils svg { height:46px; } .outils [data-n]::after { content:attr(data-n); position:absolute; right:14px; top:0; min-width:24px; height:24px; border-radius:12px; background:var(--accent); color:#fff6e4; font-weight:600; font-size:15px; line-height:24px; text-shadow:none; }
+.outils { display:flex; justify-content:space-around; } .outils .signe { position:relative; padding:4px 5px; font-weight:600; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } .outils svg { height:46px; } .outils [data-n]::after { content:attr(data-n); position:absolute; right:14px; top:0; min-width:24px; height:24px; border-radius:12px; background:var(--accent); color:#fff6e4; font-weight:600; font-size:15px; line-height:24px; text-shadow:none; }
 .bois { display:flex; justify-content:space-around; } .bois button { padding:4px 12px 12px; } .bois .lettres { font-size:15px; } .bois button[aria-pressed=false] { opacity:.55; }
 #adeux { justify-self:center; }
 .fiche b { display:block; font-weight:600; font-size:20px; } .dons { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; margin-top:8px; } .dons > span { display:flex; align-items:center; gap:7px; } .dons em { font-style:normal; } .dons .logo { width:30px; height:30px; }
@@ -56,6 +56,7 @@ b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { c
 #tasbas { max-width:none; padding:34px max(18px,calc(50% - 200px)) max(14px,env(safe-area-inset-bottom)); background:linear-gradient(transparent, color-mix(in srgb, var(--clair) 88%, transparent) 46px); }
 #tasbas { height:60%; display:flex; flex-direction:column; gap:10px; } #tasliste { flex:1; min-height:90px; overflow:hidden auto; display:grid; grid-template-columns:repeat(4,1fr); align-content:start; gap:6px; } #tasliste button { display:grid; place-items:center; min-height:86px; padding:2px 0 10px; } #tasliste button:disabled { opacity:1; }
 #taille { justify-content:flex-end; } #taplan { position:absolute; inset:0; max-width:none; touch-action:none; cursor:grab; } #taplus { position:absolute; left:12px; top:max(14px,env(safe-area-inset-top)); text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); }
+#tarecoller { position:absolute; right:12px; top:max(14px,env(safe-area-inset-top)); font-weight:600; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } #taplus,#tarecoller { width:auto; }
 #tabas { position:relative; max-width:none; display:grid; gap:10px; padding:34px max(18px,calc(50% - 200px)) max(14px,env(safe-area-inset-bottom)); background:linear-gradient(transparent, color-mix(in srgb, var(--clair) 88%, transparent) 46px); pointer-events:none !important; } #tabas button { pointer-events:auto; } #taetat { font-weight:600; } .aplat { display:flex; align-items:center; justify-content:center; gap:6px; min-height:150px; } #taimage { flex:none; } #tabas.essai .aplat { opacity:.72; }
 #trouvailles button { display:grid; justify-items:center; animation:monte .5s backwards; } #trouvailles button:disabled { opacity:1; } #trouvailles button .lettres { font-size:15px; margin-top:4px; }
 #tete { position:fixed; left:18px; right:74px; top:max(18px,env(safe-area-inset-top)); pointer-events:none; } #lieu { font-weight:600; font-size:18px; line-height:1.2; }
@@ -63,11 +64,20 @@ b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { c
 #pas .logo { flex:0 1 27px; min-width:0; } #pas i + .logo { margin-left:auto; }
 #vie { height:9px; margin-top:7px; clip-path:polygon(0 25%,30% 5%,70% 18%,99% 0,100% 80%,60% 95%,25% 82%,1% 100%); background:rgb(255 255 255 / .5); } #vie i { display:block; height:100%; background:var(--accent); transition:width .15s; }
 #pause { position:fixed; right:12px; top:max(8px,env(safe-area-inset-top)); z-index:2; } #pause svg { height:25px; }
-#niveaunom { font-weight:600; text-align:center; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } .titre { font-size:28px; font-weight:600; } #sevegain span:first-child { white-space:pre-line; }
-#xp { display:flex; align-items:center; gap:8px; margin-top:4px; } #niv { min-width:24px; height:24px; border-radius:50% 46% 52% 48%; background:#5f8f35; color:#fbffe6; text-align:center; font-size:15px; line-height:24px; } #xp span { flex:1; max-width:104px; height:8px; border-radius:4px; background:rgb(255 255 255 / .5); overflow:hidden; } #xpbarre { display:block; height:100%; border-radius:4px; background:#7fb93f; transition:width .2s; }
-#tasliste button span { font-weight:600; font-size:16px; line-height:1; } #tasliste .plus { color:#2f7a2c; } #tasliste .plus::before { content:"▲ "; font-size:11px; } #tasliste .neuve { position:relative; } #tasliste .neuve::after { content:""; position:absolute; right:14px; top:4px; width:12px; height:12px; border-radius:50%; background:var(--accent); } #tasinfo { font-weight:600; }
-.gain { display:flex; justify-content:center; align-items:center; gap:9px; font-size:22px; font-weight:600; } .gain svg { height:28px; } #seve .gain { flex-wrap:wrap; } #seve .gain span:first-child { flex-basis:100%; } #sevedessin svg { height:190px; } #recitexte { font-size:20px; line-height:1.45; text-wrap:balance; }
-#arbre.pret::after { content:""; position:absolute; right:4px; top:4px; width:12px; height:12px; border-radius:50% 50% 50% 0; background:#e9a432; transform:rotate(135deg); }
+#niveaunom { font-weight:600; text-align:center; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } .titre { font-size:28px; font-weight:600; }
+#xp { display:flex; align-items:center; gap:8px; margin-top:4px; } #niv { min-width:24px; height:24px; border-radius:50% 46% 52% 48%; background:#a8641a; color:#fff6e0; text-align:center; font-size:15px; line-height:24px; } #xp > span { flex:1; max-width:104px; display:grid; gap:3px; } #xp span span { height:8px; border-radius:4px; background:rgb(255 255 255 / .5); overflow:hidden; } #xp span span + span { height:5px; } #sevebarre { display:block; height:100%; background:#e9a432; transition:width .2s; } #xpbarre { display:block; height:100%; border-radius:4px; background:#7fb93f; transition:width .2s; }
+#tasliste button span { font-weight:600; font-size:16px; line-height:1; } #tasliste .plus { color:#2f7a2c; } #tasliste .plus::before { content:"▲ "; font-size:11px; } #tasliste .neuve { position:relative; } #tasliste .neuve::after { content:""; position:absolute; right:14px; top:4px; width:12px; height:12px; border-radius:50%; background:var(--accent); }
+.gain { display:flex; justify-content:center; align-items:center; gap:9px; font-size:22px; font-weight:600; } .gain svg { height:28px; } #recitexte { font-size:20px; line-height:1.45; text-wrap:balance; }
+#forgeron.pret::after { content:""; position:absolute; right:2px; top:2px; width:13px; height:13px; border-radius:50%; background:var(--accent); }
+#forge { justify-content:flex-start; gap:10px; overflow:hidden; } #forge > * { flex:none; } #atre { position:relative; height:150px; max-width:330px; } #atre svg { position:absolute; inset:0; width:100%; height:100%; } .lueur { animation:luit 2.4s ease-in-out infinite alternate; } @keyframes luit { from { opacity:.55; } }
+.pose { position:absolute; padding:0; border:2px dashed color-mix(in srgb, var(--ink) 55%, transparent); border-radius:50%; font-size:14px; line-height:1.15; opacity:1 !important; transition:transform .5s cubic-bezier(.5,0,.8,.4), opacity .5s; } .pose canvas { display:block; margin:auto; } .pose.plein { border-style:solid; } #enclume { left:50%; top:4px; width:108px; height:108px; margin-left:-54px; } #feu1,#feu2 { top:38px; width:78px; height:78px; } #feu1 { left:5.8%; } #feu2 { right:5.8%; }
+.t0 { --t:#b08d57; } .t1 { --t:#5a9c4c; } .t2 { --t:#4b93da; } .t3 { --t:#9a68dc; } .t4 { --t:#f0b02c; } .pose.plein { border-color:var(--t); background:color-mix(in srgb, var(--t) 16%, transparent); }
+#atre.frappe #feu1 { transform:translateX(105px) scale(.2); opacity:0 !important; } #atre.frappe #feu2 { transform:translateX(-105px) scale(.2); opacity:0 !important; } #atre.frappe #enclume { animation:tremble .12s linear infinite; } #atre.forge #enclume { animation:eclate .9s ease-out; } #atre.forge .pose { transition:none; } @keyframes tremble { 0% { transform:translate(-2px,1px); } 50% { transform:translate(2px,-1px); } } @keyframes eclate { 0% { transform:scale(1.35); box-shadow:0 0 0 0 #fff3cf, 0 0 60px 40px #ffd27d; } }
+#forgeaide { font-weight:600; min-height:2.7em; } #forgeres p { line-height:1.3; } #forgeres b { font-weight:600; }
+#forge #forgeliste { flex:1; min-height:90px; overflow:hidden auto; display:grid; grid-template-columns:repeat(4,1fr); align-content:start; grid-auto-rows:88px; gap:6px; } #forgeliste button { position:relative; display:grid; place-items:center; padding:2px 0 6px; border-bottom:4px solid var(--t); border-radius:0; } #forgeliste button[aria-pressed=true] { background:color-mix(in srgb, var(--t) 26%, transparent); } #forgeliste .non { opacity:.35; } #forgeliste span { font-weight:600; font-size:15px; line-height:1; } #forgeliste i { position:absolute; left:0; right:0; top:0; font-style:normal; font-weight:600; font-size:12px; }
+#arbre canvas { display:block; margin:auto; } #sevedessin canvas { display:block; margin:auto; } #sevenom { font-size:20px; } #sevegain,#sevesuite { white-space:pre-line; } #sevegain { font-weight:600; } .jauge { display:block; height:10px; border-radius:5px; background:rgb(255 255 255 / .6); overflow:hidden; } .jauge i { display:block; height:100%; border-radius:5px; background:#e9a432; }
+#etapes { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; } #etapes span { width:54px; padding-bottom:8px; font-size:14px; line-height:1.1; } #etapes canvas { display:block; margin:auto; } #etapes .ici { font-weight:600; background:var(--trait) center bottom/80% 6px no-repeat; }
+.dons .dort { opacity:.62; } .dons .dort .logo, .dons .dort .bois1 { filter:grayscale(1); }
 .depart2:has([hidden]) { grid-template-columns:1fr !important; }
 .depart2 { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; gap:10px; } .depart2 .lettres { font-size:16px; }
 #avis { position:fixed; z-index:5; left:50%; top:max(76px,env(safe-area-inset-top)); transform:translateX(-50%); width:max-content; max-width:92%; padding:13px 26px; text-align:center; background:var(--planche) center/100% 100% no-repeat; color:#fdeccb; } #avis:empty { display:none; } #avis.bas { top:auto; bottom:22px; }
@@ -80,7 +90,7 @@ b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { c
 <canvas class="plan" id="jeu" aria-label="Terrain de jeu"></canvas>
 <canvas class="plan" id="air" aria-hidden="true"></canvas>
 
-<div id="tete" hidden><div id="lieu"></div><div id="pas" aria-hidden="true"></div><div id="vie" hidden><i></i></div><div id="xp"><b id="niv">1</b><span><i id="xpbarre"></i></span></div></div>
+<div id="tete" hidden><div id="lieu"></div><div id="pas" aria-hidden="true"></div><div id="vie" hidden><i></i></div><div id="xp"><b id="niv">1</b><span><span><i id="xpbarre"></i></span><span><i id="sevebarre"></i></span></span></div></div>
 <button class="signe" id="pause" aria-label="Pause" data-signe="pause" hidden></button>
 
 <main id="menu">
@@ -91,24 +101,32 @@ b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { c
     <p id="niveaunom" aria-live="polite"></p>
   </div>
   <div class="feuille">
-    <div class="outils"><button class="signe" id="arbre"><span data-signe="arbre"></span>Arbre</button><button class="signe" id="atelier"><span data-signe="casser"></span>Casser</button><button class="signe" id="fagot"><span data-signe="fagot"></span>Équipement</button></div>
+    <div class="outils"><button class="signe" id="arbre"></button><button class="signe" id="atelier"><span data-signe="casser"></span>Casser</button><button class="signe" id="fagot"><span data-signe="fagot"></span>Équipement</button><button class="signe" id="forgeron"><span data-signe="forge"></span>Forge</button></div>
     <button class="fort" id="seul" data-bois>Jouer</button>
     <button id="adeux" data-bois>À deux</button>
   </div>
 </main>
 <section class="voile" id="deux" hidden><button class="fort" id="creer" data-bois>Inviter</button><form id="rejoindre"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code de la partie"><button class="fort" data-bois>Rejoindre</button></form><button data-quitter>Retour</button></section>
 <section class="voile" id="recit" hidden><h2 id="recititre"></h2><p id="recitexte"></p><button class="fort" id="recisuite" data-bois>Continuer</button></section>
-<section class="voile" id="seve" hidden><h2 id="sevetitre" class="titre"></h2><div id="sevedessin"></div><p class="gain" id="sevegain"></p><button class="fort" id="nourrir"></button><button data-quitter>Retour</button></section>
+<section class="voile" id="seve" hidden><h2 id="sevetitre" class="titre"></h2><p id="sevenom"></p><div id="sevedessin"></div><span class="jauge"><i id="sevejauge"></i></span><p id="sevegain"></p><div id="etapes"></div><p id="sevesuite"></p><button data-quitter>Retour</button></section>
 <section class="voile" id="attente" hidden><h2 data-bois>Ton code</h2><div class="code" id="moncode"></div><button data-quitter>Annuler</button></section>
 <section class="voile" id="choix" hidden><h2 id="choixtitre" class="titre"></h2><p id="choixinfo"></p><div id="cartes"></div></section>
 <section class="voile" id="fin" hidden><h2 id="fintitre"></h2><div class="gain" id="fingain"></div><div id="trouvailles"></div><button class="fort" id="suite"></button><button data-quitter>Menu</button></section>
 <section class="voile" id="arret" hidden><h2 id="arrettitre" data-bois>Pause</h2><div id="mespouvoirs"></div><button class="fort" id="reprendre" data-bois>Reprendre</button><button data-quitter>Abandonner</button></section>
 <section class="voile clair" id="tas" hidden>
   <div class="compagnon"><button class="signe" id="petavant" aria-label="Animal précédent" data-signe="avant"></button><span id="petlogo"></span><button class="signe" id="petapres" aria-label="Animal suivant" data-signe="apres"></button></div>
-  <div id="tasbas"><p id="tasinfo" hidden></p><p id="tasdesc" class="fiche" aria-live="polite"></p><div class="bois" id="bois" role="group" aria-label="Arme"></div><div id="tasliste"></div><div class="depart2"><button id="greffer" class="fort"></button><button id="tasfermer"></button></div></div>
+  <div id="tasbas"><p id="tasdesc" class="fiche" aria-live="polite"></p><div class="bois" id="bois" role="group" aria-label="Arme"></div><div id="tasliste"></div><div class="depart2"><button id="greffer" class="fort" data-bois>Forge</button><button id="tasfermer" data-bois>Retour</button></div></div>
+</section>
+<section class="voile" id="forge" hidden>
+  <h2 data-bois>La forge</h2>
+  <div id="atre"><svg viewBox="0 0 330 150" aria-hidden="true"><defs><radialGradient id="braise"><stop offset="0" stop-color="#ffd27d"/><stop offset=".5" stop-color="#f08a3c" stop-opacity=".75"/><stop offset="1" stop-color="#e2632f" stop-opacity="0"/></radialGradient></defs><ellipse class="lueur" cx="58" cy="98" rx="58" ry="46" fill="url(#braise)"/><ellipse class="lueur" cx="272" cy="98" rx="58" ry="46" fill="url(#braise)"/><path d="M12 128Q14 114 30 118Q42 110 56 118Q72 110 84 118Q102 114 104 128Q90 140 58 139T12 128ZM226 128Q228 114 244 118Q256 110 270 118Q286 110 298 118Q316 114 318 128Q304 140 272 139T226 128Z" fill="#7a5f50"/><path d="M112 116H222Q216 128 192 129L196 142H138L142 129Q120 128 112 116Z" fill="#5b4a48"/><path d="M112 116H222L219 121H116Z" fill="#8d7b76"/></svg>
+    <button id="feu1"></button><button id="enclume"></button><button id="feu2"></button></div>
+  <p id="forgeaide" aria-live="polite"></p><div id="forgeres" aria-live="polite"></div>
+  <div id="forgeliste"></div>
+  <div class="depart2"><button class="fort" id="forger" data-bois>Forger</button><button id="forgefermer" data-bois>Retour</button></div>
 </section>
 <section class="voile clair" id="taille" hidden>
-  <div id="taplan" aria-label="Attrape un rameau et plie-le jusqu'à ce qu'il casse"></div><button id="taplus">Plus tard</button>
+  <div id="taplan" aria-label="Attrape un rameau et plie-le jusqu'à ce qu'il casse"></div><button id="taplus">Plus tard</button><button id="tarecoller" hidden>Annuler</button>
   <div id="tabas"><p id="taetat"></p><div class="aplat"><span id="taimage"></span><p id="tadesc" class="fiche" aria-live="polite"></p></div><div class="depart2"><button class="fort" id="taprendre" data-bois>Prendre</button><button id="taranger" data-bois>Ranger</button></div></div>
 </section>
 <div id="avis" role="status"></div>
