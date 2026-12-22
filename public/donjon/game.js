@@ -7,7 +7,7 @@ import { createDecor, SHAPE } from "./decor.js";
 import { drawHero, drawStick, ell, LEAVES, ROBES, setMood, shape, stickPicture, stroke } from "./hero.js";
 import { icon } from "./icones.js";
 import { sign, write } from "./lettres.js";
-import { lit } from "./lumiere.js";
+import { lit, tidy } from "./lumiere.js";
 import { BEASTS, drawBlock, drawFoe, drawGate, SCENES } from "./mondes.js";
 
 const $ = (id) => document.getElementById(id), R = Math.random;
@@ -268,7 +268,9 @@ function effect(e) {
 
 // ---------- vue ----------
 let dpr = 1, glScale = 1, view = [0, 0, 1], camX = 0;
-function size() { dpr = Math.min(3, devicePixelRatio || 1); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); decor.resize(innerWidth, innerHeight, Math.min(1.25, dpr) * glScale); }
+/** Points par pixel du calque des personnages : tous dans les menus et en gros plan, 2 en combat (à 3, l'écran entier coûte plus du double pour une différence invisible). */
+const fine = () => Math.min(st && !bare && !dive ? (glScale > 0.6 ? 2 : 1.5) : 3, devicePixelRatio || 1);
+function size() { dpr = fine(); cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr); decor.resize(innerWidth, innerHeight, Math.min(1, dpr) * glScale); }
 addEventListener("resize", size); size();
 let base = null; // le cadrage normal ; la plongée sur une branche part de là et y revient
 function place(v, dt) {
@@ -343,12 +345,13 @@ function gesture(p) {
   return { arm: null, k: 0 };
 }
 /** Finesse du dessin des personnages : pleine en gros plan, comptée en combat. */
+const pace = (n) => 1 / (glScale > 0.6 ? n : 30); // au plus n dessins par seconde ; le déplacement, lui, suit l'écran
 const sharp = () => Math.min(view[2] * dpr, st ? 2.6 : 7);
 function drawPet(p, m, t, C) {
   if (!p.pet) return;
   const jump = m.act < 0.4 ? Math.sin((m.act / 0.4) * Math.PI) : 0, x = m.px + (m.tx - m.px) * jump * 0.8, y = m.py + (m.ty - m.py) * jump * 0.8, run = m.far > 6 ? 1 : 0; // il bondit pour agir
   g.save(); if (p.off) g.globalAlpha = 0.35;
-  lit(g, C, x, y + 9, 34, sharp(), glScale > 0.5, (g) => { g.translate(x, y + 9 - jump * 12); g.scale((jump ? m.tx < m.px : m.flip) ? -0.95 : 0.95, 0.95); drawAnimal(g, p.pet, p.color, { t: t + p.i, run: jump ? 1 : run, ph: m.hop }); });
+  lit(g, C, x, y + 9, 34, sharp(), glScale > 0.5, (g) => { g.translate(x, y + 9 - jump * 12); g.scale((jump ? m.tx < m.px : m.flip) ? -0.95 : 0.95, 0.95); drawAnimal(g, p.pet, p.color, { t: t + p.i, run: jump ? 1 : run, ph: m.hop }); }, `a${p.i}`, clock, pace(30));
   g.restore();
   if (p.pet === "turtle" && p.petCd <= 0 && !p.down && st) { g.save(); g.globalAlpha = 0.55 + 0.2 * Math.sin(t * 4); g.lineWidth = 1.8; g.strokeStyle = "#ffffff"; g.stroke(ell(p.x, p.y - 16, 21, 31)); g.restore(); } // bouclier prêt
 }
@@ -357,7 +360,7 @@ function drawPlayer(p, v, m, C) {
   if (p.off) g.globalAlpha = 0.35; else if (p.inv > 0 && !p.hurt && v.phase === "fight" && Math.floor(v.t * 14) % 2) g.globalAlpha = 0.6;
   g.save(); if (mates && p.i !== me) { g.strokeStyle = "#ffffff"; g.lineWidth = 1.6; g.stroke(ell(p.x, p.y + 10, 17, 6)); }
   const fall = p.down ? Math.min(1, p.downT / 0.35) ** 2 : p.up < 0.45 ? 1 - p.up / 0.45 : 0;
-  lit(g, C, p.x, p.y + 10, 80, sharp(), glScale > 0.5, (g) => { g.translate(p.x, p.y + 10); drawHero(g, { a: m.a, t: v.t + p.i * 0.7, walk: p.down ? 0 : m.walk, ph: m.ph, sx: m.sx, sy: m.sy, stick: p.stick, robe: p.i, leaves: m.leaves, ...(p.down ? {} : gesture(p)), hurt: p.hurt > 0 ? p.hurt / 0.3 : 0, fall, win: won }); });
+  lit(g, C, p.x, p.y + 10, 80, sharp(), glScale > 0.5, (g) => { g.translate(p.x, p.y + 10); drawHero(g, { a: m.a, t: v.t + p.i * 0.7, walk: p.down ? 0 : m.walk, ph: m.ph, sx: m.sx, sy: m.sy, stick: p.stick, robe: p.i, leaves: m.leaves, ...(p.down ? {} : gesture(p)), hurt: p.hurt > 0 ? p.hurt / 0.3 : 0, fall, win: won }); }, `p${p.i}`, clock, pace(60));
   g.restore();
   g.globalAlpha = 1;
   if (!p.down && p.rac > 0) for (const q of [-9, 0, 9]) { const d = `M${p.x + q} ${p.y + 15}Q${p.x + q - 7} ${p.y + 3} ${p.x + q * 0.4} ${p.y - 1 - Math.abs(q) * 0.4}`; stroke(g, d, C.ink, 4.4); stroke(g, d, "#6f8f62", 2.6); } // racines
@@ -430,6 +433,7 @@ function draw(v, dt) {
   const walls = v ? [...v.walls, ...prev.walls] : [], zones = v ? [...v.zones, ...prev.zones] : [], gey = geyserOn(t);
   if (k === 1) for (const z of zones) if (gey ? R() < dt * 45 : t % 3 > 1.4 && R() < dt * 14) spray(1, { x: z.x, y: z.y, wide: z.r * 1.3, v: 10, wy: gey ? -130 : -26, life: 0.7, size: gey ? 6 : 3, color: "#ffffff", alpha: 0.9, shape: SHAPE.bubble, rot: 0 });
   if (k === 3 || k === 4) for (const z of zones) if (R() < dt * 6) spray(1, { x: z.x, y: z.y, wide: z.r * 1.5, v: 5, wy: -24, life: 1.6, size: 5, color: "#ffe2a0", glow: 0.5 });
+  if (dpr !== fine()) size();
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
   const [ox, oy, S] = view; g.setTransform(S * dpr, 0, 0, S * dpr, ox * dpr, oy * dpr);
   const all = [];
@@ -453,7 +457,7 @@ function draw(v, dt) {
         const far = f.act === "vise", l = f.k === "poulpe" || f.k === "cracheuse" ? f.n : far ? 200 : f.k === "scorpion" ? 113 : 255, w = far ? 5 : f.r * 1.9, q = g.createLinearGradient(f.x, f.y, f.x + f.dx * l, f.y + f.dy * l); q.addColorStop(0, `${C.accent}88`); q.addColorStop(1, `${C.accent}00`);
         g.strokeStyle = q; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + f.dx * l, f.y + f.dy * l); g.stroke();
       }
-      all.push([f.y + (f.born > 0 ? -400 : 7), () => { if (f.born > 0 || f.act === "dessous") drawFoe(g, f, m, k, t); else lit(g, C, f.x, f.y + 7, bossName(k, f.k) ? (k === 5 && f.k === "roi" ? 230 : 110) : 46, sharp(), glScale > 0.5, (g) => drawFoe(g, f, m, k, t)); if (!bossName(k, f.k) && f.act !== "dessous" && f.act !== "tas" && f.born <= 0 && f.hp < f.max) bar(f.x, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48), 24, f.hp / f.max, C.accent, C); }]);
+      all.push([f.y + (f.born > 0 ? -400 : 7), () => { if (f.born > 0 || f.act === "dessous") drawFoe(g, f, m, k, t); else lit(g, C, f.x, f.y + 7, bossName(k, f.k) ? (k === 5 && f.k === "roi" ? 230 : 110) : 46, sharp(), glScale > 0.5, (g) => drawFoe(g, f, m, k, t), f.id, clock, pace(30)); if (!bossName(k, f.k) && f.act !== "dessous" && f.act !== "tas" && f.born <= 0 && f.hp < f.max) bar(f.x, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48), 24, f.hp / f.max, C.accent, C); }]);
     }
     for (const p of v.players) if (!p.gone) { const m = movePlayer(p, dt, C); all.push([p.y + (p.down ? -20 : 10), () => drawPlayer(p, v, m, C)], [m.py + 9, () => drawPet(p, m, t, C)]); }
   } else { // menu : le héros devant le paysage
@@ -484,15 +488,16 @@ function draw(v, dt) {
     const p = v.players[me], go = () => { met.pas = (met.pas ?? 0) + 1; save("vus", met); note("", 0); noting = 0.6; learn = 0; };
     if (!met.pas) { if (!learn) note("Glisse ton doigt pour avancer", 0); learn += p.mv ? dt + 0.001 : 0.0001; if (learn > 1.2) go(); } else { if (!learn) note("Arrête-toi : tu attaques tout seul", 0); learn += !p.mv && p.since < 0.3 ? dt + 0.001 : 0.0001; if (learn > 0.8) { go(); note("Ramasse les lueurs vertes pour gagner des niveaux", 4200); noting = 4.4; } }
   }
-  if (v) head(v); if (motion.size > 60) for (const [key, m] of motion) if (m.seen < clock - 2) motion.delete(key);
+  tidy(clock); if (v) head(v); if (motion.size > 60) for (const [key, m] of motion) if (m.seen < clock - 2) motion.delete(key);
 }
-let headKey = "";
+let headKey = "", barKey = "";
 function head(v) {
   const boss = v.foes.find((f) => bossName(v.world, f.k)), mine = v.players[me].powers, key = `${v.world}.${v.level}.${v.room}.${boss?.id ?? ""}.${JSON.stringify(mine)}`;
   if (key !== headKey) {
     headKey = key; $("lieu").textContent = boss ? bossName(v.world, boss.k) : ""; $("vie").hidden = !boss; $("pas").hidden = !!boss;
     $("pas").replaceChildren(...Array.from({ length: v.rooms }, (_, i) => { const e = document.createElement("i"); e.className = `${i < v.room ? "fait" : ""} ${i === v.rooms - 1 && plan(v.world, v.level).boss ? "chef" : ""}`; return e; }), ...Object.entries(mine).map(([k, n]) => { const e = icon(k); if (n > 1) e.dataset.n = n; return e; }));
   }
+  const now = `${v.lvl}.${v.xp}.${boss?.hp}`; if (now === barKey) return; barKey = now; // on ne touche à la page que si un chiffre a changé
   $("niv").textContent = v.lvl; $("xpbarre").style.width = `${Math.min(100, (v.xp / need(v.lvl)) * 100)}%`;
   if (boss) $("vie").firstElementChild.style.width = `${Math.max(0, (boss.hp / boss.max) * 100)}%`;
 }
@@ -502,7 +507,7 @@ let last = performance.now(), acc = 0, sent = 0, lively = 1, slow = 0, seen = 0;
 function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - last) / 1000, dt = Math.min(0.1, raw); last = now;
-  if (raw < 0.2 && ++seen > 60) { slow += (raw - slow) * 0.03; if (slow > 0.026 && glScale > 0.5) { glScale *= 0.75; lively *= 0.7; slow = 0; seen = 0; size(); } } // téléphone à la peine : paysage moins fin, moins de particules
+  if (raw < 0.2 && ++seen > 60) { slow += (raw - slow) * 0.03; if (slow > 0.021 && glScale > 0.5) { glScale *= 0.75; lively *= 0.7; slow = 0; seen = 0; size(); } } // téléphone à la peine : paysage moins fin, moins de particules
   if (!st) return draw(null, dt);
   if (!paused || net) acc += dt;
   const inp = paused ? { x: 0, y: 0 } : input();

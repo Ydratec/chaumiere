@@ -37,10 +37,17 @@ const DREAMS = {
   crosse: (g, lit) => { halo(g, 11); stroke(g, "M-6 -9L3 -2L-3 2L7 9", "#fff", 2.6); lit("M-9 -5A11 11 0 0 1 5 -10M9 5A11 11 0 0 1 -5 10", 1.6); },
 };
 const halo = (g, r) => { g.save(); g.globalAlpha *= 0.4; g.fill(ell(0, 0, r, r)); g.restore(); };
-const carved = new Map();
+const carved = new Map(), prints = new Map(); // prints : la branche déjà dessinée, à la taille du combat
 /** Une branche (voir branches.js), poignée en (0, 0), pointe vers la droite. dream : force de l'arme imaginée ; pull : corde tendue ; raw : encore brute, sans poignée. */
 export function drawStick(g, id, dream = 0, pull = 0, raw = false) {
-  const b = branch(id), all = b.main + b.twigs, c = b.glow; let o = carved.get(id); if (!o) { if (carved.size > 300) carved.clear(); carved.set(id, (o = carveWood(b.limbs, b.tree, { burl: b.burl }))); }
+  const m = g.getTransform(), z = Math.hypot(m.a, m.b);
+  if (z > 3) return drawBranch(g, id, dream, pull, raw); // gros plan : au trait
+  const key = `${id}|${raw}|${LINE}`, q = Math.min(3, Math.ceil(z * 2.4) / 2), [x0, y0, x1, y1] = branch(id).box, X = x0 - 12, Y = y0 - 12; let p = prints.get(key);
+  if (!p || p.q < q) { const c = document.createElement("canvas"), k = c.getContext("2d"); c.width = Math.ceil((x1 - x0 + 24) * q); c.height = Math.ceil((y1 - y0 + 24) * q); k.setTransform(q, 0, 0, q, -X * q, -Y * q); drawBranch(k, id, 0, 0, raw); if (prints.size > 40) prints.clear(); prints.set(key, (p = { c, q })); }
+  g.drawImage(p.c, X, Y, p.c.width / p.q, p.c.height / p.q); if (dream > 0.02) drawDream(g, branch(id), dream, pull);
+}
+function drawBranch(g, id, dream, pull, raw) {
+  const b = branch(id), all = b.main + b.twigs; let o = carved.get(id); if (!o) { if (carved.size > 300) carved.clear(); carved.set(id, (o = carveWood(b.limbs, b.tree, { burl: b.burl }))); }
   if (b.rare) { g.save(); g.globalAlpha *= 0.08 + b.rare * 0.045; for (const w of [1.5, 3, 4.5]) stroke(g, all, TINT[b.rare], b.w + w + b.rare * w * 0.3); g.restore(); } // sa rareté luit autour
   drawWood(g, o, { wood: b.wood, light: b.light, ink: LINE }); if (!raw) drawGrip(g, o.trunk, b.ribbon ?? "#d8bd8a", LINE);
   for (const [x, y, u, v] of b.marks ?? []) { stroke(g, `M${x} ${y}L${u} ${v}`, LINE, 2.2); stroke(g, `M${x} ${y}L${u} ${v}`, "#f6e2bd", 1.1); } // les entailles
@@ -53,8 +60,10 @@ export function drawStick(g, id, dream = 0, pull = 0, raw = false) {
   else if (b.extra === "baies") for (const [q, r] of [[0, 2], [2.6, 3.4], [-1.6, 4.4]]) shape(g, ell(ex + q, ey + r, 1.5, 1.5), "#d23c4b", 0.8);
   else if (b.extra === "plume") { g.save(); g.translate(x, y + 2); g.rotate(2.2); shape(g, "M0 0Q5 -4 12 0Q5 2.5 0 0Z", "#f4efe2", 0.9); stroke(g, "M0 0L9 -.5", b.ribbon, 0.9); g.restore(); }
   if (b.rare > 1) for (const q of [b.at, b.end, b.tip].slice(0, b.rare - 1)) { g.fillStyle = b.rare > 3 ? "#ffe39a" : "#ffffff"; g.save(); g.translate(q[0] + 5, q[1]); g.fill(new Path2D(star(2.6, 0.9, 4))); g.restore(); } // étincelles dans le bois
-  if (dream <= 0.02) return;
-  g.save(); g.globalAlpha *= dream; g.fillStyle = c; if (b.fam === "baton") g.translate(b.tip[0], b.tip[1]); else if (b.dx) g.translate(b.dx, 0);
+  if (dream > 0.02) drawDream(g, b, dream, pull);
+}
+function drawDream(g, b, dream, pull) {
+  const c = b.glow; g.save(); g.globalAlpha *= dream; g.fillStyle = c; if (b.fam === "baton") g.translate(b.tip[0], b.tip[1]); else if (b.dx) g.translate(b.dx, 0);
   DREAMS[b.sub](g, (p, w = 1.6) => { g.save(); g.globalAlpha *= 0.28; stroke(g, p, c, w * 4); g.restore(); stroke(g, p, c, w); }, c, pull);
   g.restore();
 }

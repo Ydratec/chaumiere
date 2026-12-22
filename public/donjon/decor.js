@@ -54,16 +54,19 @@ float ridge(float x,float n){ // silhouettes au loin
 }
 void main(){
   vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y),p0=(f-V.xy)/V.z,p=p0-vec2(0,cam),w=p0+vec2(0,Y);
-  // ciel, soleil, reliefs, mer de brume
-  vec3 c=mix(C[0],C[1],smoothstep(-210.,-10.,p.y));
+  // plateau : bord irrégulier, falaise en dessous
+  float e=(vn(w*.06+seed)-.5)*9.,sd=plate(p0)+e;
+  vec3 c=vec3(0);
+  if(sd>-.9){ // ciel, soleil, reliefs, mer de brume : seulement là où le plateau ne les cache pas
+  c=mix(C[0],C[1],smoothstep(-210.,-10.,p.y));
   float ds=length(p-vec2(236,-78));c=mix(c,C[2],smoothstep(24.,22.5,ds)*.95);c+=C[2]*.33*exp(-ds*.017);
   for(int i=0;i<3;i++){float n=float(i),y=-34.+n*17.-ridge(p.x+n*70.+t*(.25+n*.2),n+1.);c=mix(c,mix(C[1],C[7],.3+n*.3),smoothstep(-1.,1.2,p.y-y)*.95);}
   float m=fbm(vec2(p.x*.008-t*.03,p.y*.013+t*.012));c=mix(c,mix(C[1],C[7],.15+m*.75),smoothstep(-24.,30.,p.y));
   p=p0;
-  // plateau : bord irrégulier, falaise en dessous
-  float e=(vn(w*.06+seed)-.5)*9.,sd=plate(p)+e;
   float cl=plate(p-vec2(0,30))+(vn(vec2(p.x*.06+seed,3.))-.5)*9.;
   if(cl<0.&&sd>0.){float d=clamp(sd/32.,0.,1.);vec3 q=C[6]*(.86+.22*vn(vec2(p.x*.16,p.y*.03)));c=mix(q,c,pow(d,1.5));}
+  }
+  p=p0;
   float a=smoothstep(.9,-.9,sd);
   if(a>0.){
     vec3 g=ground(w);
@@ -177,7 +180,8 @@ export function createDecor(back, front) {
         for (const q of parts) {
           if (q.under !== under) continue;
           const k = q.t / q.life, fade = Math.min(1, q.t / Math.min(0.12, q.life * 0.3)) * (1 - k ** 3);
-          buf.set([q.x, q.y, q.end === undefined ? q.size : q.size + (q.end - q.size) * k, q.rot, ...q.c, q.alpha * fade * (q.pulse ? 0.55 + 0.45 * Math.sin(q.t * q.pulse) : 1), q.shape, q.glow], n++ * 10);
+          let i = n++ * 10; buf[i++] = q.x; buf[i++] = q.y; buf[i++] = q.end === undefined ? q.size : q.size + (q.end - q.size) * k; buf[i++] = q.rot; buf[i++] = q.c[0]; buf[i++] = q.c[1]; buf[i++] = q.c[2];
+          buf[i++] = q.alpha * fade * (q.pulse ? 0.55 + 0.45 * Math.sin(q.t * q.pulse) : 1); buf[i++] = q.shape; buf[i] = q.glow; // sans tableau jetable : il y en a des centaines par image
         }
         if (!n) continue;
         gl.useProgram(L.dots.p); gl.uniform2f(L.dots.u.R, gl.drawingBufferWidth, gl.drawingBufferHeight); gl.uniform3fv(L.dots.u.V, V);
