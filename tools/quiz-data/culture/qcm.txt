@@ -1,0 +1,157 @@
+# Quatre choix : thème | niveau (1 classique, 2 expert) | question | bonne réponse | fausse | fausse | fausse
+sci|1|Quel est le symbole chimique du sodium ?|Na|So|S|Sd
+sci|1|Quelle planète est la plus proche du Soleil ?|Mercure|Vénus|Mars|La Terre
+sci|1|Quel organe produit l'insuline ?|Le pancréas|Le foie|La rate|Les reins
+sci|1|Quel gaz est le plus abondant dans l'air ?|Le diazote|Le dioxygène|Le dioxyde de carbone|L'argon
+sci|1|Combien de chromosomes compte une cellule humaine ordinaire ?|46|23|48|44
+sci|1|Quelle est l'unité de la résistance électrique ?|L'ohm|Le volt|Le farad|Le henry
+sci|1|Quel métal est liquide à température ambiante ?|Le mercure|Le plomb|L'étain|Le zinc
+sci|1|Comment appelle-t-on un animal actif la nuit ?|Nocturne|Diurne|Crépusculaire|Hibernant
+sci|1|Quel scientifique a formulé la loi de la gravitation universelle ?|Isaac Newton|Galilée|Albert Einstein|Johannes Kepler
+sci|1|De quoi est principalement composé le Soleil ?|D'hydrogène|D'oxygène|De fer|De carbone
+sci|1|Quel est le plus grand mammifère du monde ?|La baleine bleue|L'éléphant d'Afrique|Le cachalot|Le rorqual commun
+sci|1|Que mesure l'échelle de Beaufort ?|La force du vent|La puissance des séismes|La dureté des minéraux|L'acidité
+sci|1|Quel pigment donne leur couleur verte aux feuilles ?|La chlorophylle|Le carotène|La mélanine|L'hémoglobine
+sci|1|En mathématiques, quelle est la dérivée de la fonction sinus ?|Cosinus|Moins cosinus|Tangente|Moins sinus
+sci|1|Quel nombre est le plus petit nombre premier ?|2|1|0|3
+sci|1|Quelle partie de l'œil règle la quantité de lumière qui entre ?|L'iris|La rétine|Le cristallin|La cornée
+sci|1|Qui a découvert le radium avec Pierre Curie ?|Marie Curie|Irène Joliot-Curie|Henri Becquerel|Ernest Rutherford
+sci|1|Quelle planète possède la Grande Tache rouge ?|Jupiter|Mars|Saturne|Neptune
+sci|2|Quel est le minéral le plus dur sur l'échelle de Mohs ?|Le diamant|Le corindon|La topaze|Le quartz
+sci|2|Quelle particule transmet l'interaction électromagnétique ?|Le photon|Le gluon|Le boson Z|Le graviton
+sci|2|Quel animal possède trois cœurs ?|Le poulpe|Le requin|L'étoile de mer|La grenouille
+sci|2|Quel mathématicien est mort à 20 ans des suites d'un duel ?|Évariste Galois|Niels Abel|Blaise Pascal|Augustin Cauchy
+sci|2|Combien vaut la somme des angles d'un hexagone ?|720°|540°|360°|1080°
+sci|2|Quelle est la plus grosse lune de Saturne ?|Titan|Encelade|Europe|Ganymède
+sci|2|Quel savant a proposé la dérive des continents en 1912 ?|Alfred Wegener|Charles Lyell|Charles Richter|James Hutton
+sci|2|Quelle base de l'ADN s'associe à la guanine ?|La cytosine|L'adénine|La thymine|L'uracile
+sci|2|Quel os est le plus petit du corps humain ?|L'étrier|Le marteau|L'enclume|La rotule
+sci|2|Quelle est l'unité du flux magnétique ?|Le weber|Le tesla|Le siemens|Le gauss
+sci|2|Quel gaz noble a été identifié dans le spectre du Soleil avant d'être isolé sur Terre ?|L'hélium|Le néon|L'argon|Le xénon
+soc|1|Qui était roi de France au début de la Révolution de 1789 ?|Louis XVI|Louis XV|Louis XVIII|Charles X
+soc|1|Dans quelle ville se trouve le siège principal de l'ONU ?|New York|Genève|Washington|Vienne
+soc|1|Quel empereur a été sacré à Notre-Dame de Paris en 1804 ?|Napoléon Ier|Charlemagne|Napoléon III|Louis-Philippe
+soc|1|Quel peuple a construit le Machu Picchu ?|Les Incas|Les Mayas|Les Aztèques|Les Olmèques
+soc|1|Quel navire a coulé en avril 1912 après avoir heurté un iceberg ?|Le Titanic|Le Lusitania|Le Britannic|L'Olympic
+soc|1|Quel mur est tombé le 9 novembre 1989 ?|Le mur de Berlin|Le mur d'Hadrien|Le mur de l'Atlantique|La Grande Muraille
+soc|1|Quel dieu grec règne sur les mers ?|Poséidon|Hadès|Arès|Hermès
+soc|1|Quel est l'équivalent romain de Zeus ?|Jupiter|Mars|Saturne|Neptune
+soc|1|Qui fut le premier président des États-Unis ?|George Washington|Thomas Jefferson|Abraham Lincoln|John Adams
+soc|1|Quelle reine d'Égypte a eu des liaisons avec César et Marc Antoine ?|Cléopâtre|Néfertiti|Hatchepsout|Isis
+soc|1|Quel fleuve César a-t-il franchi en disant « Alea jacta est » ?|Le Rubicon|Le Tibre|Le Pô|Le Rhin
+soc|1|Quel héros grec n'était vulnérable qu'au talon ?|Achille|Hector|Ulysse|Ajax
+soc|1|Quel traité a mis fin à la guerre entre l'Allemagne et les Alliés en 1919 ?|Versailles|Trianon|Westphalie|Maastricht
+soc|1|Quel chef gaulois s'est rendu à Alésia ?|Vercingétorix|Ambiorix|Brennus|Commios
+soc|2|Quelle dynastie a précédé les Capétiens sur le trône de France ?|Les Carolingiens|Les Mérovingiens|Les Valois|Les Bourbons
+soc|2|Quel explorateur a donné son nom au détroit qui sépare la Terre de Feu du continent américain ?|Magellan|Béring|Cook|Vasco de Gama
+soc|2|Quel roi a signé l'édit de Nantes en 1598 ?|Henri IV|Henri III|Louis XIII|François Ier
+soc|2|Quel roi a révoqué l'édit de Nantes en 1685 ?|Louis XIV|Louis XIII|Louis XV|Henri IV
+soc|2|Quelle ville antique fut ensevelie avec Pompéi en 79 ?|Herculanum|Ostie|Paestum|Syracuse
+soc|2|Quel était l'ancien nom d'Istanbul avant Constantinople ?|Byzance|Troie|Éphèse|Antioche
+soc|2|Qui a fondé la ville d'Alexandrie, en Égypte ?|Alexandre le Grand|Ptolémée Ier|Ramsès II|Jules César
+soc|2|Quel pays a vu la « révolution des Œillets » en 1974 ?|Le Portugal|L'Espagne|La Grèce|L'Italie
+soc|2|Quelle bataille de 1815 a mis fin au règne de Napoléon ?|Waterloo|Leipzig|Austerlitz|Wagram
+soc|2|Quel philosophe a été condamné à boire la ciguë ?|Socrate|Platon|Aristote|Diogène
+soc|2|Dans la mythologie nordique, quel arbre relie les neuf mondes ?|Yggdrasil|Bifrost|Asgard|Mjöllnir
+arts|1|Qui a peint « La Joconde » ?|Léonard de Vinci|Michel-Ange|Raphaël|Botticelli
+arts|1|Qui a écrit « Les Misérables » ?|Victor Hugo|Émile Zola|Honoré de Balzac|Alexandre Dumas
+arts|1|Qui a peint « La Nuit étoilée » ?|Vincent van Gogh|Claude Monet|Paul Cézanne|Paul Gauguin
+arts|1|Qui a écrit « Le Petit Prince » ?|Antoine de Saint-Exupéry|Jules Verne|Marcel Pagnol|Jacques Prévert
+arts|1|Dans quelle ville se trouve la galerie des Offices ?|Florence|Rome|Venise|Milan
+arts|1|Qui a écrit « Roméo et Juliette » ?|William Shakespeare|Christopher Marlowe|Molière|Charles Dickens
+arts|1|Quel peintre espagnol est l'auteur de « Guernica » ?|Pablo Picasso|Salvador Dalí|Joan Miró|Francisco de Goya
+arts|1|Qui a écrit « Germinal » ?|Émile Zola|Guy de Maupassant|Gustave Flaubert|Stendhal
+arts|1|Qui a écrit « L'Étranger » ?|Albert Camus|Jean-Paul Sartre|André Gide|Boris Vian
+arts|1|Qui a sculpté « Le Penseur » ?|Auguste Rodin|Camille Claudel|Antoine Bourdelle|Aristide Maillol
+arts|1|Dans quelle pièce de Molière trouve-t-on Harpagon ?|L'Avare|Tartuffe|Dom Juan|Le Misanthrope
+arts|1|Qui a écrit « Vingt Mille Lieues sous les mers » ?|Jules Verne|H. G. Wells|Robert Louis Stevenson|Herman Melville
+arts|1|Quel architecte est à l'origine de la Sagrada Família telle qu'on la connaît ?|Antoni Gaudí|Le Corbusier|Oscar Niemeyer|Santiago Calatrava
+arts|1|Quel peintre est célèbre pour ses « Nymphéas » ?|Claude Monet|Édouard Manet|Edgar Degas|Auguste Renoir
+arts|2|Qui a peint « La Jeune Fille à la perle » ?|Johannes Vermeer|Rembrandt|Frans Hals|Jan van Eyck
+arts|2|Qui a écrit « Cent ans de solitude » ?|Gabriel García Márquez|Jorge Luis Borges|Pablo Neruda|Mario Vargas Llosa
+arts|2|Qui a écrit « Crime et Châtiment » ?|Fiodor Dostoïevski|Léon Tolstoï|Anton Tchekhov|Nicolas Gogol
+arts|2|Qui a peint « Le Cri » ?|Edvard Munch|Gustav Klimt|Egon Schiele|James Ensor
+arts|2|Qui a peint « Le Radeau de la Méduse » ?|Théodore Géricault|Eugène Delacroix|Jacques-Louis David|Gustave Courbet
+arts|2|Quel romancier a créé le personnage de Rastignac ?|Honoré de Balzac|Stendhal|Gustave Flaubert|Victor Hugo
+arts|2|Qui a écrit « Le Rouge et le Noir » ?|Stendhal|Gustave Flaubert|Alfred de Musset|Honoré de Balzac
+arts|2|Qui a peint le plafond de la chapelle Sixtine ?|Michel-Ange|Raphaël|Le Caravage|Titien
+arts|2|Quel poète a écrit « Les Fleurs du mal » ?|Charles Baudelaire|Arthur Rimbaud|Paul Verlaine|Stéphane Mallarmé
+arts|2|Qui a écrit « 1984 » ?|George Orwell|Aldous Huxley|Ray Bradbury|Philip K. Dick
+arts|2|À quel mouvement appartient René Magritte ?|Le surréalisme|Le cubisme|Le fauvisme|L'impressionnisme
+arts|2|Qui a conçu la pyramide du Louvre ?|Ieoh Ming Pei|Renzo Piano|Jean Nouvel|Frank Gehry
+pop|1|Qui a réalisé « E.T., l'extra-terrestre » ?|Steven Spielberg|George Lucas|James Cameron|Ridley Scott
+pop|1|Quel groupe a chanté « Bohemian Rhapsody » ?|Queen|The Beatles|Pink Floyd|Led Zeppelin
+pop|1|Comment s'appelle le frère de Mario dans les jeux Nintendo ?|Luigi|Wario|Toad|Yoshi
+pop|1|Dans « Star Wars », qui est le père de Luke Skywalker ?|Dark Vador|Obi-Wan Kenobi|Han Solo|L'empereur Palpatine
+pop|1|Combien de cordes a une guitare classique ?|6|4|5|7
+pop|1|Dans quelle ville vit Batman ?|Gotham City|Metropolis|New York|Star City
+pop|1|Quel chanteur est surnommé « le King » ?|Elvis Presley|Michael Jackson|Johnny Hallyday|Frank Sinatra
+pop|1|De quelle ville d'Angleterre viennent les Beatles ?|Liverpool|Manchester|Londres|Birmingham
+pop|1|Dans « Harry Potter », dans quelle maison est Harry ?|Gryffondor|Serpentard|Serdaigle|Poufsouffle
+pop|1|Quel film raconte la rencontre de Jack et Rose ?|Titanic|Ghost|Grease|Pretty Woman
+pop|1|Quel compositeur a écrit « La Flûte enchantée » ?|Mozart|Beethoven|Bach|Verdi
+pop|1|Quelle créature est Pikachu ?|Un Pokémon|Un Digimon|Un Yo-kai|Un Moogle
+pop|1|Aux échecs, quelle pièce se déplace en L ?|Le cavalier|Le fou|La tour|La dame
+pop|1|Dans « Le Seigneur des anneaux », qui porte l'Anneau jusqu'au Mordor ?|Frodon|Aragorn|Bilbon|Gandalf
+pop|2|Qui a réalisé « 2001 : l'Odyssée de l'espace » ?|Stanley Kubrick|Andreï Tarkovski|Ridley Scott|Francis Ford Coppola
+pop|2|Qui a composé la musique de « Star Wars » ?|John Williams|Hans Zimmer|Ennio Morricone|Howard Shore
+pop|2|Quel compositeur est devenu sourd et a écrit neuf symphonies ?|Beethoven|Brahms|Mahler|Schumann
+pop|2|Qui a composé « Le Boléro » ?|Maurice Ravel|Claude Debussy|Georges Bizet|Erik Satie
+pop|2|Quel film sud-coréen a remporté l'Oscar du meilleur film en 2020 ?|Parasite|Old Boy|Memories of Murder|Minari
+pop|2|Quel studio a produit « Le Voyage de Chihiro » ?|Ghibli|Toei|Madhouse|Pixar
+pop|2|Qui a composé l'opéra « Carmen » ?|Georges Bizet|Giuseppe Verdi|Giacomo Puccini|Charles Gounod
+pop|2|Quel album de Pink Floyd montre un prisme sur sa pochette ?|The Dark Side of the Moon|The Wall|Animals|Wish You Were Here
+pop|2|Dans quel jeu vidéo affronte-t-on GLaDOS ?|Portal|Half-Life|BioShock|Halo
+pop|2|Qui a réalisé « Pulp Fiction » ?|Quentin Tarantino|Martin Scorsese|David Fincher|Les frères Coen
+pop|2|Dans « Zelda », comment s'appelle le royaume où se déroulent la plupart des aventures ?|Hyrule|Termina|Lordran|Tamriel
+pop|2|Quel film a inauguré la saga James Bond au cinéma en 1962 ?|James Bond contre Dr No|Goldfinger|Bons baisers de Russie|Opération Tonnerre
+sport|1|Combien de joueurs compte une équipe de football sur le terrain ?|11|10|12|9
+sport|1|Combien y a-t-il de joueurs par équipe au rugby à XV ?|15|13|14|16
+sport|1|Sur quelle surface se joue Roland-Garros ?|Terre battue|Gazon|Dur|Moquette
+sport|1|De quelle couleur est le maillot du leader du Tour de France ?|Jaune|Vert|À pois|Blanc
+sport|1|Quel pays a gagné la Coupe du monde de football 1998 ?|La France|Le Brésil|L'Italie|La Croatie
+sport|1|Combien d'anneaux compte le symbole olympique ?|5|4|6|7
+sport|1|Quel sprinteur détient le record du monde du 100 m en 9,58 s ?|Usain Bolt|Carl Lewis|Yohan Blake|Tyson Gay
+sport|1|Dans quel sport fait-on un « strike » en renversant dix quilles ?|Le bowling|La pétanque|Le curling|Le croquet
+sport|1|Quelle ville a accueilli les Jeux olympiques d'été de 2024 ?|Paris|Tokyo|Los Angeles|Londres
+sport|1|Combien de points vaut un essai au rugby à XV ?|5|3|4|7
+sport|1|Dans quelle ville se court l'épreuve des 24 Heures automobiles la plus connue en France ?|Le Mans|Magny-Cours|Spa|Dijon
+sport|1|Quel joueur français a reçu un carton rouge en finale du Mondial 2006 ?|Zinédine Zidane|Thierry Henry|Patrick Vieira|Franck Ribéry
+sport|2|Quelle est la longueur d'un bassin olympique ?|50 m|25 m|100 m|75 m
+sport|2|Quel col du Tour de France est surnommé « le Géant de Provence » ?|Le mont Ventoux|Le Galibier|Le Tourmalet|L'Izoard
+sport|2|Quelle ville a accueilli les premiers Jeux olympiques modernes en 1896 ?|Athènes|Paris|Londres|Olympie
+sport|2|Combien de joueurs par équipe sont sur la glace au hockey, gardien compris ?|6|5|7|8
+sport|2|Quel cycliste belge est surnommé « le Cannibale » ?|Eddy Merckx|Roger De Vlaeminck|Tom Boonen|Rik Van Looy
+sport|2|Au judo, quelle ceinture vient juste avant la noire ?|Marron|Bleue|Rouge|Verte
+sport|2|Quelle épreuve ne fait pas partie du décathlon ?|Le triple saut|Le saut à la perche|Le lancer du javelot|Le 110 m haies
+sport|2|Quel pays a remporté la première Coupe du monde de football, en 1930 ?|L'Uruguay|L'Argentine|Le Brésil|L'Italie
+sport|2|En ski alpin, quelle discipline a les portes les plus rapprochées ?|Le slalom|Le géant|Le super-G|La descente
+sport|2|Dans quel massif se court l'UTMB ?|Le Mont-Blanc|Les Écrins|La Vanoise|Le Queyras
+sport|2|Sur quelle île se déroule la « Diagonale des fous » ?|La Réunion|La Martinique|La Corse|Tahiti
+lang|1|Quel est le féminin de « bélier » ?|Brebis|Chèvre|Bélière|Agnelle
+lang|1|Quelle est la bonne orthographe ?|Accueillir|Acueillir|Acceuillir|Accuellir
+lang|1|Quelle est la bonne orthographe ?|Parmi|Parmis|Parmie|Parmit
+lang|1|Que veut dire « avoir la main verte » ?|Être doué pour les plantes|Être avare|Être débutant|Être jaloux
+lang|1|Quel est le pluriel de « cheval » ?|Chevaux|Chevals|Chevaus|Chevales
+lang|1|Que signifie « éphémère » ?|Qui dure peu|Qui est fragile|Qui est rare|Qui est lointain
+lang|1|Quel mot est un antonyme de « prolixe » ?|Concis|Bavard|Lent|Généreux
+lang|1|Que veut dire « poser un lapin » ?|Ne pas venir à un rendez-vous|Faire une farce|Mentir|S'endormir
+lang|1|Comment appelle-t-on un mot qui se lit dans les deux sens ?|Un palindrome|Une anagramme|Un oxymore|Un pléonasme
+lang|1|Quelle figure de style est « une obscure clarté » ?|Un oxymore|Une litote|Une métonymie|Un pléonasme
+lang|1|Comment s'appelle la femelle du sanglier ?|La laie|La truie|La hase|La biche
+lang|1|Complète : « Qui vole un œuf vole un… »|bœuf|neuf|veuf|poulet
+lang|2|Que signifie « procrastiner » ?|Remettre au lendemain|Exagérer|Se disputer|Dormir trop
+lang|2|Quelle est la bonne orthographe ?|Dilemme|Dilemne|Dillemme|Dylemme
+lang|2|Quel est le genre du mot « pétale » ?|Masculin|Féminin|Les deux|Cela dépend du sens
+lang|2|Que signifie « sibyllin » ?|Énigmatique|Sifflant|Féminin|Cruel
+lang|2|Comment appelle-t-on la femelle du lièvre ?|La hase|La laie|La lapine|La levrette
+lang|2|Quel est le passé simple de « vivre », à la 3e personne du singulier ?|Il vécut|Il vivit|Il véquit|Il viva
+lang|2|Que signifie « idoine » ?|Approprié|Identique|Stupide|Ancien
+lang|2|De quelle langue vient le mot « algèbre » ?|L'arabe|Le grec|Le latin|Le persan
+lang|2|Comment appelle-t-on la peur des araignées ?|L'arachnophobie|L'apiphobie|L'acrophobie|L'ophiophobie
+lang|2|Quel mot désigne le cri du cerf ?|Le brame|Le barrissement|Le glapissement|Le hululement
+lang|2|« Je ne te déteste pas » pour dire « je t'aime » est…|Une litote|Une hyperbole|Un chiasme|Une anaphore
+lang|2|Que désigne un « hapax » ?|Un mot employé une seule fois|Un mot inventé|Un mot vulgaire|Un mot sans voyelle
+sci|2|Quel élément chimique a pour symbole W ?|Le tungstène|Le vanadium|Le tellure|Le zirconium
+sport|2|Au tennis, quel tournoi du Grand Chelem se joue sur gazon ?|Wimbledon|Roland-Garros|L'US Open|L'Open d'Australie
+soc|2|Quelle bataille de 1805 est surnommée « la bataille des Trois Empereurs » ?|Austerlitz|Iéna|Wagram|Friedland

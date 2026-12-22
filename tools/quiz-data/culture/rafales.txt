@@ -1,0 +1,19 @@
+# Rafale : thème|niveau|consigne|réponses complètes séparées par ; (autres écritures avec = ; « + » devant : acceptée, mais pas comptée comme manquante)
+sci|1|Les planètes du système solaire|Mercure;Vénus;Terre=La Terre;Mars;Jupiter;Saturne;Uranus;Neptune
+soc|1|Les présidents de la Ve République, de 1959 à 2026|Charles de Gaulle=de Gaulle;Georges Pompidou=Pompidou;Valéry Giscard d'Estaing=Giscard=Giscard d'Estaing;François Mitterrand=Mitterrand;Jacques Chirac=Chirac;Nicolas Sarkozy=Sarkozy;François Hollande=Hollande;Emmanuel Macron=Macron
+geo|1|Les régions de France métropolitaine|Auvergne-Rhône-Alpes=Rhône-Alpes;Bourgogne-Franche-Comté=Bourgogne;Bretagne;Centre-Val de Loire=Centre;Corse;Grand Est;Hauts-de-France;Île-de-France;Normandie;Nouvelle-Aquitaine=Aquitaine;Occitanie;Pays de la Loire;Provence-Alpes-Côte d'Azur=PACA=Provence
+gen|1|Les signes du zodiaque|Bélier;Taureau;Gémeaux;Cancer;Lion;Vierge;Balance;Scorpion;Sagittaire;Capricorne;Verseau;Poissons
+gen|2|Les animaux du zodiaque chinois|Rat;Bœuf=Buffle;Tigre;Lapin=Lièvre=Chat;Dragon;Serpent;Cheval;Chèvre=Mouton;Singe;Coq;Chien;Cochon=Porc
+gen|2|Les sept péchés capitaux|Orgueil;Avarice;Envie=Jalousie;Colère;Luxure;Gourmandise;Paresse=Acédie
+pop|1|Les sept nains de Blanche-Neige|Prof;Grincheux;Simplet;Timide;Dormeur;Joyeux;Atchoum
+pop|2|Les personnages principaux de Friends|Rachel;Monica;Phoebe;Ross;Chandler;Joey
+sci|2|Les gaz nobles|Hélium;Néon;Argon;Krypton;Xénon;Radon;+Oganesson
+soc|2|Les sept merveilles du monde antique|Pyramide de Khéops=Pyramides=Pyramide de Gizeh;Jardins suspendus de Babylone=Jardins de Babylone=Jardins suspendus;Statue de Zeus à Olympie=Statue de Zeus;Temple d'Artémis à Éphèse=Temple d'Artémis;Mausolée d'Halicarnasse=Mausolée;Colosse de Rhodes=Colosse;Phare d'Alexandrie=Phare
+soc|2|Les dieux de l'Olympe|Zeus;Héra;Poséidon;Athéna;Arès;Aphrodite;Apollon;Artémis;Hermès;Héphaïstos;Déméter;Dionysos;+Hestia;+Hadès
+geo|2|Les langues officielles de l'ONU|Anglais;Français;Espagnol;Russe;Chinois=Mandarin;Arabe
+arts|2|Des pièces de Molière|Le Misanthrope;L'Avare;Tartuffe;Dom Juan=Don Juan;Le Malade imaginaire;Les Fourberies de Scapin=Scapin;L'École des femmes;L'École des maris;Les Femmes savantes;Le Bourgeois gentilhomme;Les Précieuses ridicules;George Dandin;Amphitryon;Le Médecin malgré lui;+L'Étourdi;+Le Médecin volant;+Sganarelle=Le Cocu imaginaire;+Les Fâcheux;+L'Amour médecin;+Monsieur de Pourceaugnac;+Le Dépit amoureux;+Psyché;+La Critique de l'École des femmes;+L'Impromptu de Versailles;+La Princesse d'Élide;+Le Sicilien;+Les Amants magnifiques;+La Comtesse d'Escarbagnas;+Mélicerte;+Dom Garcie de Navarre;+La Jalousie du barbouillé;+Le Mariage forcé
+geo|2|Des États des États-Unis|Alabama;Alaska;Arizona;Arkansas;Californie;Caroline du Nord;Caroline du Sud;Colorado;Connecticut;Dakota du Nord;Dakota du Sud;Delaware;Floride;Géorgie;Hawaï;Idaho;Illinois;Indiana;Iowa;Kansas;Kentucky;Louisiane;Maine;Maryland;Massachusetts;Michigan;Minnesota;Mississippi;Missouri;Montana;Nebraska;Nevada;New Hampshire;New Jersey;New York;Nouveau-Mexique;Ohio;Oklahoma;Oregon;Pennsylvanie;Rhode Island;Tennessee;Texas;Utah;Vermont;Virginie;Virginie-Occidentale;Washington;Wisconsin;Wyoming
+gen|1|Les couleurs de l'arc-en-ciel|Rouge;Orange;Jaune;Vert;Bleu;Indigo;Violet
+pop|2|Les films Harry Potter (le sous-titre)|L'École des sorciers;La Chambre des secrets;Le Prisonnier d'Azkaban;La Coupe de feu;L'Ordre du Phénix;Le Prince de sang-mêlé;Les Reliques de la Mort
+pop|1|Les six pièces du jeu d'échecs|Roi;Dame=Reine;Tour;Fou;Cavalier;Pion
+sport|2|Les épreuves du décathlon|100 mètres=100 m;Saut en longueur=Longueur;Lancer du poids=Poids;Saut en hauteur=Hauteur;400 mètres=400 m;110 mètres haies=110 m haies=Haies;Lancer du disque=Disque;Saut à la perche=Perche;Lancer du javelot=Javelot;1500 mètres=1500 m

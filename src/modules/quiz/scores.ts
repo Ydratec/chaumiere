@@ -8,6 +8,8 @@ export const QUIZ_GAMES: Record<string, string> = {
   place: "Placer en France", world: "Placer dans le monde", touch: "Toucher le pays",
   culture: "Monnaies et co",
   hplace: "Placer l’histoire", hdate: "Dates", chrono: "Chronologie",
+  qcm: "Quatre choix", libre: "Réponse libre", quisuis: "Qui suis-je ?", estim: "Au plus juste",
+  paires: "Associer", intrus: "L’intrus", tri: "Tri éclair", rang: "Classement", rafale: "Rafale", lettres: "Lettres mêlées", audace: "Quitte ou double",
 };
 
 export type QuizScore = { game: string; level: "facile" | "expert"; format: "normal" | "survie"; cat: string; score: number };

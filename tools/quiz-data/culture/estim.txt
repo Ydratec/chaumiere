@@ -1,0 +1,55 @@
+# Au plus juste : thème | niveau | question | valeur | minimum du curseur | maximum | pas | unité
+sci|1|Combien d'os compte un squelette humain adulte ?|206|50|450|1|os
+sci|1|À quelle température (°C) fond le fer ?|1538|300|2500|1|°C
+sci|1|En combien de secondes la lumière du Soleil nous parvient-elle ?|499|10|1200|1|s
+sci|1|Quel est le diamètre de la Terre à l'équateur ?|12756|3000|30000|2|km
+sci|1|Combien d'éléments compte le tableau périodique ?|118|40|260|1|éléments
+sci|1|À quelle distance moyenne se trouve la Lune ?|384400|50000|900000|100|km
+sci|2|Quelle est la vitesse du son dans l'air à 20 °C ?|343|50|900|1|m/s
+sci|2|En combien de jours Mars fait-elle le tour du Soleil ?|687|200|1500|1|jours
+sci|2|À quelle température (°C) bout l'azote liquide ?|-196|-270|0|1|°C
+sci|2|Quel est le numéro atomique de l'or ?|79|5|118|1|
+soc|1|En quelle année les femmes ont-elles obtenu le droit de vote en France ?|1944|1850|1990|1|
+soc|1|Combien d'années Louis XIV a-t-il régné ?|72|10|90|1|ans
+soc|1|En quelle année l'homme a-t-il marché sur la Lune pour la première fois ?|1969|1940|1990|1|
+soc|1|Quelle est la hauteur actuelle de la tour Eiffel, antennes comprises ?|330|100|700|1|m
+soc|1|En quelle année la peine de mort a-t-elle été abolie en France ?|1981|1900|2005|1|
+soc|1|Combien d'États comptent les États-Unis ?|50|20|100|1|États
+soc|2|En quelle année Constantinople est-elle tombée aux mains des Ottomans ?|1453|1000|1700|1|
+soc|2|Combien de pays sont membres de l'ONU ?|193|90|260|1|pays
+soc|2|En quelle année le canal de Suez a-t-il été inauguré ?|1869|1700|1950|1|
+arts|1|En quelle année Victor Hugo a-t-il publié « Les Misérables » ?|1862|1780|1920|1|
+arts|1|Combien de fables compte-t-on généralement dans l'œuvre de La Fontaine ?|243|20|600|1|fables
+arts|1|Quelle est la hauteur du tableau « La Joconde » ?|77|20|220|1|cm
+arts|1|En quelle année a été peint « Guernica » ?|1937|1880|1975|1|
+arts|2|Quelle est la largeur de « Guernica » ?|777|150|1200|1|cm
+arts|2|Combien de romans composent « Les Rougon-Macquart » de Zola ?|20|3|60|1|romans
+arts|2|En quelle année est né William Shakespeare ?|1564|1400|1800|1|
+arts|2|Quelle est la hauteur du « David » de Michel-Ange, sans le socle ?|517|100|1100|1|cm
+pop|1|Combien de touches compte un piano standard ?|88|40|160|1|touches
+pop|1|En quelle année est sorti le premier « Star Wars » ?|1977|1930|2000|1|
+pop|1|Combien de cases compte un plateau de Monopoly ?|40|16|90|1|cases
+pop|1|En quelle année est sorti « Titanic » aux États-Unis ?|1997|1975|2010|1|
+pop|1|Combien de Pokémon compte la première génération ?|151|40|400|1|Pokémon
+pop|1|Combien de cartes comptait le jeu de Uno classique, avant l'ajout de cartes spéciales dans les éditions récentes ?|108|30|220|1|cartes
+pop|2|Combien d'Oscars « Le Retour du roi » a-t-il remportés ?|11|0|17|1|Oscars
+pop|2|En quelle année est sortie la première PlayStation au Japon ?|1994|1980|2003|1|
+pop|2|À quel âge Mozart est-il mort ?|35|18|80|1|ans
+pop|2|Combien de cases compte un côté du plateau de Scrabble ?|15|5|32|1|cases
+sport|1|Quelle est la longueur d'un marathon ?|42195|20000|80000|5|m
+sport|1|À quelle hauteur se trouve un panier de basket ?|305|180|500|1|cm
+sport|1|Combien de coureurs ont pris le départ du Tour de France 2023 ?|176|30|250|1|coureurs
+sport|1|Quelle est la largeur d'un but de football ?|732|300|1500|1|cm
+sport|1|Quel est le record du monde du saut en longueur masculin (1991) ?|895|600|1100|1|cm
+sport|2|Quel est le poids masculin au lancer du poids ?|7260|1000|10000|10|g
+sport|2|Quelle est la hauteur du filet de volley masculin ?|243|100|300|1|cm
+sport|2|Combien de buts Just Fontaine a-t-il marqués au Mondial 1958 ?|13|2|40|1|buts
+sport|2|Quelle est l'altitude du col du Galibier ?|2642|500|3500|1|m
+lang|1|Combien de lettres compte l'alphabet grec ?|24|15|45|1|lettres
+lang|1|Combien de lettres compte le mot « anticonstitutionnellement » ?|25|12|45|1|lettres
+lang|1|Combien de sièges compte l'Académie française ?|40|10|100|1|fauteuils
+lang|2|En quelle année l'Académie française a-t-elle été fondée ?|1635|1500|1850|1|
+lang|2|En quelle année l'ordonnance de Villers-Cotterêts a-t-elle imposé le français dans les actes de justice ?|1539|1200|1700|1|
+lang|2|Combien de vers compte un sonnet ?|14|4|32|1|vers
+lang|2|Combien de langues officielles compte l'Union européenne ?|24|8|50|1|langues
+lang|2|Combien de langues officielles l'ONU utilise-t-elle ?|6|1|19|1|langues

@@ -99,7 +99,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ roomId:
     // défi à une personne : un duel, contre un autre membre de la salle
     const target = typeof body.target === "string" && body.target ? body.target : null;
     if (target && (m.mode !== "duel" || target === me || !ctx.members.some((x) => x.user_id === target))) return fail("Adversaire inconnu");
-    const seed = Math.floor(Math.random() * 2 ** 31);
+    // la graine peut venir du jeu, qui évite les questions déjà vues par le créateur
+    const seed = Number.isInteger(body.seed) && (body.seed as number) >= 0 && (body.seed as number) < 2 ** 31 ? body.seed as number : Math.floor(Math.random() * 2 ** 31);
     const { data: match, error } = await db.from("quiz_matches").insert({ room_id: roomId, host: me, ...m, seed, target }).select("id").single();
     if (error || !match) return fail("Indisponible", 503);
     await db.rpc("quiz_join", { m: match.id, u: me });

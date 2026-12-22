@@ -1,0 +1,105 @@
+# L'intrus et Tri éclair : famille|thème|niveau|nom du groupe|ce qu'est un membre|membres séparés par ;
+# Un membre ne peut appartenir qu'à un seul groupe de sa famille. Famille finissant par « ! » : Tri éclair seulement.
+métiers|arts|1|Peintres|un peintre|Claude Monet;Vincent van Gogh;Pablo Picasso;Rembrandt;Johannes Vermeer;Paul Cézanne;Henri Matisse;Eugène Delacroix;Auguste Renoir;Gustav Klimt;Le Caravage;Francisco de Goya;Paul Gauguin;Édouard Manet;Sandro Botticelli
+métiers|arts|1|Compositeurs|un compositeur|Frédéric Chopin;Jean-Sébastien Bach;Antonio Vivaldi;Claude Debussy;Maurice Ravel;Giuseppe Verdi;Franz Schubert;Richard Wagner;Georges Bizet;Johannes Brahms;Erik Satie;Hector Berlioz;Franz Liszt;Igor Stravinsky;Joseph Haydn
+métiers|arts|1|Écrivains|un écrivain|Victor Hugo;Émile Zola;Gustave Flaubert;Marcel Proust;Honoré de Balzac;Stendhal;Guy de Maupassant;Franz Kafka;Léon Tolstoï;Ernest Hemingway;Charles Dickens;Jean Giono;Marguerite Duras;George Sand;Alexandre Dumas
+métiers|arts|1|Cinéastes|un cinéaste|Steven Spielberg;Alfred Hitchcock;François Truffaut;Martin Scorsese;Stanley Kubrick;Federico Fellini;Akira Kurosawa;Agnès Varda;Jean Renoir;Christopher Nolan;Jacques Audiard;Ingmar Bergman
+métiers|arts|1|Scientifiques|un scientifique|Isaac Newton;Marie Curie;Albert Einstein;Charles Darwin;Louis Pasteur;Niels Bohr;Galilée;Nicolas Copernic;Michael Faraday;Antoine Lavoisier;Max Planck;Gregor Mendel
+métiers|arts|2|Philosophes|un philosophe|Platon;Aristote;Emmanuel Kant;Baruch Spinoza;Friedrich Nietzsche;Socrate;Épicure;Arthur Schopenhauer;Friedrich Hegel;David Hume;John Locke;Hannah Arendt
+auteurs|arts|2|Pièces de Molière|une pièce de Molière|Le Misanthrope;L'Avare;Le Tartuffe;Dom Juan;Le Malade imaginaire;Les Fourberies de Scapin;L'École des femmes;Les Femmes savantes;Le Bourgeois gentilhomme;Les Précieuses ridicules;George Dandin;Amphitryon
+auteurs|arts|2|Pièces de Shakespeare|une pièce de Shakespeare|Hamlet;Macbeth;Othello;Le Roi Lear;Roméo et Juliette;La Tempête;Le Songe d'une nuit d'été;Richard III;Beaucoup de bruit pour rien;Le Marchand de Venise;La Mégère apprivoisée;Jules César
+auteurs|arts|2|Pièces de Racine|une tragédie de Racine|Phèdre;Andromaque;Britannicus;Bérénice;Iphigénie;Bajazet;Mithridate;Esther;Athalie
+auteurs|arts|2|Romans de Zola|un roman de Zola|Germinal;L'Assommoir;Nana;Au Bonheur des Dames;La Bête humaine;Thérèse Raquin;La Terre;La Débâcle;Le Ventre de Paris;La Curée;Pot-Bouille
+auteurs|arts|2|Romans de Jules Verne|un roman de Jules Verne|Vingt Mille Lieues sous les mers;Michel Strogoff;L'Île mystérieuse;De la Terre à la Lune;Voyage au centre de la Terre;Cinq Semaines en ballon;Le Tour du monde en 80 jours;Les Enfants du capitaine Grant;Le Château des Carpathes
+auteurs|arts|2|Romans de Balzac|une œuvre de Balzac|Le Père Goriot;Eugénie Grandet;La Peau de chagrin;Illusions perdues;Le Lys dans la vallée;La Cousine Bette;Le Cousin Pons;Le Colonel Chabert;La Femme de trente ans
+animaux|nat|1|Mammifères|un mammifère|le dauphin;la chauve-souris;la baleine;l'ornithorynque;le phoque;la loutre;le hérisson;le koala;l'orque;le lamantin;la taupe;le tatou;le pangolin;le morse;l'écureuil
+animaux|nat|1|Oiseaux|un oiseau|le manchot;l'autruche;le kiwi;l'émeu;le martinet;le flamant rose;la buse;le cormoran;le macareux;le geai;la grive;le pélican;le casoar;l'huppe fasciée;le colibri
+animaux|nat|1|Reptiles|un reptile|le crocodile;la tortue;le caméléon;l'iguane;le gecko;la vipère;le boa;l'orvet;le varan;l'alligator;la couleuvre;le gavial;le lézard
+animaux|nat|1|Poissons|un poisson|l'hippocampe;le requin;la raie;le saumon;l'anguille;la murène;le thon;le poisson-clown;la sole;l'esturgeon;le brochet;l'espadon;le mérou
+animaux|nat|1|Insectes|un insecte|la fourmi;la coccinelle;la libellule;la cigale;la mante religieuse;le papillon;le scarabée;le grillon;la guêpe;le moustique;le termite;la luciole;le phasme
+animaux|nat|2|Amphibiens|un amphibien|la grenouille;le crapaud;la salamandre;le triton;l'axolotl;la rainette;le protée
+arbres|nat|1|Conifères|un conifère|le sapin;l'épicéa;le mélèze;le pin;le cèdre;le cyprès;l'if;le séquoia;le genévrier;le thuya
+arbres|nat|1|Feuillus|un feuillu|le chêne;le hêtre;le charme;le bouleau;l'érable;le frêne;le tilleul;le platane;le peuplier;le châtaignier;l'orme;l'aulne;le saule
+corps|sci|1|Os|un os|le fémur;le tibia;l'humérus;le radius;la clavicule;la rotule;l'omoplate;le sternum;le péroné;le sacrum;la mandibule;l'étrier
+corps|sci|1|Muscles|un muscle|le biceps;le triceps;le quadriceps;le deltoïde;le trapèze;le diaphragme;le grand fessier;le psoas;le grand pectoral;le soléaire;le couturier
+corps|sci|1|Organes du ventre|un organe du ventre|le foie;le rein;le pancréas;la rate;l'estomac;la vessie;la vésicule biliaire;l'intestin grêle;le côlon
+chimie|sci|2|Métaux|un métal|le fer;le cuivre;l'or;le zinc;l'aluminium;le titane;le sodium;le mercure;le nickel;le plomb;le tungstène;le lithium;le calcium
+chimie|sci|2|Gaz nobles|un gaz noble|l'hélium;le néon;l'argon;le krypton;le xénon;le radon
+chimie|sci|2|Halogènes|un halogène|le fluor;le chlore;le brome;l'iode;l'astate
+ciel|sci|1|Planètes|une planète|Mercure;Vénus;Mars;Jupiter;Saturne;Uranus;Neptune
+ciel|sci|1|Lunes|une lune|Titan;Europe;Ganymède;Io;Callisto;Phobos;Triton;Encelade;Charon;Deimos
+ciel|sci|1|Étoiles|une étoile|Sirius;Bételgeuse;Véga;Rigel;Aldébaran;Altaïr;Antarès;Proxima du Centaure;Arcturus;Deneb
+ciel|sci|1|Constellations|une constellation|Orion;Cassiopée;la Grande Ourse;le Cygne;la Lyre;Pégase;le Dragon;Andromède;le Scorpion;Céphée
+époques!|sci|1|Inventé avant 1900|antérieur à 1900|le téléphone;la photographie;la locomotive;la dynamite;le stéthoscope;le cinéma;la machine à coudre;l'allumette;la montgolfière;le paratonnerre;le télégraphe;le phonographe;le bateau à vapeur;le thermomètre;le braille
+époques!|sci|1|Inventé après 1900|postérieur à 1900|l'avion;la télévision;le laser;le four à micro-ondes;le nylon;le transistor;le radar;le stylo à bille;le Velcro;le code-barres;le GPS;la carte à puce;le robot Roomba;le DVD;le réacteur nucléaire
+relief|geo|1|Fleuves|un fleuve|le Nil;le Danube;le Mékong;la Volga;l'Amazone;le Gange;le Zambèze;la Tamise;le Tage;le Yukon;l'Orénoque;le Dniepr;l'Elbe
+relief|geo|1|Déserts|un désert|le Gobi;le Sahara;l'Atacama;le Kalahari;le Namib;le Taklamakan;le Thar;le Mojave;le Karakoum;le Néguev
+relief|geo|1|Volcans|un volcan|l'Etna;le Vésuve;le Stromboli;le Kilauea;le Krakatoa;le Popocatépetl;le Cotopaxi;le Piton de la Fournaise;la montagne Pelée;le mont Fuji;l'Eyjafjallajökull
+relief|geo|1|Lacs|un lac|le Baïkal;le Titicaca;le Tanganyika;le Léman;le Ladoga;le lac Supérieur;l'Ontario;le Huron;le Turkana;le lac d'Annecy;le Balaton
+relief|geo|1|Îles|une île|Bornéo;Sumatra;la Crète;la Sicile;la Corse;la Sardaigne;la Tasmanie;Jersey;Zanzibar;Bali;Majorque;Ibiza;Lanzarote
+sommets|geo|2|Sommets des Alpes|un sommet des Alpes|le Cervin;la Jungfrau;la Meije;la barre des Écrins;l'Eiger;le Grand Paradis;l'aiguille Verte;le mont Viso;les Grandes Jorasses;le Pelvoux;le Dôme de Neige des Écrins
+sommets|geo|2|Sommets des Pyrénées|un sommet des Pyrénées|le Vignemale;le Canigou;l'Aneto;le pic du Midi de Bigorre;le mont Perdu;le pic du Midi d'Ossau;le Carlit;le pic d'Anie;le Taillon;le Balaïtous
+sommets|geo|2|Sommets de l'Himalaya|un sommet de l'Himalaya|l'Everest;l'Annapurna;le Makalu;le Lhotse;le Manaslu;le Dhaulagiri;le Cho Oyu;l'Ama Dablam;le Kangchenjunga;le Nanga Parbat
+villes|geo|1|Villes bretonnes|une ville bretonne|Quimper;Brest;Vannes;Lorient;Saint-Malo;Saint-Brieuc;Fougères;Concarneau;Morlaix;Dinan
+villes|geo|1|Villes normandes|une ville normande|Caen;Rouen;Le Havre;Cherbourg;Dieppe;Deauville;Évreux;Bayeux;Honfleur;Lisieux;Alençon
+villes|geo|1|Villes alsaciennes|une ville alsacienne|Colmar;Mulhouse;Strasbourg;Sélestat;Haguenau;Obernai;Riquewihr;Wissembourg
+villes|geo|1|Villes de Provence|une ville de Provence|Aix-en-Provence;Marseille;Avignon;Arles;Manosque;Aubagne;Salon-de-Provence;Digne-les-Bains;Cavaillon;Martigues
+capitales!|geo|1|Capitale d'un pays|une capitale|Canberra;Ottawa;Brasília;Ankara;Berne;Rabat;Wellington;Hanoï;Abuja;Astana;Islamabad;New Delhi;Abou Dabi;Washington;Pékin;Quito;Dodoma
+capitales!|geo|1|Grande ville, pas capitale|pas une capitale|Sydney;Toronto;Rio de Janeiro;Istanbul;Zurich;Casablanca;Auckland;Hô Chi Minh-Ville;Lagos;Almaty;Karachi;Mumbai;Dubaï;New York;Shanghai;Guayaquil;Johannesburg
+langues|geo|2|Langues romanes|une langue romane|l'italien;le roumain;le portugais;le catalan;l'occitan;le corse;l'espagnol;le romanche;le galicien
+langues|geo|2|Langues slaves|une langue slave|le russe;le polonais;le tchèque;le bulgare;le serbe;l'ukrainien;le slovène;le slovaque;le croate
+langues|geo|2|Langues germaniques|une langue germanique|l'allemand;l'anglais;le néerlandais;le suédois;le danois;l'islandais;le norvégien;l'afrikaans;le yiddish;le frison
+langues|geo|2|Langues celtiques|une langue celtique|le breton;le gallois;le gaélique irlandais;le gaélique écossais;le cornique;le mannois
+pouvoir|soc|1|Rois de France|un roi de France|Louis XIV;François Ier;Henri IV;Philippe Auguste;Charles VII;Louis XVI;Hugues Capet;Philippe le Bel;Henri III;Charles X;Louis XI
+pouvoir|soc|1|Présidents français|un président français|Charles de Gaulle;Georges Pompidou;François Mitterrand;Jacques Chirac;René Coty;Vincent Auriol;Sadi Carnot;Félix Faure;Raymond Poincaré;Nicolas Sarkozy
+pouvoir|soc|1|Présidents américains|un président américain|Abraham Lincoln;George Washington;Franklin D. Roosevelt;Richard Nixon;Ronald Reagan;Barack Obama;Thomas Jefferson;Dwight Eisenhower;Jimmy Carter;Harry Truman
+pouvoir|soc|1|Empereurs romains|un empereur romain|Auguste;Néron;Caligula;Trajan;Hadrien;Marc Aurèle;Tibère;Claude;Vespasien;Titus;Dioclétien
+pouvoir|soc|1|Pharaons|un pharaon|Ramsès II;Toutânkhamon;Khéops;Akhenaton;Hatchepsout;Séthi Ier;Djéser;Khéphren;Thoutmôsis III;Mykérinos
+dieux|soc|1|Dieux grecs|une divinité grecque|Zeus;Athéna;Poséidon;Hermès;Aphrodite;Arès;Héra;Artémis;Dionysos;Déméter;Héphaïstos
+dieux|soc|1|Dieux romains|une divinité romaine|Jupiter;Minerve;Neptune;Mercure;Vénus;Mars;Junon;Diane;Bacchus;Cérès;Vulcain
+dieux|soc|1|Dieux égyptiens|une divinité égyptienne|Anubis;Osiris;Isis;Horus;Seth;Thot;Hathor;Bastet;Râ;Sobek
+dieux|soc|1|Dieux nordiques|une divinité nordique|Odin;Thor;Loki;Freyja;Balder;Heimdall;Tyr;Frigg;Freyr
+studios|pop|1|Films Pixar|un film Pixar|Toy Story;Le Monde de Nemo;Ratatouille;Wall-E;Là-haut;Vice-versa;Coco;Les Indestructibles;Cars;Monstres et Cie;1001 pattes;Rebelle
+studios|pop|1|Films DreamWorks|un film DreamWorks|Shrek;Madagascar;Kung Fu Panda;Dragons;Gang de requins;Fourmiz;Megamind;Le Chat potté;Les Croods;Les Trolls;Souris City
+studios|pop|1|Films Ghibli|un film Ghibli|Mon voisin Totoro;Princesse Mononoké;Le Voyage de Chihiro;Le Château ambulant;Ponyo sur la falaise;Kiki la petite sorcière;Porco Rosso;Le Tombeau des lucioles;Le vent se lève;Arrietty
+studios|pop|1|Classiques Disney|un classique Disney|Le Roi lion;Bambi;Aladdin;La Reine des neiges;Pinocchio;Dumbo;Mulan;Peter Pan;Les Aristochats;La Petite Sirène;Robin des Bois;Vaiana
+réalisateurs|pop|2|Films de Spielberg|un film de Spielberg|E.T.;Les Dents de la mer;Jurassic Park;La Liste de Schindler;Minority Report;Il faut sauver le soldat Ryan;Duel;Arrête-moi si tu peux;Les Aventuriers de l'arche perdue;Le Terminal
+réalisateurs|pop|2|Films de Nolan|un film de Nolan|Inception;Interstellar;Memento;Dunkerque;Tenet;The Dark Knight;Le Prestige;Oppenheimer;Insomnia;Batman Begins
+réalisateurs|pop|2|Films de Kubrick|un film de Kubrick|Shining;Orange mécanique;Barry Lyndon;Full Metal Jacket;Spartacus;Les Sentiers de la gloire;Docteur Folamour;Lolita;Eyes Wide Shut
+réalisateurs|pop|2|Films de Tarantino|un film de Tarantino|Pulp Fiction;Reservoir Dogs;Kill Bill;Jackie Brown;Django Unchained;Inglourious Basterds;Les Huit Salopards;Boulevard de la mort
+réalisateurs|pop|2|Films d'Hitchcock|un film d'Hitchcock|Psychose;Vertigo;Les Oiseaux;Fenêtre sur cour;La Mort aux trousses;Rebecca;Les Enchaînés;La Main au collet;Frenzy
+groupes|pop|1|Groupes britanniques|un groupe britannique|The Beatles;Queen;Pink Floyd;Radiohead;Oasis;The Clash;Led Zeppelin;Coldplay;Muse;The Cure;Depeche Mode;Iron Maiden
+groupes|pop|1|Groupes américains|un groupe américain|Nirvana;Metallica;The Doors;Red Hot Chili Peppers;Guns N' Roses;Linkin Park;Green Day;The Beach Boys;Pearl Jam;R.E.M.;Ramones;Aerosmith
+groupes|pop|1|Groupes français|un groupe français|Indochine;Téléphone;Noir Désir;Daft Punk;Air;Phoenix;Justice;IAM;Les Rita Mitsouko;Trust;Gojira;Louise Attaque
+instruments|pop|1|Cordes|un instrument à cordes|le violon;la guitare;la harpe;le violoncelle;la contrebasse;le luth;la mandoline;l'alto;le banjo;la lyre;le ukulélé
+instruments|pop|1|Vents|un instrument à vent|la flûte;le saxophone;la trompette;le hautbois;la clarinette;le trombone;le cor;le basson;le tuba;l'ocarina;la cornemuse
+instruments|pop|1|Percussions|un instrument à percussion|la grosse caisse;les cymbales;le xylophone;le djembé;le triangle;les timbales;les maracas;le tambourin;le vibraphone;les castagnettes
+jeux vidéo|pop|1|Personnages Nintendo|un personnage Nintendo|Mario;Link;Kirby;Samus;Yoshi;Donkey Kong;Wario;Captain Falcon;Zelda;Bowser;Toad
+jeux vidéo|pop|1|Personnages Sega|un personnage Sega|Sonic;Tails;Knuckles;Dr Eggman;Alex Kidd;Amy Rose;Shadow
+jeux vidéo|pop|1|Personnages Capcom|un personnage Capcom|Ryu;Chun-Li;Mega Man;Leon Kennedy;Jill Valentine;Dante;Blanka;Ken
+sportifs|sport|1|Tennis|un champion de tennis|Roger Federer;Rafael Nadal;Serena Williams;Novak Djokovic;Yannick Noah;Steffi Graf;Björn Borg;Amélie Mauresmo;Pete Sampras;Andre Agassi;Justine Henin
+sportifs|sport|1|Football|un footballeur|Zinédine Zidane;Lionel Messi;Pelé;Diego Maradona;Michel Platini;Johan Cruyff;Ronaldinho;Thierry Henry;Kylian Mbappé;Marta;Franz Beckenbauer
+sportifs|sport|1|Basket|un basketteur|Michael Jordan;LeBron James;Tony Parker;Kobe Bryant;Stephen Curry;Shaquille O'Neal;Magic Johnson;Larry Bird;Victor Wembanyama;Dirk Nowitzki
+sportifs|sport|1|Formule 1|un pilote de F1|Ayrton Senna;Alain Prost;Lewis Hamilton;Michael Schumacher;Niki Lauda;Fernando Alonso;Max Verstappen;Sebastian Vettel;Juan Manuel Fangio;James Hunt
+sportifs|sport|1|Cyclisme|un cycliste|Eddy Merckx;Bernard Hinault;Jacques Anquetil;Raymond Poulidor;Miguel Indurain;Tadej Pogačar;Jeannie Longo;Fausto Coppi;Louison Bobet;Laurent Fignon;Primož Roglič
+sportifs|sport|2|Ski et montagne|un sportif de montagne|Jean-Claude Killy;Alexis Pinturault;Lindsey Vonn;Martin Fourcade;Marcel Hirscher;Mikaela Shiffrin;Alberto Tomba;Luc Alphand;Carole Montillet;Kilian Jornet
+genre!|lang|2|Nom masculin|masculin|pétale;tentacule;haltère;hémisphère;éloge;armistice;apogée;astérisque;antidote;équinoxe;termite;obélisque;emblème;épisode;interstice;pénates;ovule;esclandre;arcane;tubercule
+genre!|lang|2|Nom féminin|féminin|oasis;épithète;orbite;anagramme;épitaphe;octave;ébène;stalactite;atmosphère;équivoque;acoustique;écritoire;arrhes;algèbre;câpre;primeur;échappatoire;oriflamme;acné;nacre
+origines|lang|2|Mots venus de l'arabe|un mot venu de l'arabe|algèbre;alcool;magasin;chiffre;zénith;hasard;gazelle;toubib;matelas;sirop;safran;bled
+origines|lang|2|Mots venus de l'italien|un mot venu de l'italien|balcon;carnaval;concerto;soldat;banqueroute;cantatrice;graffiti;fresque;caporal;incognito;paparazzi;brocoli
+origines|lang|2|Mots venus du japonais|un mot venu du japonais|tsunami;karaté;manga;kimono;sushi;haïku;samouraï;origami;geisha;bonsaï;kamikaze;emoji
+origines|lang|2|Mots venus de l'allemand|un mot venu de l'allemand|bretzel;vasistas;leitmotiv;edelweiss;hamster;trinquer;ersatz;képi;valse;putsch;diktat;poltergeist
+orthographe!|lang|1|Bien écrit|bien écrit|accueil;parmi;malgré;langage;dilemme;exigence;développer;hypothèse;aujourd'hui;occurrence;magazine;carrousel;quincaillerie;rythme;professionnel;bientôt;connexion;apercevoir
+orthographe!|lang|1|Mal écrit|mal écrit|acceuil;parmis;malgrés;language;dilemne;exigeance;dévelloper;hypothése;occurence;cauchemard;rytme;proffessionnel;bientot;apperçevoir;quelquechose;connection;éxagérer;toute à l'heure
+cuisine|vie|1|Plats italiens|un plat italien|le risotto;l'osso buco;les lasagnes;la focaccia;le carpaccio;le tiramisu;les gnocchis;la panna cotta;le minestrone;l'arancino
+cuisine|vie|1|Plats japonais|un plat japonais|les sushis;les ramen;le tempura;les takoyaki;les onigiri;le sukiyaki;la soupe miso;les yakitori;les udon;le tonkatsu
+cuisine|vie|1|Plats mexicains|un plat mexicain|les tacos;le guacamole;les enchiladas;le mole poblano;les quesadillas;le pozole;les tamales;les chilaquiles
+cuisine|vie|1|Plats espagnols|un plat espagnol|la paella;le gaspacho;la tortilla de pommes de terre;les churros;les patatas bravas;la fideuà;le salmorejo;les croquetas
+cuisine|vie|1|Plats du Proche-Orient|un plat du Proche-Orient|le houmous;les falafels;le taboulé;le baba ganousch;le fattouche;les kebbés;le chawarma;le labneh
+épicerie|vie|1|Fromages|un fromage|le reblochon;le cantal;le munster;l'époisses;la tomme;le saint-nectaire;le morbier;l'ossau-iraty;le maroilles;le langres;le picodon;la mimolette
+épicerie|vie|1|Pâtes|des pâtes|les farfalle;les rigatoni;les orecchiette;les linguine;les conchiglie;les fusilli;les tagliatelles;les pappardelle;les penne;les bucatini
+épicerie|vie|1|Champignons|un champignon|la girolle;le cèpe;la morille;le pleurote;la trompette-de-la-mort;le shiitaké;la truffe;le pied-de-mouton;le lactaire;la coulemelle
+épicerie|vie|1|Vins|un vin|le pomerol;le gigondas;le chablis;le sancerre;le pommard;le médoc;le tavel;le muscadet;le beaujolais;le bandol
+épicerie|vie|1|Épices|une épice|le curcuma;la cannelle;le cumin;la muscade;la cardamome;le paprika;le safran;le clou de girofle;le gingembre;l'anis étoilé
+vrai ou faux!|gen|1|Vrai|vrai|La tomate est un fruit, au sens botanique.;Le panda géant mange surtout du bambou.;Vénus met plus de temps à tourner sur elle-même qu'à faire le tour du Soleil.;Le cœur d'une pieuvre n'est pas seul : elle en a trois.;La Russie touche la Corée du Nord.;La France a une frontière avec le Brésil.;Le miel se conserve pendant des années.;Les flamants roses doivent leur couleur à leur nourriture.;Le T-Rex a vécu plus près de nous que du stégosaure.;L'Écosse a pour animal national la licorne.;Les bananes poussent sur une herbe géante, pas sur un arbre.;Les ours polaires ont la peau noire.;Oxford est une université plus ancienne que l'Empire aztèque.;La lumière du Soleil met environ huit minutes à nous parvenir.;Le point culminant des Pays-Bas européens dépasse 300 m.;L'hippocampe mâle porte les petits.;Istanbul se trouve sur deux continents.;Le français est une langue officielle du Vanuatu.;La guerre de Cent Ans a duré plus de cent ans.;Le lama et le chameau sont de la même famille.;Un siècle compte 36 524 ou 36 525 jours.;Le jeu Pac-Man est né au Japon.;L'eau chaude peut être plus légère que l'eau froide.;Le bambou est une graminée.
+vrai ou faux!|gen|1|Faux|faux|Napoléon était un homme très petit pour son époque.;La Grande Muraille se voit à l'œil nu depuis la Lune.;On n'utilise que 10 % de son cerveau.;Les chauves-souris sont aveugles.;La foudre ne tombe jamais deux fois au même endroit.;Sydney est la capitale de l'Australie.;Les Vikings portaient des casques à cornes au combat.;L'araignée est un insecte.;Le Soleil est une planète.;Le poisson rouge oublie tout au bout de trois secondes.;La tour Eiffel a été construite au XVIIIe siècle.;Le Sahara est le plus grand désert du monde, pôles compris.;L'autruche enfouit sa tête dans le sable quand elle a peur.;Albert Einstein était nul en mathématiques à l'école.;Les taureaux s'énervent à cause de la couleur rouge.;La Suisse fait partie de l'Union européenne.;Le sang dans les veines est bleu.;Marie-Antoinette était française de naissance.;Le Groenland est un État indépendant.;La baleine est un poisson.;Les cheveux continuent de pousser après la mort.;Le Nil se jette dans la mer Rouge.;Mozart est l'auteur de la Lettre à Élise.;Il n'y a pas de gravité dans la Station spatiale internationale.

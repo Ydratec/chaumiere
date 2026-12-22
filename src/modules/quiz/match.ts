@@ -26,9 +26,9 @@ export const QUESTION_COUNTS = [5, 7, 10, 15];
 
 export type NewMatch = { mode: Mode; rules: Rules; game: string; level: "facile" | "expert"; cat: string; n: number };
 
-/** Jeux d'un défi sur mesure (2 à 16, sans doublon, tous connus) ; null si invalide. */
+/** Jeux d'un défi sur mesure (2 à 30, sans doublon, tous connus) ; null si invalide. */
 export function mixGames(cat: string): string[] | null {
-  if (!/^[a-z]{2,10}(\.[a-z]{2,10}){1,15}$/.test(cat)) return null;
+  if (!/^[a-z]{2,10}(\.[a-z]{2,10}){1,29}$/.test(cat)) return null;
   const ids = cat.split(".");
   if (new Set(ids).size !== ids.length || ids.some((g) => !(g in QUIZ_GAMES) || g === "daily")) return null;
   return ids;

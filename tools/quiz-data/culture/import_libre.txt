@@ -1,0 +1,400 @@
+# Importé par import_open.py : OpenQuizzDB (openquizzdb.org, CC BY-SA 4.0) et QuizBot database (CC BY 4.0), questions modifiées. Même format que libre.txt
+gen|1|Quel est le plus long fleuve de France ?|Loire;!Seine;!Rhône;!Garonne
+gen|1|Quel est le plus haut sommet des Alpes ?|Mont Blanc;!Mont Rose;!Cervin;!Grand Combin
+gen|2|À qui est attribué le brevet du téléphone, délivré en 1876 aux États-Unis ?|Alexander Graham Bell;Graham Bell;Bell;!Thomas Edison;!Edison;!Guglielmo Marconi;!Marconi;!Nikola Tesla;!Tesla
+gen|2|Comment s'appelle la figure de style qui désigne le tout par la partie, comme « voile » pour « bateau » ?|Synecdoque;!Métaphore;!Antiphrase;!Métonymie
+gen|2|Quel aristocrate britannique a donné son nom au sandwich ?|John Montagu;Montagu;comte de Sandwich;lord Sandwich;Sandwich;!George Cavendish;!Charles Townshend;!Richard Hill
+gen|2|Dans quel pays est né l'ancêtre du croissant, le kipferl ?|Autriche;!France;!Italie;!Belgique
+geo|1|Quelle est la capitale du Portugal ?|Lisbonne;!Porto;!Séville;!Faro
+geo|2|Quelle est la capitale de la Grèce ?|Athènes;!Thessalonique;!Sparte;!Héraklion
+geo|1|Quelle est la capitale du Royaume-Uni ?|Londres;!Édimbourg;!Cardiff;!Belfast
+geo|1|Quelle ville est la capitale de l'Italie ?|Rome;!Milan;!Naples;!Florence
+geo|1|Quelle est la capitale de l'Argentine ?|Buenos Aires;!Santiago;!Montevideo;!Asunción
+geo|1|Quel est le pays le plus petit du monde par sa superficie ?|Vatican;!Monaco;!Saint-Marin;!Liechtenstein
+geo|2|Dans quelle mer le Danube se jette-t-il ?|Mer Noire;!Mer Baltique;!Mer Adriatique;!Mer Caspienne
+geo|2|Quelle est la capitale de la Suisse ?|Berne;!Zurich;!Genève;!Bâle
+geo|1|Quelle est la capitale de la Belgique ?|Bruxelles;!Anvers;!Gand;!Liège
+geo|2|Quelle est la capitale de l'Irlande ?|Dublin;!Cork;!Galway;!Limerick
+geo|1|Quelle est la capitale de la République tchèque ?|Prague;!Brno;!Ostrava;!Plzeň
+geo|2|Quel pays a le seul drapeau national qui n'est pas un quadrilatère ?|Népal;!Suisse;!Jamaïque;!Libye
+geo|2|Dans quel pays se trouve le Kilimandjaro ?|Tanzanie;!Kenya;!Ouganda;!Éthiopie
+geo|2|Quelle est la plus grande île du monde ?|Groenland;!Nouvelle-Guinée;!Bornéo;!Madagascar
+geo|2|Quelle est la plus grande île de la Méditerranée ?|Sicile;!Chypre;!Sardaigne;!Crète
+geo|2|Quelle est la capitale du Nigeria ?|Abuja;!Lagos;!Kano;!Ibadan
+geo|2|Quelle est la capitale du Bangladesh ?|Dhaka;!Karachi;!Colombo;!Katmandou
+geo|2|Dans quel pays se trouve le site d'Angkor ?|Cambodge;!Thaïlande;!Vietnam;!Laos
+geo|1|Dans quel océan se trouve l'île de Madagascar ?|Indien;!Atlantique;!Pacifique;!Arctique
+geo|2|Quelle est la plus grande île de l'océan Indien ?|Madagascar;!Sri Lanka;!Maurice;!Java
+geo|2|Quel est le plus grand pays d'Afrique de l'Ouest par sa superficie ?|Niger;!Nigeria;!Mali;!Tchad
+geo|2|Quelle est la capitale de l'Écosse ?|Édimbourg;!Glasgow;!Aberdeen;!Inverness
+geo|2|Quelle est la capitale de l'Islande ?|Reykjavik;!Oslo;!Helsinki;!Nuuk
+geo|2|Quelle est la capitale de la Tunisie ?|Tunis;!Sfax;!Sousse;!Bizerte
+geo|2|Quelle est la capitale du Pakistan ?|Islamabad;!Karachi;!Lahore;!Peshawar
+geo|2|Quel est le plus long fleuve d'Asie du Sud-Est ?|Mékong;!Irrawaddy;!Salouen;!Chao Phraya
+soc|1|Qui a fait construire la grande pyramide de Gizeh ?|Khéops;Chéops;Khoufou;!Ramsès II;!Toutânkhamon;!Akhenaton
+soc|1|Quel peuple de Mésopotamie a inventé l'écriture cunéiforme ?|Les Sumériens;Sumer;!Les Égyptiens;!Les Phéniciens;!Les Hittites
+soc|2|Quel empereur byzantin fait compiler le droit romain au VIe siècle ?|Justinien Ier;Justinien;Justinien 1er;!Héraclius;!Basile II;!II;!Constantin Ier;!Ier
+soc|2|Qui a été sacré empereur d'Occident à Rome le jour de Noël 800 ?|Charlemagne;!Louis le Pieux;!le Pieux;!Pépin le Bref;!le Bref;!Charles le Chauve;!le Chauve
+soc|2|Quel pape lance la première croisade au concile de Clermont en 1095 ?|Urbain II;Urbain 2;!Grégoire VII;!Innocent III;!Léon IX
+soc|2|Quel roi de France, mort à Tunis en 1270, a été canonisé ?|Louis IX;Saint Louis;Louis 9;!Philippe le Bel;!le Bel;!Philippe Auguste;!Auguste;!Louis VII;!VII
+soc|2|Quel traité de 1494 partage les terres découvertes hors d'Europe entre l'Espagne et le Portugal ?|Traité de Tordesillas;Tordesillas;!Traité de Westphalie;!Traité de Cateau-Cambrésis;!Traité de Nimègue
+soc|1|Quel réformateur publie ses 95 thèses à Wittenberg en 1517 ?|Martin Luther;Luther;!Jean Calvin;!Érasme;!Ignace de Loyola
+soc|1|Quel roi de France est exécuté place de la Révolution en janvier 1793 ?|Louis XVI;Louis 16;!Louis XIV;!XIV;!Louis XV;!XV;!Louis XVIII;!XVIII
+soc|1|Quel général corse se fait sacrer empereur des Français en 1804 ?|Napoléon Bonaparte;Bonaparte;Napoléon;Napoléon Ier;Napoléon 1er;!Joachim Murat;!Murat;!Jean-Baptiste Bernadotte;!Bernadotte;!Joseph Fouché;!Fouché
+soc|2|Quel préfet de la Seine transforme Paris sous le Second Empire ?|Georges-Eugène Haussmann;Haussmann;baron Haussmann;!Gustave Eiffel;!Vauban;!Ferdinand de Lesseps
+soc|2|Quel écrivain publie la lettre « J'accuse » dans L'Aurore en 1898 ?|Émile Zola;Zola;!Anatole France;!France;!Victor Hugo;!Hugo;!Marcel Proust;!Proust
+soc|2|Quel physicien français découvre la radioactivité naturelle en 1896 ?|Henri Becquerel;Becquerel;!Pierre Curie;!Curie;!Paul Langevin;!Langevin;!Louis Pasteur;!Pasteur
+soc|2|Quelle ville est capitale du Brésil de 1763 à 1960 ?|Rio de Janeiro;!Salvador;!São Paulo;!Brasília
+soc|2|Quel général commande la défense de Verdun en 1916 avant de présider le régime de Vichy ?|Philippe Pétain;Pétain;!Ferdinand Foch;!Foch;!Joseph Joffre;!Joffre;!Maurice Sarrail;!Sarrail
+soc|1|Quel dirigeant prône la non-violence pour obtenir l'indépendance de l'Inde ?|Mahatma Gandhi;Gandhi;Mohandas Gandhi;!Jawaharlal Nehru;!Muhammad Ali Jinnah;!Subhas Chandra Bose
+soc|1|Qui devient en 1994 le premier président noir élu d'Afrique du Sud ?|Nelson Mandela;Mandela;!Thabo Mbeki;!Mbeki;!Jacob Zuma;!Zuma;!Desmond Tutu;!Tutu
+soc|2|Quel sultan ottoman prend Constantinople en 1453 ?|Mehmed II;Mehmet II;Mahomet II;Mehmed 2;!Soliman le Magnifique;!Sélim Ier;!Mourad II
+sci|2|Qui a conçu le langage JavaScript en 1995, en une dizaine de jours, chez Netscape ?|Brendan Eich;Eich;!Guido van Rossum;!van Rossum;!James Gosling;!Gosling;!Larry Wall;!Wall
+sci|2|Qui a fondé Wikipédia avec Larry Sanger en 2001 ?|Jimmy Wales;Wales;!Jack Dorsey;!Dorsey;!Pierre Omidyar;!Omidyar;!Ben Silbermann;!Silbermann
+sci|2|Quelle entreprise a acquis la start-up Android en 2005 ?|Google;!Apple;!Samsung;!Nokia
+sci|2|Quel entrepreneur chinois a fondé Alibaba à Hangzhou en 1999 ?|Jack Ma;!Robin Li;!Pony Ma;!Ren Zhengfei
+sci|2|Qui a fondé la messagerie Telegram en 2013 ?|Pavel Durov;Durov;!Evan Spiegel;!Spiegel;!Kevin Systrom;!Systrom;!Jan Koum;!Koum
+sci|1|Quelle application, lancée en 2011, a popularisé les messages photo éphémères qui s'effacent après consultation ?|Snapchat;!Facebook;!Instagram;!WeChat
+arts|2|Qui a écrit « Voyage au bout de la nuit » (1932) ?|Louis-Ferdinand Céline;Céline;!Marcel Proust;!Proust;!Jean Giono;!Giono;!Albert Camus;!Camus
+arts|2|Dans quelle ville se déroule « La Peste » d'Albert Camus ?|Oran;!Alger;!Marseille;!Tanger
+arts|2|Qui a écrit « Le Bruit et la Fureur » (1929) ?|William Faulkner;Faulkner;!John Steinbeck;!Steinbeck;!Ernest Hemingway;!Hemingway;!Truman Capote;!Capote
+arts|2|Qui a écrit « Au revoir là-haut », prix Goncourt 2013 ?|Pierre Lemaitre;Lemaitre;!Mathias Énard;!Énard;!Jérôme Ferrari;!Ferrari;!Nicolas Mathieu;!Mathieu
+arts|2|Qui est l'auteur des « Bienveillantes », prix Goncourt 2006 ?|Jonathan Littell;Littell;!Jonathan Franzen;!Franzen;!Jonathan Coe;!Coe;!Philip Roth;!Roth
+arts|2|À qui le prix Nobel de littérature 2023 a-t-il été décerné ?|Jon Fosse;Fosse;!Haruki Murakami;!Murakami;!Salman Rushdie;!Rushdie;!Han Kang;!Kang
+arts|1|Qui est l'auteur du « Seigneur des anneaux » ?|J.R.R. Tolkien;Tolkien;!C.S. Lewis;!Lewis;!George R.R. Martin;!R.R. Martin;!Ursula K. Le Guin
+arts|2|Qui a écrit la saga « Le Trône de fer » (A Song of Ice and Fire) ?|George R.R. Martin;R.R. Martin;!Brandon Sanderson;!Sanderson;!Robin Hobb;!Hobb;!Patrick Rothfuss;!Rothfuss
+arts|2|Qui est l'auteur de « Fahrenheit 451 » ?|Ray Bradbury;Bradbury;!Aldous Huxley;!Huxley;!George Orwell;!Orwell;!H.G. Wells;!Wells
+arts|1|Qui a écrit le best-seller « Da Vinci Code » (2003) ?|Dan Brown;Brown;!John Grisham;!Grisham;!Michael Crichton;!Crichton;!Ken Follett;!Follett
+arts|2|Qui a écrit le roman de SF « La Main gauche de la nuit » (1969) ?|Ursula K. Le Guin;Le Guin;Ursula Le Guin;!Octavia Butler;!Butler;!Connie Willis;!Willis;!Margaret Atwood;!Atwood
+arts|2|Quel auteur a publié les « Essais », à partir de 1580 ?|Montaigne;Michel de Montaigne;!Pascal;!La Boétie;!Montesquieu
+arts|2|Quel conteur a publié « Les Contes de ma mère l'Oye » en 1697 ?|Charles Perrault;Perrault;!Madame d'Aulnoy;!Madame Leprince de Beaumont;!Jean de La Fontaine
+arts|1|Comment s'appelle le bourgeois qui veut devenir gentilhomme dans la comédie-ballet de Molière ?|Monsieur Jourdain;Jourdain;!Monsieur Dandin;!Dandin;!Monsieur Argan;!Argan;!Monsieur Harpagon;!Harpagon
+arts|1|Quel écrivain a créé le forçat Jean Valjean ?|Victor Hugo;Hugo;!Émile Zola;!Zola;!Eugène Sue;!Sue;!Alexandre Dumas;!Dumas
+arts|2|Quel est le nom du héros du « Rouge et le Noir » ?|Julien Sorel;Sorel;Julien;!Fabrice del Dongo;!Lucien de Rubempré;!Frédéric Moreau
+arts|2|Quel poète a écrit « Les sanglots longs des violons de l'automne » ?|Paul Verlaine;Verlaine;!Alfred de Musset;!de Musset;!Alfred de Vigny;!de Vigny;!Victor Hugo;!Hugo
+arts|2|Quel poète a écrit « Un coup de dés jamais n'abolira le hasard » ?|Stéphane Mallarmé;Mallarmé;!Paul Verlaine;!Verlaine;!Arthur Rimbaud;!Rimbaud;!Tristan Corbière;!Corbière
+arts|2|Quel poète a écrit l'« Art poétique » qui commence par « De la musique avant toute chose » ?|Paul Verlaine;Verlaine;!Charles Baudelaire;!Baudelaire;!Stéphane Mallarmé;!Mallarmé;!Arthur Rimbaud;!Rimbaud
+arts|2|Quel jeune ambitieux, dans « Le Père Goriot », lance « À nous deux maintenant ! » face à Paris ?|Rastignac;Eugène de Rastignac;!Vautrin;!Bianchon;!Lucien de Rubempré
+arts|2|Quel écrivain français a reçu le prix Nobel de littérature en 1947 ?|André Gide;Gide;!François Mauriac;!Mauriac;!Roger Martin du Gard;!Albert Camus;!Camus
+arts|2|Quel écrivain français a reçu le prix Nobel de littérature en 1921 ?|Anatole France;France;!Romain Rolland;!Rolland;!Paul Claudel;!Claudel;!Maurice Maeterlinck;!Maeterlinck
+arts|1|Quel poète a publié le recueil « Alcools » en 1913 ?|Guillaume Apollinaire;Apollinaire;!Paul Valéry;!Valéry;!Max Jacob;!Jacob;!Blaise Cendrars;!Cendrars
+arts|2|Qui a rédigé le premier « Manifeste du surréalisme » en 1924 ?|André Breton;Breton;!Louis Aragon;!Aragon;!Tristan Tzara;!Tzara;!Philippe Soupault;!Soupault
+arts|2|Qui est l'auteur de « Maria Chapdelaine », roman qui se passe au Lac-Saint-Jean ?|Louis Hémon;Hémon;!Félix Leclerc;!Leclerc;!Ringuet;!Germaine Guèvremont;!Guèvremont
+arts|2|Quel étudiant pauvre, héros de « Crime et Châtiment », assassine une vieille usurière ?|Raskolnikov;Rodion Raskolnikov;!Karamazov;!Bazarov;!Oblomov
+pop|2|Qui chante « Ça plane pour moi », tube de la fin des années 1970 devenu mème ?|Plastic Bertrand;Bertrand;!Jacques Dutronc;!Dutronc;!Claude François;!François;!Eddy Mitchell;!Mitchell
+pop|1|Quel studio a sorti le jeu Angry Birds en 2009 ?|Rovio;!Supercell;!King;!Zynga
+pop|2|Quel défi viral de 2018 consistait à sortir de sa voiture en marche pour danser à côté ?|Kiki Challenge;!Floss Challenge;!Hot Chip Challenge;!Running Man Challenge
+pop|1|Qui prête sa voix à Groot dans « Les Gardiens de la Galaxie » ?|Vin Diesel;Diesel;!Dwayne Johnson;!Johnson;!Bradley Cooper;!Cooper;!Chris Pratt;!Pratt
+pop|2|Quel acteur incarne Rick Blaine dans Casablanca (1942) ?|Humphrey Bogart;Bogart;!Cary Grant;!Grant;!James Stewart;!Stewart;!Clark Gable;!Gable
+pop|1|Quel comédien britannique a réalisé et joué dans Les Temps modernes (1936) ?|Charlie Chaplin;Chaplin;!Buster Keaton;!Keaton;!Harold Lloyd;!Lloyd;!Stan Laurel;!Laurel
+pop|2|Quel réalisateur italien a signé La Dolce Vita (1960), Palme d'or à Cannes ?|Federico Fellini;Fellini;!Luchino Visconti;!Visconti;!Vittorio De Sica;!De Sica;!Michelangelo Antonioni;!Antonioni
+pop|1|Quel film de James Cameron, sorti en 2009, se déroule sur la lune Pandora ?|Avatar;!Interstellar;!Prometheus;!Gravity
+pop|2|Quel film a lancé l'univers cinématographique Marvel (MCU) en 2008 ?|Iron Man;!Thor;!Captain America;!Hulk
+pop|1|Qui a réalisé Jurassic Park (1993) ?|Steven Spielberg;Spielberg;!James Cameron;!Cameron;!Ridley Scott;!Scott;!Roland Emmerich;!Emmerich
+pop|2|Qui a réalisé le film français La Haine (1995) ?|Mathieu Kassovitz;Kassovitz;!Jacques Audiard;!Audiard;!Luc Besson;!Besson;!Cédric Klapisch;!Klapisch
+pop|2|De quel pays est originaire le cinéaste Ingmar Bergman, auteur du Septième Sceau ?|Suède;!Danemark;!Norvège;!Finlande
+pop|2|Quel réalisateur mexicain a signé Roma (2018), tourné en noir et blanc ?|Alfonso Cuarón;Cuarón;!Guillermo del Toro;!del Toro;!Alejandro González Iñárritu;!González Iñárritu;!Carlos Reygadas;!Reygadas
+pop|1|Dans quelle ville les frères Lumière donnent-ils, en décembre 1895, la première projection payante de cinéma ?|Paris;!Lyon;!Marseille;!Nice
+pop|1|Qui a réalisé Les Quatre Cents Coups (1959) ?|François Truffaut;Truffaut;!Claude Chabrol;!Chabrol;!Louis Malle;!Malle;!Jacques Rivette;!Rivette
+pop|1|Quelle actrice française a remporté l'Oscar de la meilleure actrice en 2008 pour La Môme ?|Marion Cotillard;Cotillard;!Juliette Binoche;!Binoche;!Isabelle Adjani;!Adjani;!Léa Seydoux;!Seydoux
+pop|2|Quel film de Luc Besson (1994) met en scène Jean Reno en tueur à gages et une adolescente nommée Mathilda ?|Léon;!Nikita;!Subway;!Le Grand Bleu
+pop|1|Qui joue le rôle principal du Fabuleux Destin d'Amélie Poulain (2001) ?|Audrey Tautou;Tautou;!Sophie Marceau;!Marceau;!Juliette Binoche;!Binoche;!Emmanuelle Béart;!Béart
+pop|2|Qui a réalisé Le Cercle rouge (1970), avec Alain Delon et Yves Montand ?|Jean-Pierre Melville;Melville;!Henri-Georges Clouzot;!Clouzot;!Jules Dassin;!Dassin;!Jean Becker;!Becker
+pop|1|Qui a réalisé La Guerre des boutons (1962) ?|Yves Robert;Robert;!Claude Berri;!Berri;!Jean Becker;!Becker;!Henri Verneuil;!Verneuil
+pop|2|Qui a réalisé Les Bronzés font du ski (1979) ?|Patrice Leconte;Leconte;!Claude Zidi;!Zidi;!Gérard Oury;!Oury;!Michel Blanc;!Blanc
+pop|2|Qui a réalisé Le Salaire de la peur (1953) ?|Henri-Georges Clouzot;Clouzot;!Jean Renoir;!Renoir;!Julien Duvivier;!Duvivier;!Jacques Becker;!Becker
+pop|2|Quel acteur tient le rôle principal du Samouraï (1967) de Jean-Pierre Melville ?|Alain Delon;Delon;!Jean-Paul Belmondo;!Belmondo;!Lino Ventura;!Ventura;!Jean Gabin;!Gabin
+pop|2|Quelle actrice joue Catherine dans Jules et Jim (1962) de François Truffaut ?|Jeanne Moreau;Moreau;!Anna Karina;!Karina;!Bulle Ogier;!Ogier;!Brigitte Bardot;!Bardot
+pop|2|Qui interprète Casque d'or dans le film de Jacques Becker (1952) ?|Simone Signoret;Signoret;!Danielle Darrieux;!Darrieux;!Michèle Morgan;!Morgan;!Edwige Feuillère;!Feuillère
+pop|2|Qui a réalisé Le Mépris (1963), avec Brigitte Bardot et Michel Piccoli ?|Jean-Luc Godard;Godard;!François Truffaut;!Truffaut;!Jacques Rivette;!Rivette;!Éric Rohmer;!Rohmer
+pop|1|Quel acteur joue Obélix dans Astérix et Obélix contre César (1999) ?|Gérard Depardieu;Depardieu;!Christian Clavier;!Clavier;!Roberto Benigni;!Benigni;!Jean Reno;!Reno
+pop|2|Qui a réalisé Paprika (2006), film d'animation sur les rêves ?|Satoshi Kon;Kon;!Mamoru Oshii;!Oshii;!Hayao Miyazaki;!Miyazaki;!Katsuhiro Otomo;!Otomo
+pop|2|Quel acteur incarne Gandalf dans la trilogie du Seigneur des anneaux de Peter Jackson ?|Ian McKellen;McKellen;!Christopher Lee;!Lee;!Patrick Stewart;!Stewart;!Michael Gambon;!Gambon
+pop|2|Qui joue Travis Bickle dans Taxi Driver (1976) de Martin Scorsese ?|Robert De Niro;De Niro;!Al Pacino;!Pacino;!Dustin Hoffman;!Hoffman;!Harvey Keitel;!Keitel
+pop|2|Qui joue Marty McFly dans Retour vers le futur ?|Michael J. Fox;J. Fox;Fox;Michael Fox;!Eric Stoltz;!Stoltz;!Christopher Lloyd;!Lloyd;!Crispin Glover;!Glover
+pop|1|Qui joue Vivian Ward dans Pretty Woman (1990) ?|Julia Roberts;Roberts;!Meg Ryan;!Ryan;!Sandra Bullock;!Bullock;!Demi Moore;!Moore
+pop|2|Quel réalisateur italien a tourné Le Dernier Tango à Paris (1972) ?|Bernardo Bertolucci;Bertolucci;!Pier Paolo Pasolini;!Paolo Pasolini;!Luchino Visconti;!Visconti;!Dario Argento;!Argento
+pop|2|Quel groupe a sorti l'album « OK Computer » en 1997 ?|Radiohead;!Blur;!Muse;!Oasis
+pop|2|Quelle chanteuse est surnommée « Lady Day » ?|Billie Holiday;Holiday;!Ella Fitzgerald;!Fitzgerald;!Sarah Vaughan;!Vaughan;!Nina Simone;!Simone
+pop|1|Quel chanteur a sorti « Superstition » en 1972 ?|Stevie Wonder;Wonder;!Prince;!Marvin Gaye;!Gaye;!Curtis Mayfield;!Mayfield
+pop|1|Quelle chanteuse québécoise a interprété « My Heart Will Go On » pour le film Titanic ?|Céline Dion;Dion;!Shania Twain;!Twain;!Alanis Morissette;!Morissette;!Diane Dufresne;!Dufresne
+pop|2|Quel groupe français a sorti « Marcia Baïla » en 1984 ?|Rita Mitsouko;Les Rita Mitsouko;!Niagara;!Mano Negra;!Téléphone
+pop|2|Quel compositeur a écrit « Le Boléro » en 1928 ?|Ravel;Maurice Ravel;!Debussy;!Satie;!Poulenc
+pop|2|Quel ténor est connu pour avoir popularisé l'air « Nessun dorma » ?|Luciano Pavarotti;Pavarotti;!Plácido Domingo;!José Carreras;!Andrea Bocelli
+pop|1|Dans quelle ville le jazz est-il né au début du XXe siècle ?|La Nouvelle-Orléans;New Orleans;!Chicago;!Kansas City;!Memphis
+pop|1|Quel chanteur jamaïcain est l'auteur de « No Woman, No Cry » ?|Bob Marley;Marley;!Peter Tosh;!Tosh;!Jimmy Cliff;!Cliff;!Burning Spear;!Spear
+pop|2|Quel chanteur sénégalais a popularisé le mbalax à l'international ?|Youssou N'Dour;N'Dour;!Salif Keita;!Keita;!Ali Farka Touré;!Farka Touré;!Fela Kuti;!Kuti
+pop|2|Dans quelle ville est né le genre house au début des années 1980 ?|Chicago;!New York;!Detroit;!Londres
+pop|1|Dans quelle comédie musicale trouve-t-on le personnage de Jean Valjean ?|Les Misérables;!Notre-Dame de Paris;!Starmania;!Roméo et Juliette
+pop|2|Quel chanteur a sorti « Mistral gagnant » en 1985 ?|Renaud;!Daniel Balavoine;!Balavoine;!Jean-Louis Aubert;!Aubert;!Alain Bashung;!Bashung
+pop|2|Quel groupe de rock français a été fondé par Jean-Louis Aubert et Louis Bertignac ?|Téléphone;!Trust;!Noir Désir;!Indochine
+pop|2|Quelle chanteuse a sorti « Tous les garçons et les filles » en 1962 ?|Françoise Hardy;Hardy;!Sylvie Vartan;!Vartan;!France Gall;!Gall;!Sheila
+pop|2|Quel chanteur, né à Toulouse, a écrit la chanson « Armstrong » ?|Claude Nougaro;Nougaro;!Maxime Le Forestier;!Le Forestier;!Pierre Perret;!Perret;!Guy Béart;!Béart
+pop|1|Quel groupe a sorti l'album « The Dark Side of the Moon » en 1973 ?|Pink Floyd;!Led Zeppelin;!The Who;!Deep Purple
+pop|1|Qui était le chanteur du groupe Queen ?|Freddie Mercury;Mercury;!Brian May;!May;!Roger Taylor;!Taylor;!John Deacon;!Deacon
+pop|2|Quel rappeur, assassiné en 1996 à Las Vegas, a sorti « All Eyez on Me » ?|Tupac Shakur;Shakur;Tupac;2Pac;!The Notorious B.I.G.;!Nas;!Snoop Dogg;!Dogg
+pop|2|Quel groupe de New York comptait Q-Tip et Phife Dawg ?|A Tribe Called Quest;!Wu-Tang Clan;!Public Enemy;!Run-DMC
+pop|1|Qui a écrit et chanté « Ne me quitte pas » ?|Jacques Brel;Brel;!Charles Aznavour;!Aznavour;!Georges Brassens;!Brassens;!Léo Ferré;!Ferré
+pop|2|Qui a composé et interprété « La Javanaise » ?|Serge Gainsbourg;Gainsbourg;!Claude François;!François;!Michel Polnareff;!Polnareff;!Jacques Dutronc;!Dutronc
+pop|1|Qui a popularisé la chanson « Les Champs-Élysées » ?|Joe Dassin;Dassin;!Michel Sardou;!Sardou;!Gilbert Bécaud;!Bécaud;!Hugues Aufray;!Aufray
+pop|2|Quelle série créée par Vince Gilligan a précédé « Better Call Saul » ?|Breaking Bad;!The Wire;!Dexter;!Fargo
+pop|1|Quelle chanteuse est surnommée « Queen B » et a sorti l'album « Lemonade » en 2016 ?|Beyoncé;!Rihanna;!Adele;!Lady Gaga
+pop|1|Quel footballeur portugais est surnommé « CR7 » ?|Cristiano Ronaldo;Ronaldo;!Luís Figo;!Figo;!Bernardo Silva;!Silva;!Rúben Dias;!Dias
+pop|2|Quelle chanteuse a lancé sa marque de cosmétiques « Fenty Beauty » en 2017 ?|Rihanna;!Ariana Grande;!Grande;!Katy Perry;!Perry;!Selena Gomez;!Gomez
+pop|1|Quel créateur d'Apple est mort en 2011, déclenchant un hommage mondial ?|Steve Jobs;Jobs;!Steve Wozniak;!Tim Cook;!Bill Gates
+pop|1|Quelle chanteuse britannique a connu un immense succès avec l'album « 21 » et la chanson « Someone Like You » ?|Adele;!Dua Lipa;!Lipa;!Amy Winehouse;!Winehouse;!Ellie Goulding;!Goulding
+pop|1|Quel jeu mobile en réalité augmentée a provoqué un engouement planétaire durant l'été 2016 ?|Pokémon GO;!Candy Crush;!Angry Birds;!Clash of Clans
+pop|1|Comment s'appelle la danse virale de 2012 issue d'un tube du chanteur sud-coréen Psy ?|Gangnam Style;!Macarena;!Harlem Shake;!Floss
+pop|2|Qui a créé la série d'animation Les Simpson ?|Matt Groening;Groening;!Seth MacFarlane;!MacFarlane;!Mike Judge;!Judge;!Trey Parker;!Parker
+pop|2|Quel est le prénom du Dr House, médecin cynique de la série éponyme ?|Gregory;Greg;!Derek;!Robert;!Mark
+pop|1|Qui incarne le roi Arthur dans la série Kaamelott ?|Alexandre Astier;Astier;!Jean Reno;!Reno;!Dany Boon;!Boon;!Franck Dubosc;!Dubosc
+pop|2|Qui a créé les Shadoks, dessins animés diffusés par l'ORTF à la fin des années 1960 ?|Jacques Rouxel;Rouxel;!Jean-Jacques Sempé;!Sempé;!Marcel Gotlib;!Gotlib;!Claude Lelouch;!Lelouch
+pop|1|Quel est le nom du héros principal de Dragon Ball ?|Son Goku;Goku;Sangoku;San Goku;!Vegeta;!Piccolo;!Freezer
+pop|2|Quel animateur a créé et présenté Le Grand Échiquier de 1972 à 1989 ?|Jacques Chancel;Chancel;!Bernard Pivot;!Michel Drucker;!Pierre Desgraupes
+pop|2|Qui a créé la série Twin Peaks avec Mark Frost ?|David Lynch;Lynch;!David Fincher;!Fincher;!Tim Burton;!Burton;!Gus Van Sant;!Van Sant
+pop|2|Qui a créé la série Blake et Mortimer ?|Edgar P. Jacobs;P. Jacobs;Jacobs;!Hergé;!Jacques Martin;!Martin;!Jean Van Hamme;!Van Hamme
+pop|2|Qui a créé le marin aventurier Corto Maltese ?|Hugo Pratt;Pratt;!Enki Bilal;!Bilal;!Jean Giraud;!Giraud;!Jacques Martin;!Martin
+pop|2|Quel chasseur tente sans succès de capturer Bugs Bunny ?|Elmer Fudd;Elmer;!Yosemite Sam;!Sylvestre;!Wile E. Coyote
+pop|1|Quelle marque de chocolat a pour emblème une vache violette ?|Milka;!Suchard;!Toblerone;!Côte d'Or
+pop|2|Dans quelle ville allemande la marque Haribo a-t-elle été fondée en 1920 ?|Bonn;!Cologne;!Munich;!Hambourg
+pop|2|De quel pays est originaire le chocolat Toblerone ?|Suisse;!Belgique;!Italie;!Autriche
+pop|1|Quelle marque de sport a pour logo un swoosh, une virgule stylisée ?|Nike;!Asics;!Reebok;!Puma
+pop|2|Quelle marque de confitures reconnaît-on à ses couvercles en tissu vichy ?|Bonne Maman;!Andros;!Hero;!Materne
+pop|2|Quelle marque de yaourts a été fondée à Barcelone par Isaac Carasso ?|Danone;!Yoplait;!Ehrmann;!Müller
+sci|2|Qui a découvert la pénicilline en 1928 ?|Alexander Fleming;Fleming;!Louis Pasteur;!Pasteur;!Robert Koch;!Koch;!Joseph Lister;!Lister
+sci|2|Quel moine est à l'origine de la génétique grâce à ses expériences sur les petits pois ?|Gregor Mendel;Mendel;!Charles Darwin;!Jean-Baptiste de Lamarck;!Georges Cuvier
+sci|2|Quel chimiste russe a publié le premier tableau périodique des éléments en 1869 ?|Dmitri Mendeleïev;Mendeleïev;!Lothar Meyer;!John Dalton;!Antoine Lavoisier
+sci|2|Qui a prouvé le dernier théorème de Fermat ?|Andrew Wiles;Wiles;!Grigori Perelman;!Perelman;!Terence Tao;!Tao;!Henri Poincaré;!Poincaré
+sci|2|Qui a découvert en 1882 le bacille responsable de la tuberculose ?|Robert Koch;Koch;!Louis Pasteur;!Pasteur;!Alexander Fleming;!Fleming;!Paul Ehrlich;!Ehrlich
+sci|2|Quel scientifique a découvert le neutron en 1932 ?|James Chadwick;Chadwick;!Ernest Rutherford;!Rutherford;!Niels Bohr;!Bohr;!J. J. Thomson;!J. Thomson
+pop|1|Dans quel jeu Atari de 1979 détruit-on des rochers spatiaux avec un petit vaisseau triangulaire ?|Asteroids;!Space Invaders;!Defender;!Galaxian
+pop|1|Quelle console portable de Sony est sortie au Japon en 2004 ?|La PSP;!La PS Vita;!La PocketStation;!La PS One
+pop|2|Quel jeu de Taito (1986) met en scène deux dragons qui capturent leurs ennemis dans des bulles ?|Bubble Bobble;Bobble;!Rainbow Islands;!Islands;!Snow Bros.;!Bros.;!Puzzle Bobble
+pop|2|Quel concepteur a créé le jeu de stratégie Civilization (1991) ?|Sid Meier;Meier;!Will Wright;!Peter Molyneux;!Richard Garriott
+pop|1|Quel mangaka, auteur de Dragon Ball, a dessiné les personnages de Dragon Quest ?|Akira Toriyama;Toriyama;!Eiichiro Oda;!Oda;!Masashi Kishimoto;!Kishimoto;!Osamu Tezuka;!Tezuka
+pop|2|Quel jeu de Square, sorti en 1987, a lancé une célèbre série de jeux de rôle ?|Final Fantasy;!Secret of Mana;!Chrono Trigger;!Kingdom Hearts
+pop|1|Comment s'appelle le sorceleur héros de la série The Witcher ?|Geralt de Riv;Geralt;!Vesemir;!Lambert;!Dandelion
+pop|2|Quel écrivain polonais a créé l'univers de The Witcher ?|Andrzej Sapkowski;Sapkowski;!Stanisław Lem;!Lem;!Olga Tokarczuk;!Tokarczuk;!Jacek Dukaj;!Dukaj
+pop|1|Dans quelle ville fictive se déroule GTA V (2013) ?|Los Santos;!Liberty City;!Vice City;!San Fierro
+pop|1|Comment s'appelle l'héroïne chasseuse de Horizon Zero Dawn (2017) ?|Aloy;!Ellie;!Senua;!Kassandra
+pop|1|Quel acteur incarne Johnny Silverhand dans Cyberpunk 2077 ?|Keanu Reeves;Reeves;!Idris Elba;!Elba;!Ryan Gosling;!Gosling;!Tom Hardy;!Hardy
+pop|1|Quelle plateforme de jeux sur PC Valve a-t-elle lancée en 2003 ?|Steam;!Origin;!GOG;!Battle.net
+pop|2|Dans quel jeu de Supergiant Games (2020) le prince Zagreus tente-t-il de s'échapper des Enfers ?|Hades;!Bastion;!Pyre;!Transistor
+pop|1|Quel jeu d'arcade, sorti en 1972 par Atari, simule un match de tennis de table en noir et blanc ?|Pong;!Breakout;!Tank;!Asteroids
+pop|2|Quel personnage robot bleu de Capcom, apparu en 1987, absorbe les pouvoirs des robots qu'il vainc ?|Mega Man;Megaman;Rockman;!Sonic;!Bomberman;!Alex Kidd
+pop|2|Quel concepteur japonais de Nintendo a créé Donkey Kong, Super Mario et The Legend of Zelda ?|Shigeru Miyamoto;Miyamoto;!Hideo Kojima;!Yu Suzuki;!Hironobu Sakaguchi
+pop|2|Quel concepteur de Namco a créé Pac-Man ?|Toru Iwatani;Iwatani;!Shigeru Miyamoto;!Tomohiro Nishikado;!Yu Suzuki
+pop|2|Qui a conçu Space Invaders, sorti en 1978 chez Taito ?|Tomohiro Nishikado;Nishikado;!Toru Iwatani;!Iwatani;!Hideo Kojima;!Kojima;!Yu Suzuki;!Suzuki
+pop|1|Quelle héroïne d'aventure, archéologue britannique, a été créée en 1996 pour Tomb Raider ?|Lara Croft;Lara;!Bayonetta;!Jill Valentine;!Chun-Li
+pop|1|Quel accessoire de la NES, en forme de pistolet, servait à tirer sur des canards à l'écran dans Duck Hunt ?|Zapper;NES Zapper;!Power Glove;!Game Genie;!Four Score
+pop|2|Quel créateur japonais est à l'origine de la série Final Fantasy ?|Hironobu Sakaguchi;Sakaguchi;!Hideo Kojima;!Yu Suzuki;!Keiji Inafune
+pop|2|Quel créateur japonais est à l'origine de la franchise Pokémon ?|Satoshi Tajiri;Tajiri;!Shigeru Miyamoto;!Shinji Mikami;!Hideo Kojima
+pop|2|Quel directeur créatif est à l'origine de la série BioShock ?|Ken Levine;Levine;!Warren Spector;!Tim Schafer;!Cliff Bleszinski
+pop|2|Quel auteur américain est à l'origine de Prince of Persia (1989) ?|Jordan Mechner;Mechner;!Tim Schafer;!Schafer;!Will Wright;!Wright;!Warren Spector;!Spector
+pop|2|Quel est le nom de code du héros de Metal Gear Solid (1998) ?|Solid Snake;Snake;!Liquid Snake;!Raiden;!Big Boss
+pop|2|Quel développeur suédois a créé à l'origine Minecraft ?|Markus Persson;Persson;Notch;!Gabe Newell;!John Carmack;!Chris Roberts
+pop|2|Quel concepteur japonais dirige les jeux de FromSoftware comme Dark Souls et Elden Ring ?|Hidetaka Miyazaki;Miyazaki;!Keiji Inafune;!Yoshinori Kitase;!Tetsuya Nomura
+pop|2|Quel développeur est l'unique créateur de Stardew Valley (2016) ?|Eric Barone;Barone;ConcernedApe;!Toby Fox;!Phil Fish;!Jonathan Blow
+pop|2|Qui a créé Undertale (2015), jeu où l'on peut épargner tous ses adversaires ?|Toby Fox;Fox;!Phil Fish;!Fish;!Jonathan Blow;!Blow;!Edmund McMillen;!McMillen
+pop|2|Quel studio français a développé Life is Strange (2015) ?|Dontnod Entertainment;Dontnod;Don't Nod;!Quantic Dream;!Arkane Studios;!Eugen Systems
+pop|2|Quel studio français a développé Microsoft Flight Simulator (2020) ?|Asobo Studio;Asobo;!Dontnod Entertainment;!Quantic Dream;!Arkane Studios
+pop|1|Quel jeu de danse d'Ubisoft est sorti en 2009 sur Wii ?|Just Dance;!Dance Dance Revolution;!SingStar;!Guitar Hero
+pop|1|Quel MMORPG de Blizzard, sorti en 2004, se déroule dans le monde d'Azeroth ?|World of Warcraft;WoW;!Ultima Online;!EverQuest;!Lineage
+pop|2|Quel jeu de tir tactique est né en 1999 comme mod de Half-Life ?|Counter-Strike;CS;!Team Fortress;!Unreal Tournament;!Quake
+pop|2|Quel studio australien a développé Hollow Knight (2017) ?|Team Cherry;!Supergiant Games;!Ninja Theory;!Ubisoft Montréal
+pop|1|Dans quelle ville se déroule Assassin's Creed Unity (2014) ?|Paris;!Londres;!Venise;!Florence
+pop|2|Dans quel pays se déroule Assassin's Creed Shadows (2025) ?|Le Japon;!La Chine;!La Corée;!L'Inde
+pop|2|Qui a fondé le studio parisien Quantic Dream, créateur de Heavy Rain ?|David Cage;Cage;!Michel Ancel;!Ancel;!Frédérick Raynal;!Raynal;!Éric Chahi;!Chahi
+pop|1|Quelle cérémonie annuelle, créée par Geoff Keighley, récompense les meilleurs jeux de l'année ?|The Game Awards;Game Awards;!Les BAFTA Games;!Les Golden Joystick Awards;!Les DICE Awards
+pop|2|Quel jeu indépendant de Jonathan Blow (2008) fait remonter le temps pour résoudre des énigmes ?|Braid;!Fez;!Limbo;!The Witness
+pop|2|Quel jeu de Playdead (2016) met en scène un garçon en fuite dans un monde sombre et inquiétant ?|Inside;!Limbo;!Little Nightmares;!Unravel
+pop|1|Quelle suite de Breath of the Wild est sortie en 2023 ?|Tears of the Kingdom;Zelda Tears of the Kingdom;!Skyward Sword;!Echoes of Wisdom;!Twilight Princess
+pop|1|Quel gorille de Nintendo porte une cravate rouge marquée de ses initiales ?|Donkey Kong;!Funky Kong;!Cranky Kong;!Chunky Kong
+pop|2|Quel concepteur de Nintendo, mort en 1997, a créé la Game Boy et produit le premier Metroid ?|Gunpei Yokoi;Yokoi;!Satoru Iwata;!Hiroshi Yamauchi;!Masahiro Sakurai
+pop|2|Quel président de Nintendo, mort en 2015, présentait lui-même les vidéos « Nintendo Direct » ?|Satoru Iwata;Iwata;!Shuntaro Furukawa;!Furukawa;!Reggie Fils-Aimé;!Fils-Aimé;!Hiroshi Yamauchi;!Yamauchi
+pop|1|Quel professeur donne au joueur son premier Pokémon dans Pokémon Rouge et Bleu ?|Le Professeur Chen;Professeur Chen;Chen;Prof Chen;!Le Professeur Orme;!Le Professeur Seko;!Le Professeur Platane
+pop|1|Quelle organisation criminelle le joueur affronte-t-il dans Pokémon Rouge et Bleu ?|La Team Rocket;Team Rocket;Rocket;!La Team Magma;!La Team Galaxie;!La Team Plasma
+pop|2|Comment s'appelle, dans la version française, le rival du joueur dans Pokémon Rouge et Bleu ?|Régis;!Sacha;!Pierre;!Ondine
+pop|1|Quel personnage est le héros de la série The Legend of Zelda ?|Link;!Zelda;!Ganon;!Navi
+pop|1|Quelle console portable de Nintendo, sortie en 1989, était livrée avec le jeu Tetris en Occident ?|Game Boy;!Game Gear;!Lynx;!PC Engine
+pop|2|Dans quel jeu de FromSoftware, lauréat de nombreux prix du jeu de l'année 2022, explore-t-on l'Entre-terre (The Lands Between) ?|Elden Ring;!Dark Souls III;!Sekiro;!Bloodborne
+sci|2|Dans quel pays l'ancienne mesure de longueur appelée « verste » était-elle utilisée ?|La Russie;!La Suisse;!La Grèce;!La Belgique
+sci|1|Qui a inventé la dynamite au moyen de la nitroglycérine ?|Alfred Nobel;Nobel;!Albert Einstein;!Einstein;!Isaac Newton;!Newton;!Lavoisier
+sci|1|Quel inventeur italien a conçu à la fin du XVe siècle un canon et un parachute ?|Léonard de Vinci;de Vinci;!Ettore Bugatti;!Bugatti;!Roberto Galletti;!Galletti;!Alessandro Volta;!Volta
+sci|2|Quel Français a inventé le stéthoscope, à l'origine de simples feuilles de papier roulées ?|René Laennec;Laennec;!Louis Pasteur;!Léon Binet;!Louis Braille
+nat|1|Selon la légende, dans quel animal de bois les Grecs se sont-ils cachés pour entrer dans Troie ?|Cheval;Cheval de Troie
+nat|1|Quelle marque automobile a pour emblème un cheval cabré ?|Ferrari;!Alfa Romeo;!Peugeot;!Lamborghini
+geo|1|Quelle ville bretonne a pour habitants les briochins et les briochines ?|Saint-Brieuc;!Betton;!Bruz;!Brest
+geo|1|Dans quel pays se trouve la Liberté éclairant le monde, ou Statue de la Liberté ?|États-Unis;!Canada;!France;!Royaume-Uni
+geo|1|Dans quelle ville peut-on entendre sonner Big Ben, grande cloche de plus de 13 tonnes ?|Londres;!New York;!Pékin;!Paris
+geo|1|Quel musée parisien, indissociable de sa pyramide, est connu dans le monde entier ?|Musée du Louvre;Louvre;!Musée de Cluny;!Musée Rodin;!Musée Picasso
+geo|1|Quel château fut la résidence d'été des papes installés en Avignon au XIVe siècle ?|Châteauneuf-du-Pape;!Château Margaux;!Château Pétrus;!Château Lafite
+geo|1|Quel célèbre mausolée de marbre blanc peut-on visiter à Agra, en Inde ?|Taj Mahal;!Bombay House;!Raj Ghat;!Yantra Mandir
+geo|1|Dans quelle ville peut-on admirer des objets d'art au musée du Prado ?|Madrid;!Cordoue;!Tolède;!Séville
+geo|1|De quel pays avez-vous envoyé votre carte postale en provenance de Koh Phi Phi Ley ?|Thaïlande;!Japon;!Chine;!Corée du Sud
+geo|1|Quel monument bruxellois a été construit à l'occasion de l'Exposition universelle de 1958 ?|Atomium;!Fontaine Anspach;!Tour Noire;!Galerie du Roi
+geo|2|Dans quelle ville espagnole pourrez-vous admirer les céramiques de l'Alhambra ?|Grenade;!Malaga;!Séville;!Bilbao
+geo|1|Dans quelle ville peut-on admirer le très touristique pont des Soupirs ?|Venise;!Prague;!Londres;!Avignon
+geo|2|Quelle ville japonaise a organisé les Jeux olympiques d'hiver de 1972 ?|Sapporo;!Yokohama;!Nagano;!Kumamoto
+geo|1|Quel chanteur, auteur-compositeur-interprète et homme de scène, « reviendra à Montréal » ?|Robert Charlebois;Charlebois;!Gaston Mandeville;!Mandeville;!Pierre Laurendeau;!Laurendeau;!Jacques Desrosiers;!Desrosiers
+geo|1|Quelle ville longeant la Méditerranée accueille un Grand Prix automobile depuis 1929 ?|Monaco;!Marseille;!Venise;!Split
+geo|1|Quelle ville méditerranéenne accueille depuis 1946 un festival international du film ?|Cannes;!Saint-Raphaël;!Saint-Tropez;!Nice
+geo|1|Dans quelle ville de la Côte d'Azur peut-on marcher sur la promenade des Anglais ?|Nice;!Monaco;!Marseille;!Cannes
+geo|1|Quel homme politique et homme d'affaires italien est surnommé « Il Cavaliere » ?|Silvio Berlusconi;Berlusconi;!Alfredo Mantica;!Mantica;!Roberto Castelli;!Castelli;!Andrea Riccardi;!Riccardi
+geo|2|Quelle ville italienne le « T » du constructeur automobile italien Fiat représente-t-il ?|Turin;!Trieste;!Trévise;!Tivoli
+geo|1|Quel pays sans côte océanique partage en toute tranquillité le lac Majeur avec l'Italie ?|La Suisse;!L'Autriche;!La Pologne;!Le Danemark
+geo|1|Quel est le pays entouré par le Liechtenstein, l'Italie, l'Autriche, l'Allemagne et la France ?|La Suisse;!La Hongrie;!Les Pays-Bas;!La Grèce
+geo|1|Dans quel pays allez-vous si vous partez à la recherche du comte Dracula, en Transylvanie ?|Roumanie;!Hongrie;!Bulgarie;!Australie
+geo|2|Quel archipel du Pacifique est constitué de plus de 7 100 îles et îlots formant un État ?|Philippines;!Malaisie;!Indonésie;!Birmanie
+geo|1|Quel pongiste belge a participé à ses septièmes Jeux olympiques à l'âge de 42 ans ?|Jean-Michel Saive;Saive;!Yannick Vostes;!Martin Bratanov;!Grégory Obert
+geo|1|À quel auteur britannique doit-on « Ils étaient dix », roman policier paru en 1939 ?|Agatha Christie;Christie;!Mary Stewart;!Stewart;!Arthur Conan Doyle;!Conan Doyle;!Peter James;!James
+geo|2|Quel groupe de musique anglais est mené par le chanteur Jay Kay ?|Jamiroquai;!Brown Starr;!Chuff Nutts;!Blacknuss
+geo|2|Dans quelle ville anglaise les habitants sont-ils appelés les Mancuniens ?|Manchester;!Chester;!Coventry;!Cambridge
+geo|1|Quel compositeur réputé pour ses musiques de films est né à Rome en 1928 ?|Ennio Morricone;Morricone;!Bruno Coulais;!Coulais;!Hans Zimmer;!Zimmer;!Alexandre Desplat;!Desplat
+geo|2|Quelle femme politique italienne a été élue maire de Rome en juin 2016 ?|Virginia Raggi;Raggi;!Renata Briano;!Briano;!Leda Rafanelli;!Rafanelli;!Chiara Ingrao;!Ingrao
+geo|1|À quelle ville de France l'andouillette, le saucisson et Guignol vous font-ils penser ?|Lyon;!Nice;!Cannes;!Marseille
+geo|1|De quelle ville du Sud-Ouest de la France proviennent de célèbres pruneaux ?|Agen;!Marmande;!Tonneins;!Nérac
+geo|1|Quelle ville est la capitale de la Chine ?|Pékin;!Tokyo;!Shanghai;!Hong Kong
+geo|1|Dans quel pays à forte densité de population la ville de Calcutta est-elle située ?|Inde;!Birmanie;!Brésil;!Bangladesh
+geo|2|Quelle ville était autrefois surnommée le Petit Paris des Balkans ?|Bucarest;!Prague;!Budapest;!Varsovie
+geo|2|Quelle ville égyptienne est surnommée la ville aux mille minarets ?|Le Caire;!Suez;!Alexandrie;!Louxor
+geo|2|Quelle ville est connue comme étant le bout du monde ?|Ushuaïa;!Pékin;!Cuba;!Kuala Lumpur
+soc|2|Quel écrivain célèbre perdit un bras lors de la Première Guerre Mondiale ?|Blaise Cendrars;Cendrars;!Louis Aragon;!Aragon;!Guillaume Apollinaire;!Apollinaire;!Max Jacob;!Jacob
+soc|2|Dans quelle ville fut signé le traité marquant la fin de la Première Guerre mondiale ?|Versailles;!Paris;!Bordeaux;!Lyon
+soc|2|Qui est le dieu seigneur de la Nécropole, de la mort et protecteur des embaumeurs ?|Anubis;!Amon;!Rê;!Apis
+soc|1|Dans quelle ville Bernadette Soubirous a-t-elle déclaré avoir vu une apparition de la Vierge ?|Lourdes;!Lisieux;!La Salette;!Domrémy
+soc|2|Quelle fête annuelle se déroule à Menton depuis plus de 70 ans ?|Fête du Citron;!Fête du Mimosa;!Fête des Roses;!Fête des Mandarines
+soc|1|Quel saint garde les clefs du salut des âmes et du Paradis ?|Saint Pierre;!Saint Luc;!Saint Jean;!Saint Thomas
+soc|2|Quelle ville assiégée Gambetta a-t-il quittée en ballon ?|Paris;!Lyon;!Rouen;!Toulouse
+soc|1|Dans quelle ville enfouie de l'Empire romain a-t-on trouvé une caserne des gladiateurs ?|Pompéi;!Saint-Pierre;!Catane;!Goma
+soc|1|Qui est probablement le plus populaire des gladiateurs d'origine thrace ?|Spartacus;!Ambiorix;!Jugurtha;!Hasdrubal
+arts|1|Dans quelle ville de la côte belge trouve-t-on une statue de Léopold Ier ?|La Panne;!Blankenberge;!Coxyde;!Nieuwport
+arts|1|Dans quelle ville belge trouve-t-on près du beffroi une statue de Christine de Lalaing ?|Tournai;!Mons;!Bruxelles;!Liège
+arts|2|Quel monument fait de blocs de grès roses se trouve dans la ville de Belfort ?|Lion de Belfort;Le Lion;!Tour de la Miotte;!Les Trois-Sièges;!Porte de Brisach
+arts|2|À quel sculpteur doit-on la statue équestre de Vercingétorix située à Clermont-Ferrand ?|Auguste Bartholdi;Bartholdi;!Antoine Bourdelle;!Bourdelle;!Jean Baffier;!Baffier;!Honoré Daumier;!Daumier
+arts|2|Quel sculpteur né à Monaco a travaillé pour Napoléon Ier, puis pour Louis XVIII ?|François-Joseph Bosio;Bosio;!Jean-Antoine Houdon;!Giovanni Pisano;!Le Bernin
+arts|2|Qui a peint « Œdipe explique l'énigme du Sphinx », conservé au Louvre ?|Ingres;Jean-Auguste-Dominique Ingres;!Van Eyck;!Degas;!Poussin
+arts|1|Quel écrivain et mathématicien a dit : « Je pense, donc je suis » ?|René Descartes;Descartes;!Isaac Newton;!Newton;!Thomas Harriot;!Harriot;!Nicolaus Mercator;!Mercator
+arts|1|Quel personnage de Molière dit : « Je me sens un cœur à aimer toute la terre » ?|Dom Juan;Don Juan;!Gargantua;!Tartuffe;!Sganarelle
+arts|1|À qui Cyrano dit-il : « Non, non mon cher amour, je ne vous aimais pas » ?|Roxane;!Bellerose;!Ragueneau;!Brissaille
+arts|2|Quel écrivain américain du XIXe siècle a été traduit en France par Baudelaire ?|Edgar Allan Poe;Allan Poe;Poe;Edgar Poe;!Mark Frost;!Frost;!Chuck Wendig;!Wendig;!Henry James;!James
+arts|2|Quel écrivain, mort interné en 1893, a suivi les cours du psychiatre Charcot ?|Guy de Maupassant;de Maupassant;Maupassant;!Honoré de Balzac;!de Balzac;!Anatole France;!France;!Jules Verne;!Verne
+arts|2|Quel poète du XIXe siècle a été surnommé « l'homme aux semelles de vent » ?|Arthur Rimbaud;Rimbaud;!Charles Baudelaire;!Baudelaire;!Antoine Jofre;!Jofre;!Édouard Dujardin;!Dujardin
+pop|1|Quelle héroïne de Disney se voit refuser le droit de rester au bal après minuit ?|Cendrillon;!Aurore;!Alice;!Blanche-Neige
+pop|1|Qui a été placée dans un cercueil de verre par des nains puis réveillée par un prince ?|Blanche-Neige;!Cendrillon;!Fiona;!Esmeralda
+pop|1|Qui a succédé à Armando Dippet comme directeur de Poudlard dans « Harry Potter » ?|Albus Dumbledore;Dumbledore;!Lord Voldemort;!Voldemort;!Severus Rogue;!Rogue;!Ron Weasley;!Weasley
+pop|1|Quelle actrice incarne Hermione Granger dans la saga « Harry Potter » ?|Emma Watson;Watson;!Danielle Taylor;!Taylor;!Maggie Smith;!Smith;!Zoë Wanamaker;!Wanamaker
+pop|1|Dans quelles aventures retrouve-t-on les personnages de Loïs et Clark ?|Superman;!Batman;!Spiderman;!Hulk
+pop|1|Quel super-héros ne se sépare jamais de son marteau forgé par les nains ?|Thor;!Bizarro;!Flash;!Venom
+pop|1|Quel super-héros à la force surhumaine ressemble à un être de pierre ?|La Chose;Ben Grimm;The Thing;!Plastic Man;!Hawkman;!Superboy
+pop|1|Quel super-héros porte un costume inspiré du drapeau américain ?|Captain America;!Tigra;!Blade;!Iron Man
+pop|1|Dans quelle ville peut-on retrouver sur les écrans le lieutenant Horatio Caine ?|Miami;!Las Vegas;!Los Angeles;!New York
+pop|1|Qui est le plus costaud des héros télévisés de la célèbre « Agence tous risques » ?|Barracuda;Barracus;!Futé;!Hannibal;!Looping
+pop|1|Qui détient le rôle principal dans la série télévisée américaine « Dr House » ?|Hugh Laurie;Laurie;!Thomas Sarbacher;!Sarbacher;!Kiefer Sutherland;!Sutherland;!Matthew Fox;!Fox
+pop|1|Quel médecin George Clooney incarne-t-il dans la série télévisée « Urgences » ?|Douglas Ross;Ross;Doug Ross;!John Carter;!Mark Green;!Dylan Creed
+pop|1|Quel village la famille Ingalls habite-t-elle dans « La Petite Maison dans la prairie » ?|Walnut Grove;!Ingalls Valley;!Sailor Fields;!Dakota Springs
+pop|1|Dans quel film un milliardaire a-t-il conçu une armure de robot indestructible ?|Iron Man;!Pacific Rim;!Alien;!Total Recall
+pop|1|Qui a réalisé le film « A.I. Intelligence artificielle », avec Jude Law et William Hurt ?|Steven Spielberg;Spielberg;!Ron Howard;!Howard;!James Cameron;!Cameron;!Ridley Scott;!Scott
+pop|1|Dans quel film rencontre-t-on un androïde scientifique prénommé Ash ?|Alien;!Total Recall;!Matrix;!Robocop
+pop|1|Dans quel film le jeune Rodney tente-t-il sa chance comme inventeur à Robot-Ville ?|Robots;!Short Circuit;!Sucker Punch;!Robocop
+pop|1|Qui donne la réplique à Meryl Streep dans le film culte « Sur la route de Madison » ?|Clint Eastwood;Eastwood;!Robert Redford;!Redford;!Colin Firth;!Firth;!Richard Gere;!Gere
+pop|1|Qui est le célèbre « Bodyguard » de Whitney Houston dans un film du même nom ?|Kevin Costner;Costner;!Mel Gibson;!Gibson;!Dennis Quaid;!Quaid;!Richard Gere;!Gere
+pop|1|Qui est sans conteste le compositeur attitré des films de Steven Spielberg ?|John Williams;Williams;!John Barry;!Barry;!James Horner;!Horner;!Giorgio Moroder;!Moroder
+pop|1|Quel plombier de jeu vidéo, vêtu de rouge, est également la mascotte de Nintendo ?|Mario;Super Mario;!Luigi;!Wario;!Peach
+pop|1|Quel jeu vidéo de sport développé et édité par Nintendo était offert pour l'achat d'une Wii ?|Wii Sports;!Wii Play;!Wii Games;!Wii Mix
+pop|1|Quel accessoire prévu pour être connecté à la console Wii est associé au jeu « Wii Fit » ?|Wii Balance Board;Balance Board;!Wii Zapper;!Wii Gun;!Wii Shot
+pop|1|Quel est le nom du personnage principal de la série télévisée « Breaking Bad » ?|Walter White;Heisenberg;!Jesse Pinkman;!Hank Schrader;!Saul Goodman
+pop|1|Quel jeu de société créé en 1985 par Rob Angel consiste à faire deviner un mot en le dessinant ?|Pictionary;!Uno;!Blokus;!Mastermind
+pop|1|Quel jeu d'adresse, praticable de 2 à 6 joueurs, consiste à se saisir de baguettes une par une ?|Le Mikado;!Le Mahjong;!Le Mandarin;!Le Samouraï
+pop|1|Qui est la mère des dragons dans la série télévisée « Game of Thrones » ?|Daenerys Targaryen;Targaryen;Daenerys;Khaleesi;!Donan Martell;!Martell;!Lisa Arryn;!Arryn;!Jon Arryn;!Arryn
+pop|1|Quel personnage de « Game of Thrones » a été jeté dans le vide par Jaime Lannister ?|Bran;Bran Stark;Brandon Stark;!Ned;!Jon;!Craster
+pop|1|Quelle jeune lionne est l'amie d'enfance de Simba dans le film « Le Roi Lion » ?|Nala;!Zazu;!Pumba;!Sarafina
+pop|1|Quel chanteur français de reggae a pour véritable nom Pierre-Mathieu Vilmet ?|Pierpoljak;!Purpleman;!Popcaan;!Papa Dee
+pop|1|Quel chanteur de reggae est connu pour son tube « Boombastic » ?|Shaggy;!Bob Marley;!Marley;!Alpha Blondy;!Blondy;!Ziggy Marley;!Marley
+pop|1|Qui a fondé avec Bob Marley le groupe vocal jamaïcain The Wailers ?|Peter Tosh;Tosh;!Clinton Fearon;!Fearon;!Bim Sherman;!Sherman;!Freddie McGregor;!McGregor
+pop|1|À qui doit-on le célèbre titre « Reggae Night », sorti en 1983 ?|Jimmy Cliff;Cliff;!Maxi Priest;!Priest;!Bob Marley;!Marley;!Alpha Blondy;!Blondy
+pop|1|Quel chanteur français de reggae est très connu pour son tube « Chacun sa route » ?|Tonton David;!Pierpoljak;!Purpleman;!Papa Dee
+pop|1|Quel personnage est incarné par Jean Reno dans la saga « Les Visiteurs » ?|Godefroy;Godefroy de Montmirail;Godefroy le Hardi;!Jacquouille;!Florian;!Thibaud
+pop|1|Dans « Hunger Games », qui envoie à Katniss un instrument pour tirer l'eau des arbres ?|Haymitch;Haymitch Abernathy;!Johanna;!Gale;!Peeta
+pop|1|Dans « Toy Story », dans quel restaurant la maman d'Andy l'emmène-t-elle manger des pizzas ?|Pizza Planet;!Pizza Hut;!Pizza Paï;!Pizza Lunch
+pop|1|Qui est le jouet préféré d'Andy au début du film « Toy Story » ?|Woody;!Buzz;!Rex;!Monsieur Patate
+pop|2|Qui a enregistré un message dans les circuits intégrés de R2-D2 dans « Un Nouvel Espoir » ?|La Princesse Leia;Leia;Leia Organa;!Anakin;!Obi-Wan;!Chewbacca
+pop|2|Qui était le maître du Comte Dooku, membre des systèmes indépendants ?|Dark Sidious;Sidious;Palpatine;!Dark Vador;!Vador;!Dark Maul;!Maul;!Dark Bane;!Bane
+pop|2|Quel seigneur Sith, très habile à manier le sabre double, a tué Qui-Gon Jinn ?|Dark Maul;Maul;!Kit Fisto;!Fisto;!Le Compte Dooku;!Bail Organa;!Organa
+pop|1|Qui est le padawan du chevalier et maître Jedi Obi-Wan Kenobi ?|Anakin Skywalker;Anakin;!Mace Windu;!Yoda;!Leia
+pop|1|Quel film musical de John Huston raconte l'histoire d'une orpheline recueillie par un milliardaire ?|Annie;!Phobia;!Le Piège;!Le Malin
+pop|1|Quel est le nom du patron de Bob l'éponge dans la série du même nom ?|M. Krabs;Krabs;Capitaine Krabs;!M. Plaice;!M. Thomas;!M. Bates
+pop|2|Quelle est la marque de whisky préférée du Capitaine Haddock ?|Loch Lomond;!Loch Fields;!Loch Mahouss;!Loch Ness
+pop|1|Quel groupe de rock'n'roll français est devenu populaire avec la chanson « Chante » ?|Les Forbans;!Mano Negra;!Pacifique;!Luna Parker
+pop|1|Quel groupe français a rencontré en 1986 « Les Démons de minuit » ?|Images;!Début de Soirée;!Les Forbans;!IAM
+pop|1|Quel personnage de « Star Trek » et ami du capitaine Kirk a les oreilles pointues ?|Spock;!Chekov;!Sulu;!Scotty
+pop|1|Qui interprète la chanson « Bioman » ?|Bernard Minet;Minet;!Sébastien Roch;!Roch;!Christophe Rippert;!Rippert;!Gérard Vives;!Vives
+pop|1|Quelle marque de voiture est conduite par le séduisant Thomas Magnum ?|Ferrari;!BMW;!Audi;!Porsche
+pop|1|Quel était le prénom du « Chanteur » de Daniel Balavoine ?|Henri;!Charlie;!Eddy;!Johnny
+pop|1|Qui est l'artiste pour qui « ça n'a pas plané » au festival Eurovision 1987 ?|Plastic Bertrand;Bertrand;!Jean-Claude Pascal;!Pascal;!Marc Lavoine;!Lavoine;!Hugues Aufray;!Aufray
+pop|1|Qui se tient aux côtés de Christian Clavier dans « Les anges gardiens » ?|Gérard Depardieu;Depardieu;!Marie-Anne Chazel;!Chazel;!Gérard Jugnot;!Jugnot;!Jean Reno;!Reno
+pop|1|Quel personnage joue Jamel Debbouze dans « Astérix et Obélix : Mission Cléopâtre » ?|Numérobis;!Cartapus;!Malococsis;!Amonbofils
+pop|1|Quel est le nom de famille de Pierre Richard dans le film « La chèvre » ?|Perrin;François Perrin;!Pignon;!Duchemin;!Tricatel
+pop|1|Qui n'en finit plus de mourir dans les premières saisons de South Park ?|Kenny;Kenny McCormick;!Stan;!Eric;!Kyle
+pop|1|Qui est le plus âgé des enfants de la famille Simpson ?|Bart;Bart Simpson;!Maggie;!Lisa;!Marge
+pop|1|Qui est rond comme un ballon et plus jaune qu'un citron ?|Pac-Man;!Digger;!Fruity;!Pengo
+pop|1|Quel pivert possède le rire le plus reconnaissable de la télévision ?|Woody Woodpecker;!Oscar Rapace;!Falco Lombardi;!Génius
+pop|1|Quel tube de Village People fait référence à un mouvement de jeunesse ?|Y.M.C.A.;YMCA;!Macho Man;!Go West;!In the Navy
+pop|1|Quel tube disco fut initialement écrit pour Stacy Lattisaw ?|Ring My Bell;!Shadow Dancing;!Copacabana;!Viva America
+pop|1|Qui a imaginé le scénario de la saga « Star Wars » dans les années 1970 ?|George Lucas;Lucas;!Quentin Tarantino;!Tarantino;!James Cameron;!Cameron;!J.J. Abrams;!Abrams
+pop|1|Dans quel café-théâtre se sont fait connaître les acteurs des Bronzés ?|Le Splendid;!Le Sublime;!Le Super;!Le Spécial
+pop|1|Dans « Bienvenue chez les Ch'tis », quel acteur met Kad Merad en garde contre le Nord ?|Michel Galabru;Galabru;!Stéphane Freiss;!Freiss;!Guy Montagné;!Montagné;!Jean Rochefort;!Rochefort
+pop|1|Qui joue le beau-père de Ben Stiller dans « Mon beau-père et moi » ?|Robert De Niro;De Niro;!Al Pacino;!Pacino;!Jean Reno;!Reno;!Danny DeVito;!DeVito
+pop|1|Quel personnage fétiche a été créé et interprété par Jacques Tati ?|Hulot;Monsieur Hulot;!Cruchot;!Ribouldingue;!Charlot
+pop|1|Quel acteur incarne un brillant businessman dans « Pretty Woman » ?|Richard Gere;Gere;!Hugh Grant;!Grant;!Mel Gibson;!Gibson;!Bruce Willis;!Willis
+pop|1|Dans quel film Alain Chabat interprète-t-il un chien transformé en homme ?|Didier;!François;!Jacques;!Nicolas
+sport|1|Quel boxeur est devenu, à 20 ans, le plus jeune champion du monde des poids lourds ?|Mike Tyson;Tyson;!Trevor Berbick;!Berbick;!James Smith;!Smith;!Tony Tucker;!Tucker
+sport|2|Dans quel film, sorti en 1999, Denzel Washington interprète-t-il le boxeur Rubin Carter ?|Hurricane Carter;Hurricane;!The Boxer;!Raging Bull;!Rocky Balboa
+sport|2|Qui interprète le rôle de la jeune boxeuse dans « Million Dollar Baby », de Clint Eastwood ?|Hilary Swank;Swank;!Reese Witherspoon;!Witherspoon;!Halle Berry;!Berry;!Charlize Theron;!Theron
+sport|2|Quel célèbre boxeur fut le grand amour d'Édith Piaf ?|Marcel Cerdan;Cerdan;!Thierry Jacob;!Jacob;!Pierre Langlois;!Langlois;!Raymond Grassi;!Grassi
+sport|1|Quel joueur de football portugais était souvent comparé à Pelé ?|Eusébio;!Nani;!Duda;!Manecas
+sport|1|Qui fut élu « Meilleur joueur français de l'année 1989 » ?|Jean-Pierre Papin;Papin;!Maxime Bossis;!Bossis;!Alain Giresse;!Giresse;!Manuel Amoros;!Amoros
+sport|1|Quel joueur surnommé The King a rendu le golf très populaire ?|Arnold Palmer;Palmer;!Justin Rose;!Rose;!Martin Kaymer;!Kaymer;!Jordan Spieth;!Spieth
+sport|1|Quelle équipe a remporté la Coupe Davis de 2017, 106e édition de ce tournoi ?|France;!Belgique;!Suisse;!Italie
+vie|1|Dans quel pays mange-t-on de manière régulière du « plum pudding » ?|Angleterre;Royaume-Uni;Grande-Bretagne;!Grèce;!Chine;!Portugal
+vie|1|Qui incarne la chocolatière dans le film adapté du roman « Le chocolat » de Joanne Harris ?|Juliette Binoche;Binoche;!Isabelle Adjani;!Adjani;!Judith Godrèche;!Godrèche;!Karin Viard;!Viard
+vie|1|Quel pays d'Amérique latine au drapeau bleu et blanc possède le plus grand vignoble ?|L'Argentine;!Le Pérou;!La Colombie;!Le Chili
+vie|1|À quel dieu égyptien attribue-t-on le fait d'avoir planté la vigne sur les bords du Nil ?|Osiris;!Thot;!Amon;!Râ
+gen|1|Quel chanteur belge est enterré aux Îles Marquises où il passa la fin de sa vie ?|Jacques Brel;Brel;!Jeff Bodart;!Bodart;!Marc Morgan;!Morgan;!Alec Mansion;!Mansion
+gen|1|Quel homme de télévision et de radio reste célèbre pour ses « Grosses têtes » ?|Philippe Bouvard;Bouvard;!Laurent Boyer;!Boyer;!Serge July;!July;!Jacques Pradel;!Pradel
+gen|1|Quel film à succès a réuni sur les écrans Sean Connery et Christophe Lambert ?|Highlander;!Greystoke;!Subway;!Mad Max
+gen|1|Quel pays a pour capitale Katmandou ?|Népal;!Tibet;!Pakistan;!Corée du Nord
+gen|1|Dans quel film John Travolta incarne-t-il un ange tombé du ciel ?|Michael;!Johnny;!Sam;!Jerry
+gen|1|Quel personnage imaginaire fut popularisé par le roman de E.R. Burroughs et par le cinéma ?|Tarzan;!Nessie;!King-Kong;!Le Yéti
+gen|1|De quel pays le drapeau est-il appelé « Union Jack » ou encore « Union Flag » par certains ?|Royaume-Uni;Grande-Bretagne;Angleterre;!La Suisse;!La Finlande;!La Grèce
+gen|1|Quelle ville est considérée par beaucoup comme étant le centre diamantaire mondial ?|Anvers;!Liège;!Bruxelles;!Mons
+gen|2|De quel pays très fortement peuplé le paon est-il l'oiseau national ?|L'Inde;!Le Japon;!La Thaïlande;!La Chine
+gen|2|Quel pays composé de provinces et de territoires a choisi le castor comme emblème national ?|Le Canada;!Le Honduras;!Le Costa Rica;!Le Mexique
+gen|2|Quel est le prénom de Kate Winslet dans le film « Titanic » de James Cameron ?|Rose;!Carla;!Liz;!Jeanne
+gen|2|Quel célèbre Claude a réalisé en 1985 le film « Poulet au vinaigre » ?|Claude Chabrol;Chabrol;!Claude Pieplu;!Claude Berri;!Claude Miller
+gen|2|Quelle faille des États-Unis est la cause de nombreux tremblements de terre ?|San Andreas;Faille de San Andreas;!San Francisco;!Nouveau Mexique;!Los Angeles
+gen|2|Qui a réalisé le film « The Pledge » avec Jack Nicholson et Robin Wright Penn ?|Sean Penn;Penn;!Tom Hanks;!Hanks;!Sam Mendes;!Mendes;!John Astin;!Astin
+gen|2|Quel auteur belge de bandes dessinées est le scénariste de « Kid Paddle » ?|Midam;!Midem;!Modem;!Mudim
+gen|2|Dans quel continent trouve-t-on le mandrill, apparenté au babouin ?|Afrique;!Asie;!Europe;!Océanie
+gen|2|Quel acteur a fait rencontrer son agent à Johnny Depp, alors inconnu du grand public ?|Nicolas Cage;Cage;!Morgan Freeman;!Freeman;!Clint Eastwood;!Eastwood;!Bruce Willis;!Willis
+gen|1|Qui est devenu célèbre grâce au « Poinçonneur des Lilas » sorti en 1958 ?|Serge Gainsbourg;Gainsbourg;!Charles Trenet;!Trenet;!Boris Vian;!Vian;!Johnny Hallyday;!Hallyday
+gen|2|Quel écrivain et journaliste littéraire français fut surnommé le taureau normand ?|Guy de Maupassant;de Maupassant;Maupassant;!Alfred de Musset;!de Musset;!Victor Hugo;!Hugo;!Honoré de Balzac;!de Balzac
+gen|2|Quel grand compositeur français est mort à Paris en 1918 ?|Claude Debussy;Debussy;!Édouard Lalo;!Lalo;!Georges Bizet;!Bizet;!Hector Berlioz;!Berlioz
+gen|1|Qui a interprété « L'Homme de la Mancha » aux côtés de Dario Moreno ?|Jacques Brel;Brel;!Christian Vidal;!Vidal;!Pierre Rapsat;!Rapsat;!Salvatore Adamo;!Adamo
+gen|2|Quel célèbre peintre florentin a habité le manoir du Cloux, à Amboise ?|Léonard de Vinci;de Vinci;Vinci;Léonard;!Bernardo Daddi;!Daddi;!Filippino Lippi;!Lippi;!Valerio Cigoli;!Cigoli
+gen|2|Quelle chanteuse s'est donné « 2 minutes 35 de bonheur » en 1967 ?|Sylvie Vartan;Vartan;!Françoise Hardy;!Hardy;!Alice Dona;!Dona;!Brigitte Bardot;!Bardot
+gen|2|Qui Marlon Brando séduit-il dans « Le Dernier Tango à Paris » ?|Maria Schneider;Schneider;!Anna Magnani;!Magnani;!Eva Marie Saint;!Marie Saint;!Joanne Woodward;!Woodward
+gen|1|Dans quel pays l'Armée rouge a-t-elle été créée en 1918 ?|Russie;URSS;Russie soviétique;RSFSR;Union soviétique;!Cambodge;!Chine;!RDA
+gen|2|À qui doit-on les chaussures de Lady Gaga dans le clip « Bad Romance » ?|Alexander McQueen;McQueen;!Jean-Paul Gaultier;!Gaultier;!Karl Lagerfeld;!Lagerfeld;!Stella McCartney;!McCartney
+gen|2|Qui a chorégraphié la comédie musicale « Le Roi Soleil », présentée au public en 2005 ?|Kamel Ouali;Ouali;!Maurice Béjart;!Béjart;!Philippe Lafeuille;!Lafeuille;!Vincent Dunoyer;!Dunoyer
+gen|2|Quelle série télé a débuté par l'épisode « Surtout pas de neige à Hawaii » ?|Magnum;!Dynastie;!Dallas;!Kojak
+gen|1|Quel projet de lunettes à réalité augmentée fut conçu en 2012 par Google ?|Google Glass;Glass;!Google Homido;!Google Rift;!Google Cardboard
+gen|1|Qui a été choisi par TF1 comme successeur de Laurence Ferrari au journal de 20 heures ?|Gilles Bouleau;Bouleau;!Thomas Hugues;!Hugues;!Jacques Legros;!Legros;!Julien Arnaud;!Arnaud
+gen|1|Quel groupe punk rock a chanté en public une chanson anti-Poutine à Moscou ?|Pussy Riot;!Blonde Electra;!Nina Sky;!Zap Mama
+gen|1|Quelle opposante à la dictature de son pays a reçu le prix Nobel de la paix en 1991 ?|Aung San Suu Kyi;Suu Kyi;!Radhia Nasraoui;!Rosa Taikon;!Salima Ghezali
+gen|2|Quelle actrice a incarné le docteur Cuddy dans « Dr House » pendant sept saisons ?|Lisa Edelstein;Edelstein;!Sela Ward;!Ward;!Olivia Wilde;!Wilde;!Jennifer Morrison;!Morrison
+gen|2|Quelle actrice incarne une mère toxico dans le film « The Town » de Ben Affleck ?|Blake Lively;Lively;!Rebecca Hall;!Hall;!Jennifer Garner;!Garner;!Sharon Stone;!Stone
+gen|1|Qui incarne un trentenaire un peu loser dans la série « Bref » ?|Kyan Khojandi;Khojandi;!Rémi Gaillard;!Gaillard;!Benoît Delépine;!Delépine;!Jérôme Commandeur;!Commandeur
+gen|1|Quel ancien membre des Beatles a fêté ses 70 ans le 18 juin 2012 ?|Paul McCartney;McCartney;!John Lennon;!Ringo Starr;!George Harrison
+gen|2|Quel écrivain et poète chinois a reçu le prix de la paix des libraires allemands ?|Liao Yiwu;Yiwu;!Jia Pingwa;!Pingwa;!Bo Yang;!Yang;!Su Tong;!Tong
+gen|2|Quel journaliste a été retenu 33 jours en captivité par les FARC en Colombie ?|Roméo Langlois;Langlois;!Grégoire Deniau;!Daniel Leconte;!Bertrand Coq

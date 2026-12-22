@@ -1,0 +1,146 @@
+# Réponse libre : thème | niveau | question | réponse;autre écriture;!réponse proche mais fausse
+sci|1|Quelle planète est surnommée la planète rouge ?|Mars
+sci|1|Quel est l'élément chimique de symbole Fe ?|Le fer
+sci|1|Quel organe pompe le sang ?|Le cœur
+sci|1|Comment s'appelle le passage de l'état liquide à l'état solide ?|La solidification;congélation;gel;cristallisation
+sci|1|Quelle force nous retient au sol ?|La gravité;gravitation;pesanteur;poids;attraction terrestre;attraction;force gravitationnelle;force de gravité;force de pesanteur
+sci|1|Quel savant a écrit E = mc² ?|Albert Einstein;Einstein
+sci|1|Quelle est la plus grande planète du système solaire ?|Jupiter
+sci|1|Qui a mis au point le vaccin contre la rage ?|Louis Pasteur;Pasteur
+sci|1|Quel est l'os le plus long du corps humain ?|Le fémur
+sci|1|Comment appelle-t-on un triangle dont les trois côtés sont égaux ?|Équilatéral;triangle équilatéral
+sci|2|Quel naturaliste a écrit « L'Origine des espèces » ?|Charles Darwin;Darwin
+sci|2|Quel est l'élément chimique de symbole K ?|Le potassium
+sci|2|Comment s'appelle la galaxie géante la plus proche de la nôtre ?|Andromède;galaxie d'Andromède;M31;M 31;Messier 31
+sci|2|Quelle est l'unité de pression du Système international ?|Le pascal
+sci|2|Qui a inventé la pile électrique en 1800 ?|Alessandro Volta;Volta
+sci|2|Quel mathématicien a énoncé un « grand théorème » démontré seulement en 1994 ?|Pierre de Fermat;Fermat
+sci|2|Quelle cellule transporte l'oxygène dans le sang ?|Le globule rouge;globules rouges;hématie;hématies;érythrocyte;érythrocytes
+sci|2|Comment appelle-t-on un angle de plus de 90° et de moins de 180° ?|Obtus;angle obtus
+soc|1|Quel navigateur a atteint l'Amérique en 1492 ?|Christophe Colomb;Colomb
+soc|1|Quelle prison parisienne a été prise le 14 juillet 1789 ?|La Bastille
+soc|1|Qui a lancé l'appel du 18 juin 1940 ?|Charles de Gaulle;De Gaulle;général de Gaulle
+soc|1|Quelle sainte a délivré Orléans en 1429 ?|Jeanne d'Arc;la Pucelle d'Orléans;la Pucelle
+soc|1|Quel roi de France était surnommé « le Roi-Soleil » ?|Louis XIV;Louis 14;Louis quatorze;!Louis XV;!Louis XVI;!Louis XIII;!Louis 15;!Louis 16
+soc|1|Comment s'appelle l'écriture des anciens Égyptiens ?|Les hiéroglyphes;hiéroglyphe
+soc|1|Quelle déesse grecque est née de l'écume et incarne l'amour ?|Aphrodite;!Vénus
+soc|1|Qui a été le premier homme à marcher sur la Lune ?|Neil Armstrong;Armstrong;!Louis Armstrong;!Lance Armstrong
+soc|1|Quel monstre mi-homme mi-taureau vivait dans le Labyrinthe ?|Le Minotaure
+soc|2|Quel roi des Francs a été baptisé à Reims ?|Clovis;Clovis Ier;Clovis 1er
+soc|2|Qui a été le premier homme dans l'espace ?|Youri Gagarine;Gagarine;Iouri Gagarine
+soc|2|Quel général carthaginois a franchi les Alpes avec des éléphants ?|Hannibal;Hannibal Barca
+soc|2|Quel dirigeant soviétique a lancé la perestroïka ?|Mikhaïl Gorbatchev;Gorbatchev
+soc|2|Quel ministre de la Justice a porté la loi abolissant la peine de mort en France ?|Robert Badinter;Badinter
+soc|2|Quel imprimeur de Mayence a mis au point l'impression à caractères mobiles en Europe ?|Johannes Gutenberg;Gutenberg
+soc|2|Quel roi a fait construire le château de Chambord ?|François Ier;François 1er;François 1;François premier
+soc|2|Quelle ville japonaise a reçu la première bombe atomique, le 6 août 1945 ?|Hiroshima;!Nagasaki
+soc|2|Quelle ministre a porté la loi sur l'IVG en 1975 ?|Simone Veil;Veil;!Simone Weil;!Weil
+arts|1|Qui a écrit « Le Malade imaginaire » ?|Molière;Jean-Baptiste Poquelin;Poquelin
+arts|1|Dans quel musée parisien se trouve « La Joconde » ?|Le Louvre;musée du Louvre
+arts|1|Quel détective vit au 221B Baker Street ?|Sherlock Holmes;Holmes;Sherlock
+arts|1|Qui a écrit « Les Trois Mousquetaires » ?|Alexandre Dumas;Dumas;Alexandre Dumas père;!Alexandre Dumas fils
+arts|1|Quel peintre s'est coupé l'oreille ?|Vincent van Gogh;Van Gogh;Vincent
+arts|1|Qui a écrit « La Cigale et la Fourmi » en français ?|Jean de La Fontaine;La Fontaine
+arts|1|Comment s'appelle le bossu de Notre-Dame de Paris ?|Quasimodo
+arts|1|Quel peintre catalan est connu pour ses montres molles ?|Salvador Dalí;Dalí
+arts|1|Quel héros de Cervantès attaque des moulins à vent ?|Don Quichotte;Quichotte;Don Quichotte de la Manche
+arts|2|Qui a écrit « Madame Bovary » ?|Gustave Flaubert;Flaubert
+arts|2|Qui a écrit « À la recherche du temps perdu » ?|Marcel Proust;Proust
+arts|2|Qui a peint « La Naissance de Vénus », conservée à Florence ?|Sandro Botticelli;Botticelli
+arts|2|Qui a écrit « La Métamorphose », où un homme se réveille en insecte ?|Franz Kafka;Kafka
+arts|2|Qui a peint « La Liberté guidant le peuple » ?|Eugène Delacroix;Delacroix
+arts|2|Quel poète grec est considéré comme l'auteur de l'Odyssée ?|Homère
+arts|2|Qui a peint « Le Baiser » couvert d'or, à Vienne ?|Gustav Klimt;Klimt
+arts|2|Qui a écrit « Guerre et Paix » ?|Léon Tolstoï;Tolstoï
+arts|2|Qui a écrit « En attendant Godot » ?|Samuel Beckett;Beckett
+pop|1|Quel est le prénom de l'apprentie sorcière amie de Harry et Ron ?|Hermione;Hermione Granger
+pop|1|De quel instrument joue un pianiste ?|Le piano
+pop|1|Quel chanteur a fait « Thriller » ?|Michael Jackson
+pop|1|Quel hérisson bleu est la mascotte de Sega ?|Sonic
+pop|1|Quel réalisateur a fait « Titanic » et « Avatar » ?|James Cameron;Cameron
+pop|1|Quel petit Gaulois boit de la potion magique ?|Astérix;!Obélix
+pop|1|Comment s'appelle le chien de Tintin ?|Milou
+pop|1|Quel jeu consiste à empiler des tétrominos ?|Tetris
+pop|1|Quel jeu de cubes a été créé par Markus Persson ?|Minecraft
+pop|2|Quelle chanteuse est surnommée « la Môme » ?|Édith Piaf;Piaf
+pop|2|Qui a composé « Les Quatre Saisons » ?|Antonio Vivaldi;Vivaldi
+pop|2|Quel groupe a sorti l'album « Nevermind » en 1991 ?|Nirvana
+pop|2|Quel acteur joue Jack Sparrow ?|Johnny Depp;Depp
+pop|2|Qui a réalisé « Psychose » et « Les Oiseaux » ?|Alfred Hitchcock;Hitchcock
+pop|2|Quel duo électro français portait des casques de robots ?|Daft Punk
+pop|2|Dans « Matrix », comment s'appelle le héros joué par Keanu Reeves ?|Neo;Thomas Anderson;Mister Anderson;Monsieur Anderson;Anderson;l'Élu
+pop|2|Quel compositeur a écrit « Le Lac des cygnes » ?|Piotr Ilitch Tchaïkovski;Piotr Tchaïkovski;Tchaïkovski;Tchaikovsky
+pop|2|Qui a réalisé « Princesse Mononoké » ?|Hayao Miyazaki;Miyazaki
+sport|1|Dans quel sport s'illustre Teddy Riner ?|Le judo
+sport|1|Quel sport pratique-t-on avec un volant et une raquette ?|Le badminton
+sport|1|Quel tennisman espagnol a gagné Roland-Garros 14 fois ?|Rafael Nadal;Nadal
+sport|1|Dans quel sport gagne-t-on la Ligue des champions avec le Real Madrid ou le PSG ?|Le football;foot;soccer
+sport|1|Quel sport mêle natation, vélo et course à pied ?|Le triathlon
+sport|1|Comment s'appelle la course de 42,195 km ?|Le marathon
+sport|1|Quel pays a pour équipe de rugby les All Blacks ?|La Nouvelle-Zélande
+sport|1|Dans quel sport utilise-t-on un fleuret ?|L'escrime
+sport|1|Dans quel sport s'est illustré Michael Jordan ?|Le basket;basketball;basket-ball
+sport|2|Quel nageur américain a gagné 23 médailles d'or olympiques ?|Michael Phelps;Phelps
+sport|2|Quel boxeur est né Cassius Clay ?|Mohamed Ali;Muhammad Ali;Ali
+sport|2|Quel sport d'hiver associe ski de fond et tir à la carabine ?|Le biathlon
+sport|2|Quel pilote brésilien est mort à Imola en 1994 ?|Ayrton Senna;Senna
+sport|2|Quel Français a relancé les Jeux olympiques modernes ?|Pierre de Coubertin;Coubertin
+sport|2|Quel cycliste breton a gagné cinq fois le Tour de France ?|Bernard Hinault;Hinault
+sport|2|Quelle gymnaste roumaine a obtenu le premier 10 olympique en 1976 ?|Nadia Comaneci;Comaneci
+sport|2|Quel sport se joue avec des pierres que l'on fait glisser sur la glace ?|Le curling
+lang|1|Quel est le contraire de « minuscule », pour une lettre ?|Majuscule;capitale
+lang|1|Comment appelle-t-on le petit du cheval ?|Le poulain
+lang|1|Complète : « Pierre qui roule n'amasse pas… »|mousse
+lang|1|Comment appelle-t-on les habitants de Marseille ?|Les Marseillais;marseillaise
+lang|1|Comment appelle-t-on celui qui fabrique des tonneaux ?|Un tonnelier
+lang|1|Complète : « Après la pluie, le beau… »|temps
+lang|1|Quel est l'infinitif de « nous sommes » ?|Être
+lang|1|Quel mot désigne une personne qui parle deux langues ?|Bilingue
+lang|1|Comment appelle-t-on la maison des abeilles ?|La ruche
+lang|2|Comment appelle-t-on le petit du cygne ?|Le cygneau
+lang|2|Comment appelle-t-on un mot de même sens qu'un autre ?|Un synonyme
+lang|2|Comment appelle-t-on les habitants de Saint-Étienne ?|Les Stéphanois;stéphanoise
+lang|2|Quel mot désigne la peur des espaces clos ?|La claustrophobie
+lang|2|Quel verbe désigne le cri du canard ?|Cancaner;nasiller;caqueter
+lang|2|Complète : « Tel est pris qui croyait… »|prendre
+lang|2|Quel mot désigne un vers de douze syllabes ?|L'alexandrin
+lang|2|Comment appelle-t-on une personne qui collectionne les timbres ?|Un philatéliste
+lang|2|Quel mot désigne l'étude de l'origine des mots ?|L'étymologie
+lang|1|Comment appelle-t-on le petit de la vache ?|Le veau
+lang|1|Comment appelle-t-on la femelle du cerf ?|La biche
+lang|1|Comment appelle-t-on le petit du lapin ?|Le lapereau
+lang|1|Complète : « Tant va la cruche à l'eau qu'à la fin elle se… »|casse;brise
+lang|1|Complète : « L'habit ne fait pas le… »|moine
+lang|1|Complète : « Mieux vaut tard que… »|jamais
+lang|1|Complète : « Chat échaudé craint l'eau… »|froide
+lang|1|Quel est le contraire de « concave » ?|Convexe
+lang|1|Quel nom donne-t-on aux habitants de Lyon ?|Les Lyonnais;lyonnaise
+lang|1|Quel est le participe passé du verbe « peindre », au masculin ?|Peint
+lang|1|Comment appelle-t-on l'étude des étoiles et des planètes ?|L'astronomie;!astrologie
+lang|1|Quel mot désigne un groupe de loups ?|Une meute;horde
+lang|1|Quel mot désigne une personne qui fabrique ou vend des lunettes ?|Un opticien;lunetier
+lang|1|Comment appelle-t-on celui qui ferre les chevaux ?|Le maréchal-ferrant;maréchal ferrant
+lang|2|Comment appelle-t-on le petit de l'oie ?|L'oison
+lang|2|Comment appelle-t-on le petit du lièvre ?|Le levraut
+lang|2|Comment appelle-t-on le petit du sanglier ?|Le marcassin
+lang|2|Comment appelle-t-on le petit de l'aigle ?|L'aiglon
+lang|2|Comment nomme-t-on les habitants de Besançon ?|Les Bisontins;bisontine
+lang|2|Comment nomme-t-on les habitants de Bourges ?|Les Berruyers;berruyère
+lang|2|Comment nomme-t-on les habitants de Reims ?|Les Rémois;rémoise
+lang|2|Comment nomme-t-on les habitants de Pau ?|Les Palois;paloise
+lang|2|Comment nomme-t-on les habitants de Cahors ?|Les Cadurciens;cadurcienne
+lang|2|Comment nomme-t-on les habitants de Fontainebleau ?|Les Bellifontains;bellifontaine
+lang|2|Quel mot désigne la peur des hauteurs ?|L'acrophobie;!vertige
+lang|2|Quel mot désigne la peur des étrangers ?|La xénophobie
+lang|2|Quel mot désigne un gouvernement exercé par les riches ?|La ploutocratie
+lang|2|Quel mot désigne le meurtre d'un roi ?|Le régicide
+lang|2|Comment appelle-t-on une strophe de quatre vers ?|Un quatrain
+lang|2|Comment appelle-t-on la répétition d'un même mot en début de phrases ou de vers ?|Une anaphore
+lang|2|Comment appelle-t-on un mot formé avec les lettres d'un autre mot, mélangées ?|Une anagramme
+lang|2|Quel verbe désigne le cri de l'éléphant ?|Barrir
+lang|2|Quel verbe désigne le cri du cerf ?|Bramer;réer;raire
+lang|2|Quel verbe désigne le cri de la chouette ou du hibou ?|Hululer;ululer;chuinter;bouboler
+lang|2|Quel adjectif signifie « relatif aux abeilles et à leur élevage » ?|Apicole
+lang|2|Quel mot latin abrégé en « etc. » s'écrit en deux mots ?|Et cetera;et caetera
+lang|2|Comment appelle-t-on celui qui collectionne les pièces de monnaie ?|Un numismate
+lang|2|Comment appelle-t-on celui qui étudie les oiseaux ?|Un ornithologue;ornithologiste

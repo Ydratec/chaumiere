@@ -1,0 +1,115 @@
+# Importé par import_open.py : OpenQuizzDB (openquizzdb.org, CC BY-SA 4.0) et QuizBot database (CC BY 4.0), questions modifiées. Même format que estim.txt
+gen|1|En quelle année le mur de Berlin est-il tombé ?|1989|1943|2013|1|
+gen|1|Combien de cases compte un échiquier ?|64|0|85|1|
+gen|2|Combien de dents compte une dentition adulte complète, dents de sagesse comprises ?|32|0|48|1|
+gen|2|Combien de côtés possède un ennéagone ?|9|0|29|1|
+gen|2|Combien de minutes de jeu compte un match de rugby à XV ?|80|0|110|1|
+gen|2|Combien de faces possède un icosaèdre régulier ?|20|0|73|1|
+gen|2|En quelle année le Penny Black, premier timbre-poste adhésif au monde, a-t-il été émis ?|1840|1806|1966|1|
+gen|1|Combien de lettres compte l'alphabet français ?|26|0|85|1|
+gen|1|Combien de cartes compte un jeu de cartes standard, sans jokers ?|52|0|246|1|
+gen|1|Combien de degrés mesure un angle droit ?|90|0|127|1|
+gen|1|Combien de grammes contient un kilogramme ?|1000|0|1480|10|
+gen|2|Combien de secondes dure une heure ?|3600|0|5040|10|
+gen|2|Combien de semaines complètes compte une année ?|52|0|167|1|
+gen|2|Combien de paires de côtes possède un être humain ?|12|0|57|1|
+gen|2|Combien de dents de lait possède un enfant ?|20|0|32|1|
+gen|2|Combien de litres contient un hectolitre ?|100|0|371|1|
+geo|1|Combien d'étoiles figurent sur le drapeau de l'Union européenne ?|12|0|17|1|
+geo|2|Combien de bandes horizontales compte le drapeau grec ?|9|0|29|1|
+geo|1|Combien de bandes compte le drapeau américain ?|13|0|53|1|
+geo|2|Combien de pointes possède la feuille d'érable du drapeau canadien ?|11|0|42|1|
+soc|2|En quelle année la bataille d'Hastings a-t-elle eu lieu ?|1066|815|1215|1|
+soc|2|En quelle année a lieu la bataille de Bouvines ?|1214|1093|1493|1|
+soc|2|En quelle année la bataille d'Azincourt a-t-elle eu lieu ?|1415|1139|1539|1|
+soc|1|En quelle année Christophe Colomb atteint-il pour la première fois l'Amérique ?|1492|1385|1785|1|
+soc|2|En quelle année l'édit de Nantes est-il signé par Henri IV ?|1598|1301|1701|1|
+soc|1|En quelle année a lieu la prise de la Bastille ?|1789|1688|1848|1|
+soc|2|En quelle année a lieu la bataille d'Austerlitz ?|1805|1710|1870|1|
+soc|2|En quelle année la Troisième République est-elle proclamée ?|1870|1836|1996|1|
+soc|1|En quelle année la tour Eiffel est-elle inaugurée ?|1889|1849|2009|1|
+soc|1|En quelle année l'armistice met-il fin aux combats de la Première Guerre mondiale ?|1918|1901|1971|1|
+soc|1|En quelle année le général de Gaulle lance-t-il l'appel du 18 juin ?|1940|1892|1962|1|
+soc|2|En quelle année est signé le traité de Paris qui institue la Communauté européenne du charbon et de l'acier ?|1951|1907|1977|1|
+soc|2|En quelle année l'Union soviétique est-elle dissoute ?|1991|1940|2010|1|
+soc|2|En quelle année éclate la crise des missiles de Cuba ?|1962|1920|1990|1|
+soc|1|En quelle année ont lieu les attentats du 11 septembre à New York ?|2001|1945|2015|1|
+sci|2|Combien d'identités de serveurs racine du DNS existe-t-il, nommées de A à M ?|13|0|17|1|
+sci|2|En quelle année Ray Tomlinson a-t-il envoyé le premier courriel entre deux ordinateurs ?|1971|1925|1995|1|
+sci|2|En quelle année Netflix, à l'origine service de location de DVD par correspondance, a-t-il été fondé ?|1997|1941|2011|1|
+sci|2|En quelle année Gmail a-t-il été lancé par Google ?|2004|1948|2018|1|
+sci|2|En quelle année Facebook a-t-il été fondé par Mark Zuckerberg ?|2004|1948|2018|1|
+arts|2|En quelle année paraît « Du côté de chez Swann », premier volume d'« À la recherche du temps perdu » ?|1913|1860|1930|1|
+arts|2|En quelle année George Orwell a-t-il publié « 1984 » ?|1949|1932|2002|1|
+arts|2|En quelle année Patrick Modiano a-t-il reçu le prix Nobel de littérature ?|2014|1951|2021|1|
+arts|2|En quelle année « L'Amant » de Marguerite Duras a-t-il obtenu le prix Goncourt ?|1984|1928|1998|1|
+pop|2|En quelle année le site « I Can Has Cheezburger ? » a-t-il été lancé ?|2007|1951|2021|1|
+pop|2|En quelle année le « Harlem Shake » est-il devenu viral ?|2013|1950|2020|1|
+pop|2|En quelle année le forum d'images 4chan a-t-il été lancé ?|2003|1947|2017|1|
+pop|2|Le service de vidéos de six secondes Vine a fermé en quelle année ?|2017|1954|2024|1|
+pop|2|En quelle année le format GIF a-t-il été créé ?|1987|1942|2012|1|
+pop|2|En quelle année Scott Fahlman a-t-il proposé le smiley :-) sur un forum de l'université Carnegie-Mellon ?|1982|1926|1996|1|
+pop|2|En quelle année est sorti Autant en emporte le vent, avec sa réplique « Après tout, demain est un autre jour » ?|1939|1919|1989|1|
+pop|1|Combien de films composent la saga cinématographique Harry Potter ?|8|0|30|1|
+pop|2|En quelle année est sorti Le Chanteur de jazz, souvent considéré comme le premier long-métrage parlant ?|1927|1913|1983|1|
+pop|1|Dans Retour vers le futur (1985), en quelle année Marty McFly se retrouve-t-il après son premier voyage dans le temps ?|1955|1903|1973|1|
+pop|1|Combien de demi-tons contient une octave ?|12|0|39|1|
+pop|1|En quelle année a eu lieu le concert Live Aid ?|1985|1929|1999|1|
+pop|2|En quelle année a eu lieu le festival de Woodstock ?|1969|1948|2018|1|
+pop|2|En quelle année les Beatles se sont-ils officiellement séparés ?|1970|1954|2024|1|
+pop|2|En quelle année est sorti l'album « Nevermind » de Nirvana ?|1991|1935|2005|1|
+pop|2|Combien de membres comptait à l'origine le Wu-Tang Clan ?|9|0|12|1|
+pop|2|En quelle année se déroule la première saison de Stranger Things ?|1983|1927|1997|1|
+pop|2|En quelle année Superman apparaît-il pour la première fois, dans Action Comics n°1 ?|1938|1895|1965|1|
+pop|2|En quelle année la poupée Barbie est-elle apparue ?|1959|1909|1979|1|
+sci|2|Depuis 2006, combien de planètes compte le système solaire ?|8|0|38|1|
+pop|2|En quelle année la Game Boy Color est-elle sortie ?|1998|1946|2016|1|
+pop|2|En quelle année Super Mario Bros. est-il sorti au Japon ?|1985|1929|1999|1|
+pop|2|En quelle année est sorti le premier The Legend of Zelda au Japon ?|1986|1936|2006|1|
+pop|1|Combien de badges d'arène faut-il pour défier la Ligue Pokémon dans la plupart des jeux ?|8|0|11|1|
+pop|2|En quelle année Pokémon Rouge et Vert sont-ils sortis au Japon ?|1996|1954|2024|1|
+pop|2|En quelle année la console NES (Nintendo Entertainment System) est-elle sortie en Amérique du Nord ?|1985|1929|1999|1|
+pop|2|Dans Pokémon Rouge et Bleu, combien de Pokémon figurent dans le Pokédex original ?|151|0|495|1|
+nat|2|Jusqu'à combien de litres d'eau un cheval peut-il boire chaque jour ?|40|0|56|1|litres
+nat|2|Combien le poulain nouveau-né d'un cheval « ordinaire » pèse-t-il environ ?|45|0|69|1|kg
+nat|1|À combien de pulsations par minute bat le cœur d'un hérisson en hibernation ?|18|0|27|1|
+nat|1|Jusqu'à quelle altitude vivent en général les bouquetins des Alpes ?|3500|0|4720|10|m
+nat|1|Combien de fois par minute un fourmilier peut-il sortir la langue de sa gueule ?|160|0|568|1|fois
+geo|1|En combien de provinces le Canada est-il divisé en plus des trois territoires fédéraux ?|10|0|47|1|provinces
+geo|2|Combien y a-t-il de triangles bleus sur le drapeau du Royaume-Uni ?|8|0|11|1|
+geo|2|En quelle année avant Jésus-Christ Romulus a-t-il fondé Rome, selon la légende ?|753|671|1071|1|
+soc|1|En quelle année les États-Unis ont-ils pris part à la Première Guerre mondiale ?|1917|1897|1967|1|
+soc|1|En quelle année la bataille de Waterloo a-t-elle eu lieu, à vingt kilomètres au sud de Bruxelles ?|1815|1696|1856|1|
+soc|1|En quelle année a eu lieu la Bataille de Verdun du 21 février au 19 décembre ?|1916|1897|1967|1|
+soc|1|En quelle année a eu lieu la première Bataille de la Marne, mettant en échec le plan Schlieffen ?|1914|1892|1962|1|
+soc|1|En quelle année Kennedy, souvent désigné par ses initiales JFK, a-t-il été assassiné ?|1963|1919|1989|1|
+soc|1|En quelle année est mort Charles de Gaulle, grand homme d'État français ?|1970|1955|2025|1|
+soc|1|En quelle année les Accords de Genève ont-ils marqué la fin de la guerre d'Indochine ?|1954|1909|1979|1|
+soc|1|En quelle année Charles de Gaulle a-t-il été élu président au suffrage universel direct ?|1965|1915|1985|1|
+soc|1|En quelle année une crise économique mondiale sans précédent s'est-elle déclenchée aux États-Unis ?|1929|1911|1981|1|
+soc|2|En quelle année s'est déroulée la Conférence de Brazzaville avec le général de Gaulle ?|1944|1893|1963|1|
+soc|2|En quelle année le plan Marshall, qui a aidé l'Europe à se relever, a-t-il été annoncé ?|1947|1926|1996|1|
+soc|2|La Guerre d'Algérie a pris fin avec les Accords d'Évian qui furent signés en quelle année ?|1962|1919|1989|1|
+soc|2|En quelle année fut signé à Rome le traité instituant la Communauté économique européenne ?|1957|1907|1977|1|
+soc|2|En quelle année Salvador Allende a-t-il trouvé la mort durant le coup d'État du général Pinochet ?|1973|1917|1987|1|
+soc|2|Combien de mètres environ mesurent les colosses de Ramsès II à Abou Simbel ?|20|0|102|1|m
+soc|2|Quel âge environ avait Clovis quand il devint roi des Francs en 481 ?|15|0|21|1|ans
+arts|1|Combien de panneaux de verre composent la Pyramide du Louvre ?|673|0|860|1|
+arts|2|Combien peut-on environ monter de marches d'escaliers au Musée du Louvre ?|10000|0|15100|100|
+arts|2|Combien de carats composent le Régent, célèbre diamant du Musée du Louvre ?|140|0|203|1|carats
+pop|1|De combien de cartes est généralement constitué un jeu de bataille ?|52|0|201|1|
+pop|1|En quelle année est sorti le tout premier volet de la saga « Toy Story » ?|1995|1953|2023|1|
+pop|1|En quelle année le film « Alien, le huitième passager » est-il sorti en France ?|1979|1927|1997|1|
+sport|2|En quelle année Rafael Nadal a-t-il remporté son premier Grand Chelem ?|2005|1949|2019|1|
+sport|1|Combien de trous un parcours de golf classique compte-t-il généralement ?|18|0|25|1|
+gen|1|Combien de trous possédait autrefois le cadran de votre ancien téléphone ?|10|0|32|1|trous
+gen|2|En quelle année Philippe Noiret se fit-il connaître avec le film « Zazie dans le métro » ?|1960|1911|1981|1|
+gen|1|Combien de travaux Héraclès fut-il condamné à effectuer ?|12|0|59|1|
+gen|2|Coluche avait annoncé sa candidature aux élections présidentielles de quelle année ?|1981|1925|1995|1|
+gen|1|En quelle année est sortie la première version du film « E.T. » ?|1982|1926|1996|1|
+gen|1|En quelle année a été bu le premier Coca-Cola concocté par John Pemberton ?|1886|1842|2002|1|
+gen|1|À quel âge Nadia Comaneci a-t-elle obtenu la note parfaite de 10 aux Jeux olympiques ?|14|0|23|1|ans
+gen|1|Dans la mythologie grecque, combien d'Argonautes ont accompagné Jason ?|50|0|66|1|
+gen|1|En quelle année a eu lieu le tout premier Festival de Cannes ?|1946|1927|1997|1|
+gen|1|Combien d'années Robinson Crusoé a-t-il passées sur son île ?|28|0|46|1|
+gen|1|À quel âge Michael Jackson est-il mort ?|50|0|82|1|ans
