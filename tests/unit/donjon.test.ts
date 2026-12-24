@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { climb, create, grow, tempo, treeCost, MAX_TREE, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
+import { AUTEL, CHARMES, climb, crans, create, FUSIONS, POWERS, grow, tempo, treeCost, MAX_TREE, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
 import { awake, branch, drop, WAKE, WAKE_WOOD, find, FAMILIES, forge, graft, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
 import { bot, play } from "../../tools/donjon/bots.mjs";
 
@@ -44,7 +44,7 @@ test("donjon : la salle vide ouvre la porte ; l'XP ramassée fait monter de nive
   const st = create({ seed: 5 }); st.waves = 0; st.foes = []; step(st); assert.equal(st.phase, "exit"); assert.equal(st.room, 1); // la porte s'ouvre, la salle ne change pas
   const xp = (v: number) => st.loot.push({ id: 900, k: "xp", x: st.players[0].x, y: st.players[0].y, v, vx: 0, vy: 0, t: 1, go: 0 } as never);
   xp(need(1) - 1); step(st); assert.equal(st.phase, "exit"); assert.equal(st.lvl, 1); xp(1 + need(2)); step(st); assert.equal(st.phase, "pick"); assert.equal(st.lvl, 3);
-  const of = () => (st.picks as unknown as { of: string[] }[])[0].of, a = of()[0], other = ["double", "rebond", "feu", "glace", "vol", "vitesse"].find((k) => !of().includes(k))!;
+  const of = () => (st.picks as unknown as { of: string[] }[])[0].of, a = of()[0], other = ["double", "rebond", "feu", "glace", "vol", "vitesse", "epines"].find((k) => !of().includes(k))!;
   assert.equal(pick(st, 0, other), false); st.players[0].powers = { [a]: 1 } as never; assert.ok(pick(st, 0, a)); assert.equal((st.players[0].powers as Record<string, number>)[a], 2);
   step(st); step(st); assert.equal(st.phase, "pick"); pick(st, 0, of()[0]); step(st); assert.equal(st.phase, "exit"); // deux niveaux d'un coup, deux choix
   for (let i = 0; i < 900 && st.phase === "exit"; i++) step(st, st.players.map((_: unknown, k: number) => bot(st, k)) as never); assert.equal(st.room, 2); assert.equal(st.phase, "enter"); assert.equal(st.foes.length, 0); run(st, 1.5); assert.equal(st.phase, "fight"); assert.ok(st.foes.length);
@@ -119,7 +119,7 @@ test("donjon : chaque monstre a son effet, chaque bois le sien", () => {
   assert.ok(blow("cuirasse", -100).lost < 4); assert.ok(blow("cuirasse", -100, "arc", { a: -Math.PI / 2 }).lost > 10); // de face, de dos
   assert.ok(blow("oursin", -150, "arc", { cd: 0 }).st.shots.some((s: { by: number }) => s.by < 0)); assert.equal(blow("mere", -100, "arc", { hp: 1 }).st.foes.filter((f: { k: string }) => f.k === "graine").length, 2);
   const st = create({ seed: 2 }); st.walls = []; dummy(st, 40, 40); st.foes = [{ ...st.foes[0], k: "soigneur", cd: 0 }, { ...st.foes[0], id: 77, x: 80, hp: 500, k: "ronce", cd: 99 }]; st.players[0].cd = 99; step(st); assert.ok(st.foes[1].hp > 500);
-  for (let w = 0; w < 4; w++) assert.equal(Object.values(FOES).filter((f) => (f as { world?: number }).world === w).length, 2);
+  for (let w = 0; w < 4; w++) assert.equal(Object.values(FOES).filter((f) => (f as { world?: number }).world === w).length, w ? 3 : 2);
   const mo = blow("momie", -100, "arc", { hp: 1 }).st.foes[0]; assert.equal(mo.act, "tas"); assert.ok(mo.hp > 0); assert.ok(did(face("idole", 0, -150, 2), "rayon")); assert.ok(face("cracheuse", 0, -100, 1.4).p.psn > 0); assert.ok(face("oeuf", 100, -200, 7).st.foes.filter((f: { k: string }) => f.k === "larve").length === 3);
   const of = (tree: string) => { let i = 0; while (wild(i).tree !== tree) i++; return wildId(i); };
   const oak = (arbre: number) => create({ players: [{ stick: of("Chêne"), arbre } as never] }).players[0].max; assert.equal(oak(0), 100); assert.equal(oak(WAKE_WOOD), 120 + 4 * WAKE_WOOD); // le bois dort au début
@@ -145,4 +145,28 @@ test("donjon : la sève fait monter de niveau, et l'arme s'éveille avec le hér
 test("donjon : la forge", () => {
   const l = ["arc-1.1", "arc-2.1", "epee-3.1", "arc-4.0"], out = forge(l, "arc-1.1", ["arc-2.1", "epee-3.1"])!; assert.equal(out.id, "arc-1.2"); assert.deepEqual(out.bundle, ["arc-1.2", "arc-4.0"]);
   assert.equal(forge(l, "arc-1.1", ["arc-2.1", "arc-4.0"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1", "arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-1.1", "arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1", "epee-3.1"], ["epee-3.1"] as never), null);
+});
+
+const solo = (more: object = {}, opt: object = {}) => { const st = create({ players: [{ stick: "arc", ...more } as never], seed: 2, ...opt } as never); st.walls = []; st.zones = []; st.pots = []; return st; };
+
+test("donjon : la ruée traverse les coups, va loin et se recharge", () => {
+  const go = (d: boolean) => { const st = solo(), p = st.players[0], y = p.y; dummy(st, 20, 20); st.foes[0].born = 99; for (let i = 0; i < 12; i++) step(st, [{ x: 0, y: -1, d }] as never); return { p, far: y - p.y }; };
+  assert.ok(go(true).far > go(false).far + 30); assert.ok(go(true).p.dashCd > 1);
+  const st = solo(), p = st.players[0]; p.inv = 0; dummy(st, p.x, p.y - 20); Object.assign(st.foes[0], { dmg: 10, cd: 9 }); step(st, [{ x: 0, y: -1, d: true }] as never); assert.equal(p.hp, p.max);
+});
+
+test("donjon : charmes limités par les crans, inconnus refusés, bonus unis", () => {
+  const of = (charmes: unknown, arbre = 0) => solo({ charmes, arbre }).players[0]; assert.equal(crans(0), 3); assert.equal(crans(MAX_TREE), 6);
+  assert.deepEqual(of(["couronne", "coeur"]).charmes, ["couronne"]); assert.deepEqual(of(["coeur", "coeur", "__proto__", 4, null]).charmes, ["coeur"]); for (const x of [null, "coeur", {}, 3]) assert.deepEqual(of(x).charmes, []);
+  assert.equal(of(["coeur"]).max, 125); assert.equal(of(["braise"]).powers.feu, 1); for (const k in CHARMES) { const c = CHARMES[k as "coeur"] as { give?: string; cost: number }; assert.ok(c.cost > 0 && c.cost < 4 && (!c.give || c.give in POWERS)); }
+  for (const f of Object.values(FUSIONS)) assert.ok(f.of.every((k) => k in POWERS));
+  const st = solo(), p = st.players[0]; p.powers = { feu: 1 } as never; st.phase = "pick"; st.picks = [{ of: ["floraison"], done: "" }] as never; assert.ok(pick(st, 0, "floraison")); assert.ok(st.ev.some((e: { k: string; f?: string }) => e.k === "fusion" && e.f === "brasier"));
+  const two = solo({ charmes: ["graine"] }), q = two.players[0]; q.inv = 0; q.hp = 1; dummy(two, q.x, q.y); two.foes[0].dmg = 50; step(two); assert.ok(!q.down && q.hp > 1); // on se relève une fois
+});
+
+test("donjon : sanctuaire, jarres et Abîme", () => {
+  const st = solo({}, { level: 3 }); st.waves = 0; st.foes = []; while (st.room < 3) { step(st, [bot(st, 0)] as never); if (st.phase === "fight") { st.foes = []; st.waves = 0; } if (st.phase === "pick") pick(st, 0, (st.picks as unknown as { of: string[] }[])[0].of[0]); }
+  assert.equal(st.kind, "repos"); assert.ok(st.autel); for (let i = 0; i < 1200 && st.phase !== "pick"; i++) step(st, [bot(st, 0)] as never); assert.deepEqual((st.picks as unknown as { of: string[] }[])[0].of, Object.keys(AUTEL)); assert.ok(pick(st, 0, "a-force")); assert.ok(st.players[0].force > 1);
+  const s2 = solo(), p = s2.players[0]; dummy(s2, 20, 20); s2.foes[0].born = 99; s2.pots = [{ id: 1, x: p.x, y: p.y }] as never; step(s2); assert.equal(s2.pots.length, 0); assert.ok(s2.ev.some((e: { k: string }) => e.k === "jarre"));
+  const deep = play(1, ["epee-k3f.4"], 5, 420, 0, 59, { abime: true }) as { room: number; phase: string; world: number }; console.log(`Abîme : palier ${deep.room}`, deep.phase); assert.ok(deep.room > 5); assert.notEqual(deep.phase, "won");
 });

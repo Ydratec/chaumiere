@@ -1,5 +1,5 @@
-BOUTS DE BOIS : LES COMMANDES
-=============================
+SYLVE : LES COMMANDES
+=====================
 
 1. LANCER LE JEU (terminal Ubuntu / WSL)
 
@@ -34,13 +34,14 @@ ipconfig
 
 4. JOUER À DEUX
 
+Ruée : bouton en bas à droite, second doigt n'importe où, ou Espace.
 Joueur 1 : "À deux", "Inviter", puis donner le code à 4 lettres.
 Joueur 2 : taper le code, puis "Rejoindre".
 
 
 5. RÉGLAGES ET TESTS (terminal Ubuntu, dans ~/projects/chaumiere)
 
-Taux de réussite des robots par niveau (dernier chiffre : le lieu, 0 désert, 4 temple, 5 nid) :
+Taux de réussite des robots par niveau (dernier chiffre : le lieu, 0 désert, 4 temple, 5 nid, 1 cité, 3 jardin, 2 cimes) :
 node --no-warnings tools/donjon/bots.mjs 12 0
 
 Tests du donjon :

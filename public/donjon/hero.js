@@ -1,12 +1,11 @@
-// Le héros : un voyageur du désert en robe et cape, dessiné et animé par le code (aucune image, net à toutes les tailles).
+// Le héros : une petite sentinelle masquée, cape sombre doublée d'or, dessiné et animé par le code (aucune image, net à toutes les tailles).
 // Repère : pieds en (0, 0), environ 54 de haut. Il regarde vers l'angle `a`, dans toutes les directions.
 import { carveWood, drawGrip, drawLeaf, drawWood } from "./bois.js";
 import { branch, TINT } from "./branches.js";
 export let LINE = "#4a2f2a"; // couleur des creux, reprise du monde
-const SKIN = "#c98d63";
 export const ROBES = [
-  { robe: "#e0c79a", shade: "#b8965f", panel: "#f2e2bd", cape: "#a8452f", capeD: "#742a22", hood: "#c05a3a", leaf: ["#7fae4e", "#a8cb62"], belt: "#5b3a26" },
-  { robe: "#d5cfc0", shade: "#a09a8b", panel: "#ece8dc", cape: "#2f6f78", capeD: "#1d4850", hood: "#3f8a90", leaf: ["#dfa136", "#f2c964"], belt: "#4a3a2c" },
+  { cape: "#2d3560", capeD: "#191d3d", fold: "#46528a", lining: "#dfa045", mask: "#f6efdf", maskD: "#cdbfae", limb: "#1a1828", mark: "#c4452f", leaf: ["#7fae4e", "#a8cb62"] },
+  { cape: "#7a2c42", capeD: "#471729", fold: "#a34a5c", lining: "#e6c07a", mask: "#f3e9e4", maskD: "#c9b3b0", limb: "#24141c", mark: "#2f7f86", leaf: ["#dfa136", "#f2c964"] },
 ];
 const mix = (a, b, k) => a + (b - a) * k, ease = (k) => 1 - (1 - k) ** 3, clamp = (v) => Math.max(0, Math.min(1, v));
 
@@ -127,24 +126,21 @@ export function drawHero(g, o) {
   g.translate(0, -jump);
   if (o.hurt) { g.translate(-fx * 4 * o.hurt, 0); g.rotate(-fx * 0.16 * o.hurt); } else g.rotate(fx * 0.07 * walk);
 
-  // bottes
+  // jambes : deux traits d'encre, fines comme des brindilles
   for (const k of [-1, 1]) {
-    const x = rx * 4.6 * k + fx * s * 6 * k, y = -1.8 + ry * 1.5 * k + fy * s * 3 * k - Math.max(0, s * k) * 1.6, u = rx * 4.2 * k; stroke(g, `M${u} -8L${x - fx * 0.8} ${y - 1.4}`, edge("#6a4630"), 5.6); stroke(g, `M${u} -8L${x - fx * 0.8} ${y - 1.4}`, "#6a4630", 4.6);
-    shape(g, ell(x + fx * 0.8, y, 4.3, 2.7), "#57382a", 1.4); stroke(g, `M${x + fx * 0.8 - 3.7} ${y + 1.2}Q${x + fx} ${y + 3} ${x + fx * 0.8 + 3.7} ${y + 1.2}`, "#2f1c16", 0.9); stroke(g, `M${x - 2.6} ${y - 2.7}Q${x} ${y - 1.4} ${x + 2.6} ${y - 2.7}M${x - 2.5} ${y - 4.5}Q${x} ${y - 3.2} ${x + 2.5} ${y - 4.5}`, "#c79a62", 0.75); if (!back) { g.fillStyle = "#a87650"; g.fill(ell(x + fx * 2.2 - 0.6, y - 0.7, 1.4, 0.7)); }
+    const x = rx * 3.8 * k + fx * s * 7 * k, y = -0.6 + ry * 1.4 * k + fy * s * 3.4 * k - Math.max(0, s * k) * 2.4;
+    stroke(g, `M${rx * 3 * k} -13Q${(x + rx * 3 * k) / 2 + fx * 1.6} -7 ${x} ${y - 1}`, C.limb, 3.4); shape(g, `M${x - 2.2} ${y - 2}Q${x + fx * 3} ${y - 3} ${x + fx * 4.6 + 2} ${y + 0.6}Q${x + fx * 2} ${y + 2} ${x - 2.8} ${y + 1}Z`, C.limb, 0.8);
   }
 
-  // cape : elle part des épaules et flotte dans le vent de la course
-  const wx = o.sx ?? 0, wy = o.sy ?? 0, w1 = Math.sin(t * 5 + 1) * (0.8 + walk * 1.6), w2 = Math.sin(t * 5.6) * (0.8 + walk * 1.6), wide = 0.62 + 0.38 * Math.abs(fy);
-  const cape = () => {
-    const X = -fx * 4 + wx, Y = -5 + bob * 0.4 + wy, W = 15 * wide;
-    const l = -9 * wide - fx * 2, r = 9 * wide - fx * 2, T = -32 + bob;
-    shape(g, `M${l} ${T}C${l - 4} ${T + 12} ${X - W - 1 + w1} ${Y - 10} ${X - W + w1} ${Y}Q${X - W * 0.5 + w2} ${Y + 4} ${X + w1} ${Y + 1.5}T${X + W + w2} ${Y - 0.5}C${X + W + 1} ${Y - 10} ${r + 4} ${T + 12} ${r} ${T}Z`, back ? C.cape : C.capeD);
-    const hem = (q) => `M${X - W * q + w1} ${Y - q * 0.4 - 2}Q${X - W * 0.5 + w2} ${Y + 1.6} ${X + w1} ${Y - 0.8}T${X + W * q + w2} ${Y - 2.6}`; stroke(g, hem(0.9), back ? "#e8b468" : C.cape, 0.9); g.save(); g.setLineDash([0.1, 2.1]); stroke(g, hem(0.93).replace(/M(\S+) (\S+)/, (_, x, y) => `M${x} ${y - 1.7}`), back ? C.panel : C.cape, 1); g.restore();
-    if (back) { // l'arbre des voyageurs, brodé dans le dos
-      const cx = X * 0.42, cy = -15 + bob * 0.7 + wy * 0.4, z = 0.55 + 0.45 * -fy; g.save(); g.translate(cx, cy); g.scale(z, 1); stroke(g, "M0 5V-3M0 2.500L-3.400 -.8M0 .8L3.400 -2.400M-2.400 5.400Q0 4 2.400 5.400", "#e8b468", 0.9); stroke(g, ell(0, 0.4, 6, 6.6), "#e8b468", 0.6); g.fillStyle = C.panel; for (const [x, y] of [[0, -4], [-3.9, -1.6], [3.9, -3.2]]) g.fill(ell(x, y, 0.8, 0.8)); g.restore();
-    }
-    if (back) for (const q of [-0.45, 0.05, 0.5]) stroke(g, `M${mix(l, r, 0.5 + q * 0.5)} ${T + 9}Q${X * 0.5 + q * 14} ${Y - 14} ${X + q * W * 1.3 + w1} ${Y - 2}`, C.capeD, 1.3);
+  // cape : deux rangs de longues feuilles de tissu, qui s'ouvrent devant et filent dans le vent
+  const wx = o.sx ?? 0, wy = o.sy ?? 0, w1 = Math.sin(t * 4.6 + 1) * (0.7 + walk * 1.5), w2 = Math.sin(t * 5.3) * (0.7 + walk * 1.7), wide = 0.8 + 0.2 * Math.abs(fy), T = -31 + bob;
+  const petals = (n, W, y, pull, c, trim, sag = 0) => { // n pointes, demi-largeur W au bas, y : le bas
+    const cx = -fx * 2.4 * pull + wx * pull, X = (q) => cx + (q * 2 - 1) * W, Y = (q) => y + wy * 0.5 * pull - sag * (1 - Math.abs(q * 2 - 1)); let d = `M${-5.4 * wide} ${T}C${-8 * wide} ${T + 9} ${X(0) - 1} ${Y(0) - 13} ${X(0)} ${Y(0) - 3}`, hem = `M${X(0)} ${Y(0) - 3}`;
+    for (let i = 0; i < n; i++) { const q = (i + 0.5) / n, e = (i + 1) / n, f = i % 2 ? w1 : w2, z = `Q${X((i + 0.12) / n) + f * 0.4} ${Y(q) + 1} ${X(q) + f + wx * 0.12} ${Y(q) + 3.4 + (i % 2)}Q${X((i + 0.8) / n) + f * 0.3} ${Y(q)} ${X(e)} ${Y(e) - (i < n - 1 ? 5.4 : 3)}`; d += z; hem += z; }
+    shape(g, `${d}C${X(1) + 1} ${Y(1) - 13} ${8 * wide} ${T + 9} ${5.4 * wide} ${T}Z`, c, 1.2); if (trim) stroke(g, hem, trim, 0.9);
+    return { X, Y };
   };
+  const cape = () => petals(5, 14.5 * wide, -6, 1, C.capeD, back ? C.lining : "");
   // geste du bras qui tient le bois
   const chest = [0, -24 + bob], aim = (d, an = a) => [chest[0] + Math.cos(an) * d, chest[1] + Math.sin(an) * d * 0.8];
   let hand = [rx * (11 + 3 * front) + fx * 7 * (1 - front) + fx * s * 3, -18 + bob + ry * 2 - s * 1.2], ang = -Math.PI / 2 + (fy > 0.3 ? -0.42 : Math.abs(fx) > 0.25 ? Math.sign(fx) * 0.85 : rx * 0.35) + s * 0.12, dream = 0, pull = 0;
@@ -159,66 +155,50 @@ export function drawHero(g, o) {
       hand = hit ? [mix(up[0], to[0], q), mix(up[1], to[1], q)] : [mix(hand[0], up[0], ease(k)), mix(hand[1], up[1], ease(k))]; ang = hit ? near : -Math.PI / 2; dream = hit ? 1 - k * 0.5 : k * 0.8;
     } else { hand = aim(15); ang = a - Math.PI / 2; pull = hit ? 0 : ease(k); off = aim(15 - 5 - pull * 13); dream = hit ? 1 - k * 0.6 : 0.4 + k * 0.6; }
   }
-  const sleeve = (from, to, c) => { // manche large, serrée à l'épaule
-    const dx = to[0] - from[0], dy = to[1] - from[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l], e = [to[0] - (dx / l) * 2, to[1] - (dy / l) * 2];
-    shape(g, ell(to[0], to[1], 2.7, 2.7), SKIN, 1.3);
-    shape(g, `M${from[0] + n[0] * 3} ${from[1] + n[1] * 3}L${e[0] + n[0] * 4.6} ${e[1] + n[1] * 4.6}Q${e[0] - (dx / l) * 1.5} ${e[1] - (dy / l) * 1.5} ${e[0] - n[0] * 4.6} ${e[1] - n[1] * 4.6}L${from[0] - n[0] * 3} ${from[1] - n[1] * 3}Z`, c, 1.4);
-    const at = (d, k) => [e[0] - (dx / l) * d + n[0] * k, e[1] - (dy / l) * d + n[1] * k], seg = (d, k) => `M${at(d, k).join(" ")}L${at(d, -k).join(" ")}`; stroke(g, seg(1.4, 3.9), C.cape, 1.5); g.save(); g.setLineDash([0.1, 1.7]); stroke(g, seg(1.4, 3.6), "#f2cf8a", 0.8); g.restore(); if (l > 7) stroke(g, `M${at(l * 0.7, 1.4).join(" ")}L${at(4, 2).join(" ")}M${at(l * 0.55, -1.2).join(" ")}L${at(3.6, -1.6).join(" ")}`, C.shade, 0.7);
-    stroke(g, `M${to[0] - n[0] * 1.9} ${to[1] - n[1] * 1.9}L${to[0] + n[0] * 1.9} ${to[1] + n[1] * 1.9}`, "#8a4a2e", 0.8); stroke(g, `M${to[0] + (dx / l) * 1 - n[0]} ${to[1] + (dy / l) - n[1]}l${(dx / l) * 1.2} ${(dy / l) * 1.2}`, "#8f5c3c", 0.5); // bracelet, doigts
+  const sleeve = (from, to) => { // bras fin, pan de cape sur l'épaule, bracelet d'or
+    const dx = to[0] - from[0], dy = to[1] - from[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l], k = Math.min(1, 11 / l), e = [from[0] + dx * k * 0.8, from[1] + dy * k * 0.8];
+    stroke(g, `M${from.join(" ")}Q${from[0] + dx * 0.5 + n[0] * 1.6} ${from[1] + dy * 0.5 + n[1] * 1.6} ${to.join(" ")}`, C.limb, 3.2); shape(g, ell(to[0], to[1], 2.5, 2.4), C.limb, 0.8); stroke(g, `M${to[0] - (dx / l) * 3.6 - n[0] * 1.8} ${to[1] - (dy / l) * 3.6 - n[1] * 1.8}l${n[0] * 3.6} ${n[1] * 3.6}`, C.lining, 1.3);
+    shape(g, `M${from[0] - n[0] * 3.4 - dx / l} ${from[1] - n[1] * 3.4 - 1}Q${e[0] - n[0] * 4} ${e[1] - n[1] * 4} ${e[0] + (dx / l) * 2.6} ${e[1] + (dy / l) * 2.6}Q${e[0] + n[0] * 4} ${e[1] + n[1] * 4} ${from[0] + n[0] * 3.4 - dx / l} ${from[1] + n[1] * 3.4 - 1}Z`, C.cape, 1);
   };
-  const armR = () => { g.save(); g.translate(...hand); g.rotate(ang); drawStick(g, o.stick, dream, pull); g.restore(); sleeve([rx * 7.5, -29 + bob + ry], hand, C.robe); };
-  const armL = () => sleeve([-rx * 7.5, -29 + bob - ry], off, C.shade);
+  const armR = () => { g.save(); g.translate(...hand); g.rotate(ang); drawStick(g, o.stick, dream, pull); g.restore(); sleeve([rx * 6.4, -27 + bob + ry], hand); };
+  const armL = () => sleeve([-rx * 6.4, -27 + bob - ry], off);
   const behind = (h) => h[1] < -27 + bob && fy < 0.2 || fy < -0.35;
 
-  const tree = () => { if (!o.leaves) return; const lean = -fx * 13 + fy * 11 * (1 - Math.abs(fx)), G = (o.level ?? 0) / 59, tall = 9 + 27 * G ** 0.62; g.save(); g.translate(-fx * 6 + lean * 0.25 * (1 - G), Math.min(-25, tall - 62 - 4 * G) + bob); drawTree(g, o, lean, C); g.restore(); }; // la cime dépasse toujours de la capuche, même quand ce n'est qu'un germe
+  const tree = () => { if (!o.leaves) return; const lean = -fx * 13 + fy * 11 * (1 - Math.abs(fx)), G = (o.level ?? 0) / 59, tall = 9 + 27 * G ** 0.62; g.save(); g.translate(-fx * 6 + lean * 0.25 * (1 - G), Math.min(-24, tall - 57 - 4 * G) + bob); drawTree(g, o, lean, C); g.restore(); }; // la cime dépasse toujours de la capuche, même quand ce n'est qu'un germe
 
   if (!back) { tree(); cape(); }
   if (behind(hand)) armR();
   if (behind(off)) armL();
 
-  // robe
-  const h1 = s * 2.4, B = (x) => x * (0.86 + 0.14 * Math.abs(fy));
-  shape(g, `M${B(-7)} ${-32 + bob}C${B(-9)} ${-24 + bob} ${B(-8)} ${-20 + bob} ${B(-12) + wx * 0.25 - h1 * 0.4} -4Q${B(-6)} ${-1 + h1 * 0.4} ${wx * 0.2} -3T${B(12) + wx * 0.25 + h1 * 0.4} -4C${B(8)} ${-20 + bob} ${B(9)} ${-24 + bob} ${B(7)} ${-32 + bob}Z`, C.robe);
-  g.fillStyle = C.shade; g.globalAlpha *= 0.55; g.fill(new Path2D(`M${B(7)} ${-31 + bob}C${B(9)} ${-24 + bob} ${B(8)} ${-20 + bob} ${B(11.2) + wx * 0.25} -4.4L${B(4.5)} -3.6Q${B(6)} -18 ${B(3)} ${-31 + bob}Z`)); g.globalAlpha /= 0.55;
-  { const x0 = B(-12) + wx * 0.25 - h1 * 0.4, x1 = B(12) + wx * 0.25 + h1 * 0.4, hem = (d) => `M${x0 + 0.7} ${-4 - d}Q${B(-6)} ${-1 + h1 * 0.4 - d} ${wx * 0.2} ${-3 - d}T${x1 - 0.7} ${-4 - d}`; stroke(g, hem(2), C.cape, 1.7); g.save(); g.setLineDash([1.2, 1.9]); stroke(g, hem(2), "#f2cf8a", 0.6); g.restore(); stroke(g, hem(3.8), C.shade, 0.5);
-    for (const [u, v] of [[-5, -8.5], [-2, -4.2], [3.6, 5.6], [6, 9.4]]) stroke(g, `M${B(u)} ${-15 + bob}Q${B(v) * 0.8} -11 ${B(v) + wx * 0.15} -7.500`, C.shade, 0.75); g.save(); g.globalAlpha *= 0.55; stroke(g, `M${B(-6)} ${-14 + bob}Q${B(-7.5)} -10 ${B(-9.4) + wx * 0.2} -7`, "#fff6dc", 1); g.restore(); }
-  if (!back) {
-    const c = fx * 5.5, w = 3.4 * (0.45 + 0.55 * front);
-    shape(g, `M${c - w} ${-30 + bob}L${c + w} ${-30 + bob}L${c + w * 1.35 + wx * 0.2} -5.5L${c + wx * 0.2} -3.6L${c - w * 1.35 + wx * 0.2} -5.5Z`, C.panel, 1.1); // pan de tissu devant
-    { const m = c + wx * 0.12, k = 0.45 + 0.55 * front; stroke(g, `M${m} -7.200V-13.500M${m} -9.500l${-1.9 * k} -1.900M${m} -10.500l${1.9 * k} -1.900`, C.cape, 0.75); g.fillStyle = "#d9952f"; for (const [x, y] of [[0, -14.4], [-2, -12.2], [2, -13.2]]) g.fill(ell(m + x * k, y, 0.75 * k, 0.75)); stroke(g, `M${c - w * 1.1} -6.800L${c + w * 1.1} -6.800`, C.cape, 0.8); } // petit arbre brodé
-    stroke(g, `M${c - w * 0.6} ${-28 + bob}L${c} ${-25.5 + bob}L${c + w * 0.6} ${-28 + bob}M${c} ${-25.5 + bob}V${-22.5 + bob}`, C.shade, 0.8);
+  // le devant de la cape, plus court, ouvert sur une doublure d'or
+  if (back) { cape(); const { X, Y } = petals(3, 11.5 * wide, -14, 0.6, C.cape, C.lining); g.save(); g.globalAlpha *= 0.7; for (const q of [0.33, 0.67]) stroke(g, `M${(q - 0.5) * 9} ${T + 6}Q${(q - 0.5) * 14} ${T + 14} ${X(q)} ${Y(q) - 6}`, C.capeD, 1); g.restore();
+    const cx = X(0.5) * 0.5, cy = -20 + bob, z = 0.55 + 0.45 * -fy; g.save(); g.translate(cx, cy); g.scale(z, 1); stroke(g, "M0 5V-3M0 2.500L-3.400 -.8M0 .8L3.400 -2.400", C.lining, 0.9); stroke(g, ell(0, 0.6, 5.4, 6), C.lining, 0.6); g.restore();
+  } else {
+    petals(4, 11.4 * wide, -8.5, 0.5, C.cape, C.lining); const c = fx * 4.6, k = 0.4 + 0.6 * front, bx = c * 1.3 + wx * 0.3; shape(g, `M${c * 0.5 - 1.2 * k} ${T + 3}Q${bx - 5 * k} -18 ${bx - 5.4 * k} -9.500Q${bx} -5 ${bx + 5.4 * k} -9.500Q${bx + 5 * k} -18 ${c * 0.5 + 1.2 * k} ${T + 3}Z`, C.capeD, 0.8); stroke(g, `M${c * 0.5 - 1.2 * k} ${T + 3}Q${bx - 5 * k} -18 ${bx - 5.4 * k} -9.500M${c * 0.5 + 1.2 * k} ${T + 3}Q${bx + 5 * k} -18 ${bx + 5.4 * k} -9.500`, C.lining, 1.1);
+    g.save(); g.globalAlpha *= 0.8; for (const q of [-1, 1]) stroke(g, `M${q * 5.4 * wide} ${T + 5}Q${q * 7.8 * wide + wx * 0.1} -20 ${q * 8.6 * wide + wx * 0.35} -13`, C.fold, 0.9); g.restore();
   }
-  shape(g, `M${B(-8.3)} ${-21.5 + bob}Q0 ${-18.6 + bob} ${B(8.3)} ${-21.5 + bob}L${B(8.6)} ${-18 + bob}Q0 ${-15 + bob} ${B(-8.6)} ${-18 + bob}Z`, C.belt, 1.2);
-  stroke(g, `M${B(-8.2)} ${-20.7 + bob}Q0 ${-17.8 + bob} ${B(8.2)} ${-20.7 + bob}`, "#b98052", 0.5); g.save(); g.setLineDash([1, 1.3]); stroke(g, `M${B(-8.3)} ${-18.8 + bob}Q0 ${-15.9 + bob} ${B(8.3)} ${-18.8 + bob}`, "#e0b98a", 0.4); g.restore();
-  if (!back) { const x = fx * 6, y = -18.4 + bob; shape(g, ell(x, y, 2.3, 2.1), "#e2b04a", 1); g.fillStyle = "#fff0bf"; g.fill(ell(x - 0.6, y - 0.7, 0.7, 0.6)); stroke(g, ell(x, y, 1.1, 1), "#8d5c1a", 0.45); }
-  { const x = rx * 7 + fx * 0.6, y = -13.6 + bob + ry, q = Math.sin(o.ph) * walk * 0.18; g.save(); g.translate(x, y - 3); g.rotate(q); stroke(g, "M0 0V2", "#c79a62", 0.8); shape(g, "M-1.300 1.800H1.300V3Q3.200 4 3 6.300Q2.600 8.600 0 8.600T-3 6.300Q-3.200 4 -1.300 3Z", "#b7703e", 0.9); stroke(g, "M-2.700 5.400Q0 6.400 2.700 5.400", "#5b3a26", 0.7); g.fillStyle = "#e8b884"; g.fill(ell(-1.2, 4.6, 0.6, 1)); g.restore(); } // gourde
-  shape(g, ell(-rx * 7.5 - fx, -15.5 + bob - ry, 3.2, 3.6), "#7a5233", 1.2); { const x = -rx * 7.5 - fx, y = -15.5 + bob - ry; shape(g, `M${x - 3.3} ${y - 1.6}Q${x} ${y - 4.8} ${x + 3.3} ${y - 1.6}L${x + 2.7} ${y + 0.7}Q${x} ${y + 2.2} ${x - 2.7} ${y + 0.7}Z`, "#94653f", 0.8); g.fillStyle = "#e2b04a"; g.fill(ell(x, y + 1.3, 0.8, 0.8)); } // sacoche
-  if (back) cape();
+  // col : une couronne de feuilles
+  const leafy = (q, l, c) => { const a = Math.PI / 2 + q * 1.25, x = Math.sin(q * 1.25) * 5 * wide, y = T + 1; shape(g, `M${x - 3.2} ${y - 1}Q${x + Math.cos(a) * l * 0.5 - 3} ${y + l * 0.55} ${x - Math.cos(a) * l * 0.95} ${y + Math.sin(a) * l}Q${x + 3.4} ${y + l * 0.5} ${x + 3.2} ${y - 1}Z`, c, 0.9); };
+  for (const q of [-1, 1, -0.5, 0.5, 0]) leafy(q, 8.5 + front, Math.abs(q) === 1 ? C.capeD : q ? C.cape : C.fold);
 
-  // capuche, visage dans l'ombre, foulard
-  const hy = -42 + bob * 1.15, ox = fx * 2.2, tail = -fx * 6.5 + wx * 0.25;
-  shape(g, `M${-10.5 * wide - 1} ${-31 + bob}Q0 ${-25.5 + bob + front} ${10.5 * wide + 1} ${-31 + bob}Q${9.5} ${-37 + bob} 0 ${-37 + bob}T${-10.5 * wide - 1} ${-31 + bob}Z`, C.hood); // col
-  { const e = 10.2 * wide + 0.6, y = -31 + bob; stroke(g, `M${-e} ${y + 0.2}Q0 ${y + 4.4 + front} ${e} ${y + 0.2}`, "#f2cf8a", 0.8); for (const q of [-0.72, -0.36, 0, 0.36, 0.72]) shape(g, `M${e * q - 1.7} ${y + 3.1 + front - q * q * 3.4}L${e * q + 1.7} ${y + 3.1 + front - q * q * 3.4}L${e * q} ${y + 6 + front - q * q * 3.4}Z`, C.hood, 0.7);
-    if (!back) { const x = fx * 5, v = y + 4.6 + front * 0.8; g.save(); g.translate(x, v); g.scale(0.6 + 0.4 * front, 1); shape(g, "M0 -2.600L2.300 0L0 3L-2.300 0Z", "#59b3a6", 0.9); g.fillStyle = "#d8fff0"; g.fill(new Path2D("M-.2 -1.700L1 -.2L-.6 .2Z")); g.restore(); } }
-  shape(g, `M${ox - 10} ${hy + 4}C${ox - 12} ${hy - 7} ${ox - 6 + tail * 0.5} ${hy - 12} ${ox + tail} ${hy - 13.5}C${ox + 6 + tail * 0.5} ${hy - 12} ${ox + 12} ${hy - 7} ${ox + 10} ${hy + 4}Q${ox} ${hy + 12} ${ox - 10} ${hy + 4}Z`, C.hood);
-  g.save(); g.globalAlpha *= 0.5; g.fillStyle = C.capeD; g.fill(new Path2D(`M${ox - 10} ${hy + 3.6}Q${ox - 11.2} ${hy - 4} ${ox - 7} ${hy - 8}Q${ox - 8.6} ${hy + 2} ${ox - 3} ${hy + 7}Q${ox - 7} ${hy + 7} ${ox - 10} ${hy + 3.6}Z`)); g.restore(); // creux à l'ombre
-  stroke(g, `M${ox + tail * 0.9} ${hy - 12.4}Q${ox + 5 + tail * 0.3} ${hy - 10} ${ox + 8.6} ${hy - 4}`, "#e98a5e", 0.8); g.save(); g.setLineDash([1.2, 1.4]); stroke(g, `M${ox + tail} ${hy - 12.6}Q${ox + tail * 0.4} ${hy - 9.5} ${ox + fx * 3} ${hy - 7.6}`, "#f2cf8a", 0.55); g.restore(); { const x = ox + tail, y = hy - 13.2; stroke(g, `M${x} ${y}q${-fx * 2 + wx * 0.1} 1.600 ${-fx * 2.4 + wx * 0.15} 3.800`, "#c79a62", 0.6); shape(g, ell(x - fx * 2.4 + wx * 0.15, y + 4.3, 1.1, 1.3), "#59b3a6", 0.6); } // perle au bout
-  if (back) { stroke(g, `M${ox + tail} ${hy - 12}Q${ox + 1.5} ${hy - 2} ${ox} ${hy + 7}`, C.cape, 1.3); }
+  // tête : capuche ronde, masque de bois pâle fendu d'un trait, deux rameaux en guise de cornes
+  const hy = -40 + bob * 1.15, ox = fx * 1.6, mx = ox + fx * 3, ew = 8.7 - Math.abs(fx) * 1.3, tip = wx * 0.12;
+  const horn = (q, c) => { const x = ox + q * (6 - Math.abs(fx) * 1.4), y = hy - 6.5; for (const [w, k] of [[3.6, edge(c)], [2.5, c]]) stroke(g, `M${x} ${y}Q${x + q * 6} ${y - 3} ${x + q * 6.4 + tip} ${y - 12}M${x + q * 5.2} ${y - 5.4}Q${x + q * 9.6} ${y - 6.4} ${x + q * 11 + tip} ${y - 9.6}`, k, w); };
+  horn(fx > 0 ? 1 : -1, back ? C.maskD : C.maskD); shape(g, `M${ox - 10.4} ${hy + 1}Q${ox - 10.6} ${hy - 10.6} ${ox - fx * 2} ${hy - 11.4}Q${ox + 10.6} ${hy - 10.6} ${ox + 10.4} ${hy + 1}Q${ox + 8.6} ${hy + 9.6} ${ox} ${hy + 10.4}Q${ox - 8.6} ${hy + 9.6} ${ox - 10.4} ${hy + 1}Z`, back ? C.cape : C.capeD, 1.2);
+  if (back) { stroke(g, `M${ox} ${hy - 10}Q${ox + 1.4} ${hy} ${ox} ${hy + 9}`, C.capeD, 1.1); stroke(g, `M${ox - 7.6} ${hy + 7}Q${ox} ${hy + 11.6} ${ox + 7.6} ${hy + 7}`, C.lining, 0.9); }
   else {
-    const cx = ox + fx * 4.6, cy = hy + 0.6 + fy * 1.6, ew = 4.3 + 3.2 * front, eh = 7.3;
-    stroke(g, ell(cx, cy, ew + 1.1, eh + 1), edge(C.hood), 2.6); stroke(g, ell(cx, cy, ew + 1.1, eh + 1), "#e0a05e", 1.6); g.save(); g.setLineDash([0.1, 2.3]); stroke(g, ell(cx, cy, ew + 1.1, eh + 1), "#7a2f22", 0.8); g.restore();
-    shape(g, ell(cx, cy, ew, eh), "#241815", 1.3);
-    g.save(); g.clip(ell(cx, cy, ew - 0.5, eh - 0.6));
-    g.fillStyle = C.cape; g.fill(new Path2D(`M${cx - 9} ${cy + 2.2}Q${cx + fx * 2} ${cy + 0.6} ${cx + 9} ${cy + 2.2}V${cy + 10}H${cx - 9}Z`)); stroke(g, `M${cx - 7} ${cy + 4.4}Q${cx} ${cy + 3.4} ${cx + 7} ${cy + 4.8}`, C.capeD, 0.9); stroke(g, `M${cx - 7} ${cy + 2.4}Q${cx + fx * 2} ${cy + 0.9} ${cx + 7} ${cy + 2.4}`, "#e98a5e", 0.6); stroke(g, `M${cx - 6} ${cy + 6}Q${cx} ${cy + 5} ${cx + 6} ${cy + 6.2}`, C.capeD, 0.6); { g.fillStyle = "#4a2c22"; g.fill(new Path2D(`M${cx - 7} ${cy - 3.4}Q${cx + fx * 2} ${cy - 5} ${cx + 7} ${cy - 3.4}V${cy + 1.4}H${cx - 7}Z`)); } // un peu de peau dans l'ombre
-    const blink = t % 3.4 < 0.11 || o.fall > 0.6, gap = 1.1 + 1.9 * front;
+    const cy = hy + 0.4 + fy * 0.8, L = mx - ew, Q = mx + ew, m = new Path2D(`M${mx} ${cy - 10.4}C${mx + ew * 0.8} ${cy - 10.6} ${Q + 0.6} ${cy - 5} ${Q} ${cy + 0.6}C${Q - 0.4} ${cy + 5.6} ${mx + ew * 0.42} ${cy + 9.4} ${mx + fx} ${cy + 11}C${mx - ew * 0.42} ${cy + 9.4} ${L + 0.4} ${cy + 5.6} ${L} ${cy + 0.6}C${L - 0.6} ${cy - 5} ${mx - ew * 0.8} ${cy - 10.6} ${mx} ${cy - 10.4}Z`);
+    shape(g, m, C.mask, 1.1); g.save(); g.clip(m); g.globalAlpha *= 0.7; g.fillStyle = C.maskD; g.fill(new Path2D(`M${L - 2} ${cy - 11}Q${L + 4.4} ${cy + 2} ${mx + 1} ${cy + 12}L${L - 3} ${cy + 12}Z`)); g.restore();
+    const blink = t % 3.7 < 0.11 || o.fall > 0.6, gap = ew * (0.3 + 0.14 * front);
     for (const q of [-1, 1]) {
-      if (front < 0.12 && q * fx < 0) continue;
-      const x = cx + fx * 1.2 + q * gap, y = cy - 0.4;
-      if (blink || o.win) stroke(g, o.win ? `M${x - 1.2} ${y + 0.5}Q${x} ${y - 1.4} ${x + 1.2} ${y + 0.5}` : `M${x - 1.1} ${y}H${x + 1.1}`, "#ffe9b8", 1);
-      else { g.save(); g.globalAlpha *= 0.35; g.fillStyle = "#ffd98a"; g.fill(ell(x, y, 2.6, 2.8)); g.restore(); g.fillStyle = "#fff3cf"; g.fill(ell(x, y, 1.15, 1.5)); }
+      const x = mx + fx * 2.3 + q * gap, y = cy + 1; if (front < 0.12 && q * fx < 0 && Math.abs(fx) > 0.9) continue;
+      if (blink || o.win) stroke(g, o.win ? `M${x - 2} ${y + 1.2}Q${x} ${y - 2.6} ${x + 2} ${y + 1.2}` : `M${x - 1.9} ${y}H${x + 1.9}`, C.limb, 1.4);
+      else { g.fillStyle = C.limb; g.fill(new Path2D(`M${x - q * 1.7} ${y - 4.4}Q${x + q * 3.2} ${y - 3.4} ${x + q * 2.5} ${y + 1.6}Q${x + q * 1.4} ${y + 4.4} ${x - q * 0.8} ${y + 3.6}Q${x - q * 2.7} ${y + 1} ${x - q * 1.7} ${y - 4.4}Z`)); g.fillStyle = "#ffe6ae"; g.fill(ell(x + 0.7, y - 1.2, 0.75, 1)); }
     }
-    g.restore();
+    stroke(g, `M${mx + fx * 1.6} ${cy - 10}L${mx + fx * 2 - 0.8} ${cy - 7.4}L${mx + fx * 2 + 0.6} ${cy - 5}`, C.mark, 1.2); // la fente
+    g.save(); g.globalAlpha *= 0.8; for (const q of [-1, 1]) if (front > 0.12 || q * fx > 0) stroke(g, `M${mx + fx * 2 + q * gap * 1.05} ${cy + 6}l${-q * 0.7} 2`, C.mark, 1.1); g.restore();
   }
+  horn(fx > 0 ? -1 : 1, C.mask);
   if (back) tree();
   if (!behind(off)) armL();
   if (!behind(hand)) armR();

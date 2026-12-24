@@ -78,12 +78,13 @@ void main(){
       else if(Z==2){float s=smoothstep(.55,.6,fract((q.x+q.y*.6)*.035+vn(q*.05)*.4));g=mix(g,mix(C[7],vec3(1),.35+.3*s),k*.85);}
       else g=mix(g,C[2],k*(.42+.08*sin(t*2.))*(1.15-d*.6));
     }
-    float sh=0.; // longues ombres du soleil bas
-    for(int i=0;i<nw;i++){vec2 d=vec2(.86,-.52),m=(wa[i].xy-p)/d,n=(wa[i].xy+wa[i].zw-p)/d,lo=min(m,n),hi=max(m,n);float u=max(max(lo.x,lo.y),0.),v=min(min(hi.x,hi.y),52.);sh=max(sh,smoothstep(0.,9.,v-u)*(1.-u/52.*.6));}
-    g=mix(g,C[5],sh*.5);
+    float sh=0.,ao=0.; // longues ombres du soleil bas, et pénombre au pied des pierres
+    for(int i=0;i<nw;i++){vec2 d=vec2(.86,-.52),m=(wa[i].xy-p)/d,n=(wa[i].xy+wa[i].zw-p)/d,lo=min(m,n),hi=max(m,n);float u=max(max(lo.x,lo.y),0.),v=min(min(hi.x,hi.y),52.);sh=max(sh,smoothstep(0.,9.,v-u)*(1.-u/52.*.6));if(wa[i].z>0.)ao=max(ao,smoothstep(17.,-3.,box(p,wa[i].xy+wa[i].zw*.5,wa[i].zw*.5-3.)+(vn(w*.11)-.5)*11.));}
+    g=mix(g,C[5],sh*.5*(.85+.3*vn(w*.07)));g=mix(g,C[5]*.75,ao*.42);
     g=mix(g,C[5],smoothstep(-26.,0.,sd)*.16);g=mix(g,C[2],smoothstep(-5.,-.5,sd)*.5); // bord éclairé
     c=mix(c,g,a);
   }
+  float lu=dot(c,vec3(.3,.59,.11));c=mix(c,c*C[5]*1.75,.3+.22*(1.-smoothstep(.0,.75,lu)))*1.04; // tout baisse d'un ton : les masques clairs ressortent
   c+=(h1(gl_FragCoord.xy+fract(t))-.5)*.012;
   o=vec4(c,1);
 }`;
@@ -98,8 +99,14 @@ void main(){
   float m=mist*smoothstep(.45,.95,fbm(vec2(p.x*.006-t*.05,p.y*.012+t*.01)));
   vec4 c=vec4(C[2]*r*.42,r*.10);
   c=c*(1.-m)+vec4(C[1]*m,m);
+  // le bord de l'écran s'assombrit, et des herbes floues passent tout devant
+  vec3 ink=C[5]*C[5]*.32;float vg=smoothstep(.42,1.02,length((u-vec2(.5,.47))*vec2(1.,1.12))*1.42)*.78;
+  float si=abs(u.x-.5)*2.,X=u.x*R.x/R.y*46.,gr=0.;
+  for(int i=0;i<2;i++){float n=float(i),z=X*(1.+n*.6)+n*5.3,b=floor(z),q=fract(z)-.5,hh=h1(vec2(b,n+2.)),hi=(.012+.10*pow(si,2.6))*(.45+hh),y=(1.-u.y)/hi,le=(hh-.5)*.9+sin(t*.8+b)*.07;gr=max(gr,smoothstep(.2,-.06,abs(q-le*y*y)-.3*(1.-y))*step(y,1.));}
+  float tp=u.y/((.02+.075*pow(si,3.))*(.6+.8*vn(vec2(X*.8,9.))));gr=max(gr,smoothstep(1.05,.6,tp));
+  vg=max(vg,gr*.93);c=c*(1.-vg)+vec4(ink*vg,vg);
   float g=hurt*smoothstep(.55,1.05,length((u-.5)*vec2(1.25,1.15))*1.5);c=c*(1.-g*.6)+vec4(.78,.22,.17,1)*g*.6;
-  c=c*(1.-veil)+vec4(mix(C[1],vec3(1),.4),1)*veil;
+  c=c*(1.-veil)+vec4(C[5]*.22,1)*veil;
   o=c;
 }`;
 const PV = `#version 300 es

@@ -32,7 +32,7 @@ export const SCENES = [
   },
   {
     ground: 2, zone: 2, rays: 0.3, mist: 0.42,
-    sky: ["#b9c8e4", "#f3eef4", "#fffaf2", "#f8f7fc", "#cbd6ec", "#8595c2", "#8f9cbf", "#b0bedd"],
+    sky: ["#b9c8e4", "#f3eef4", "#fffaf2", "#dfe4f3", "#aebbdc", "#6f7fb0", "#8f9cbf", "#b0bedd"],
     ink: "#313a63", body: "#6d7cab", bodyD: "#4c5a88", mask: "#ffffff", accent: "#c2447a", stone: ["#e6ecf9", "#93a4cd", "#6c7db0"], dust: "#ffffff", burst: ["#ffffff", "#c9d6f2", "#e7a9c4"],
     ambient(emit, dt) {
       if (R() < dt * 42) emit({ x: -80 + R() * 400, y: -40 + R() * 500, vx: 34 + R() * 34, vy: 42 + R() * 40, life: 3.4, size: 1.2 + R() * 2.2, color: "#ffffff", alpha: 0.95, shape: SHAPE.dot, sway: 22, rot: R() * 6 });
@@ -72,36 +72,81 @@ export const SCENES = [
 
 const wind = (t, k = 0) => Math.sin(t * 1.7 + k) * 0.6 + Math.sin(t * 3.1 + k * 2) * 0.4;
 
-/** Un bloc de décor, avec sa face avant et ce qui pousse dessus. */
+// ---------- obstacles ----------
+/** Hasard toujours pareil pour un même lieu : un rocher garde sa forme. */
+const dice = (n) => () => { n = (Math.imul(n ^ (n >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((n ^ (n >>> 13)) >>> 0) / 4294967296; };
+const poly = (P, close = true) => { const p = new Path2D(); P.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); if (close) p.closePath(); return p; };
+const veil = (g, x, y, rx, ry, c, a) => { g.save(); g.translate(x, y); g.scale(rx, ry); const l = g.createRadialGradient(0, 0, 0.2, 0, 0, 1); l.addColorStop(0, c); l.addColorStop(1, `${c}00`); g.globalAlpha = a; g.fillStyle = l; g.fillRect(-1, -1, 2, 2); g.restore(); };
+/** Un rocher à facettes, posé en (c, base) : soleil en haut à droite, pied fondu dans le sol. */
+function rock(g, W, c, base, a, h, r, sharp = 0) {
+  const [top, face, dark] = W.stone, j = (k) => (r() - 0.5) * k, T = sharp ? 0.1 : 0.34;
+  const P = [[-a, 1], [-a * 1.04 + j(a * 0.1), -h * 0.36 + j(4)], [-a * (0.8 - sharp * 0.25) + j(a * 0.16), -h * 0.74 + j(4)], [-a * T + j(a * 0.24), -h], [a * T + j(a * 0.24), -h * (0.97 - r() * 0.1)], [a * (0.82 - sharp * 0.25) + j(a * 0.14), -h * 0.7 + j(4)], [a * 1.04 + j(a * 0.1), -h * 0.32 + j(4)], [a, 1], [a * 0.4, 4], [-a * 0.45, 4]].map(([x, y]) => [c + x, base + y]);
+  const l = g.createLinearGradient(0, base - h, 0, base + 3); l.addColorStop(0, face); l.addColorStop(0.62, dark); l.addColorStop(1, W.sky[4]); g.lineJoin = "round"; g.fillStyle = g.strokeStyle = l; g.lineWidth = 3; g.fill(poly(P)); g.stroke(poly(P));
+  const m = [c - a * 0.3 + j(a * 0.3), base - h * 0.5], q = [c + a * 0.42 + j(a * 0.2), base - h * 0.55]; g.save(); g.clip(poly(P));
+  g.globalAlpha = 0.85; g.fillStyle = top; g.fill(poly([P[2], P[3], P[4], P[5], q, m])); g.globalAlpha = 0.5; g.fillStyle = face; g.fill(poly([q, P[5], P[6], P[7], P[8]])); g.globalAlpha = 0.5; g.fillStyle = W.sky[5]; g.fill(poly([P[0], P[1], P[2], m, P[9]]));
+  g.globalAlpha = 0.45; g.strokeStyle = W.sky[5]; g.lineWidth = 1.1; g.stroke(poly([m, [m[0] + a * 0.16, base - h * 0.3], [m[0] - a * 0.02, base - h * 0.12]], false)); g.stroke(poly([q, [q[0] - a * 0.1, base - h * 0.32]], false)); g.restore();
+  g.save(); g.globalAlpha = a < 7 ? 0.35 : 0.9; g.strokeStyle = W.sky[2]; g.lineWidth = a < 7 ? 0.8 : 1.3; g.stroke(poly([P[3], P[4], P[5], P[6]], false)); g.restore();
+}
+/** Une pierre taillée d'un mur en ruine, plus ou moins cassée. */
+function hewn(g, W, x0, x1, back, base, h, r, glyph) {
+  const [top, face, dark] = W.stone, a = r() * 5, b = r() * 5, l = g.createLinearGradient(0, base - h, 0, base + 2); l.addColorStop(0, face); l.addColorStop(0.7, dark); l.addColorStop(1, W.sky[4]);
+  const F = poly([[x0, base + 1], [x0 + 0.5, base - h + a], [(x0 + x1) / 2, base - h + (a + b) / 2 + r() * 2], [x1 - 0.5, base - h + b], [x1, base + 1]]); g.lineJoin = "round"; g.fillStyle = g.strokeStyle = l; g.lineWidth = 1.5; g.fill(F); g.stroke(F);
+  const U = poly([[x0 + 0.5, base - h + a], [x0 + 2.5, back - h + b], [x1 - 1.5, back - h + a], [x1 - 0.5, base - h + b], [(x0 + x1) / 2, base - h + (a + b) / 2 + 1]]); g.fillStyle = g.strokeStyle = top; g.fill(U); g.stroke(U);
+  g.save(); g.globalAlpha = 0.5; g.strokeStyle = W.sky[5]; g.lineWidth = 1.2; g.stroke(poly([[x0, base], [x0 + 0.5, base - h + a]], false)); if (glyph) { const c = (x0 + x1) / 2, y = base - h * 0.5; g.stroke(ell(c, y, 3.6, 3.6)); g.stroke(poly([[c, y - 6], [c, y + 6]], false)); } else g.stroke(poly([[x0 + 5, base - h + 7], [x0 + 9, base - h + 13], [x0 + 6, base - h + 18]], false)); g.restore();
+  g.save(); g.globalAlpha = 0.8; g.strokeStyle = W.sky[2]; g.lineWidth = 1.1; g.stroke(poly([[x1 - 1.5, back - h + a], [x1 - 0.5, base - h + b]], false)); g.restore();
+}
+/** Touffe, éclat, corail, racine : ce qui pousse au pied des pierres et par terre. */
+function tuft(g, W, k, x, y, s, r) {
+  if (k === 0 || k === 3 || k === 4 && r() < 0.35) { const c = k === 3 ? ["#4d6a62", "#7f9a86", "#a9bfa0"] : [W.sky[5], W.bodyD, W.stone[1]]; for (let i = 0; i < 6; i++) { const a = (i / 5 - 0.5) * 1.7 + (r() - 0.5) * 0.3, l = s * (8 + r() * 6); stroke(g, `M${x + i - 2.5} ${y}Q${x + i - 2.5 + Math.sin(a) * l * 0.35} ${y - l * 0.7} ${x + Math.sin(a) * l} ${y - Math.cos(a) * l}`, c[i % 3], 1.3); } }
+  else if (k === 1) for (let i = 0; i < 4; i++) { const a = (i / 3 - 0.5) * 1.5, l = s * (9 + r() * 8), X = x + Math.sin(a) * l, Y = y - Math.cos(a) * l, c = i % 2 ? "#d98a70" : "#4f9484"; stroke(g, `M${x} ${y}Q${x} ${y - l * 0.5} ${X} ${Y}M${(x + X) / 2} ${(y + Y) / 2}l${3 * s} ${-4 * s}`, c, 2.2); g.fillStyle = c; g.fill(ell(X, Y, 1.7, 1.7)); }
+  else if (k === 2) for (const [q, l] of [[-4, 9], [0, 15], [4, 8]]) { shape(g, `M${x + q * s - 2.6} ${y}L${x + q * s * 1.6} ${y - l * s}L${x + q * s + 2.6} ${y}Z`, W.stone[1], 0); stroke(g, `M${x + q * s * 1.6} ${y - l * s}L${x + q * s + 2} ${y - 1}`, "#ffffff", 1); }
+  else if (k === 5) for (let i = 0; i < 3; i++) { const a = (i - 1) * 0.7 + (r() - 0.5) * 0.4, l = s * (9 + r() * 9); stroke(g, `M${x + i * 3 - 3} ${y}Q${x + Math.sin(a) * l * 0.2} ${y - l * 0.8} ${x + Math.sin(a) * l + 3} ${y - Math.cos(a) * l}`, W.bodyD, 2.2); veil(g, x + Math.sin(a) * l + 3, y - Math.cos(a) * l, 5, 5, "#ffb04e", 0.7); }
+  else for (let i = 0; i < 2; i++) rock(g, W, x + i * 7 - 3, y + i, 3.5 + r() * 2, 5 + r() * 4, r);
+}
+const BASE = ["#f3dcb8", "#6fa79c", "#ffffff", "#73907f", "#d9c3ae", "#8a4e4e"], images = new Map(); // ce qui s'amasse au pied ; et les obstacles déjà dessinés
+const MX = 34, MT = 64, MB = 24;
+function build(g, w, W, k, r) {
+  const { x, y } = w, X = x + w.w, Y = y + w.h, ruin = k === 1 || k === 4, cut = (l, n) => { const v = Array.from({ length: n }, () => 0.7 + r() * 0.6), s = v.reduce((a, b) => a + b, 0); let q = 0; return v.map((o) => [q, (q += (o / s) * l)]); };
+  veil(g, x + w.w / 2, Y - 2, w.w / 2 + 28, 19, BASE[k], 0.75);
+  if (ruin) for (const [a, b] of cut(w.h, Math.max(1, Math.round(w.h / 34)))) for (const [u, v] of cut(w.w, Math.max(1, Math.round(w.w / 26)))) hewn(g, W, x + u, x + v, y + a, y + b, 24 + r() * (r() < 0.35 ? 26 : 9), r, r() < 0.3);
+  else if (w.w >= 56 && w.h >= 56) { rock(g, W, x + w.w * 0.3, y + w.h * 0.55, w.w * 0.32, w.h * 0.6 + 14, r, k === 5); rock(g, W, x + w.w * 0.58, Y - 4, w.w * 0.45, w.h + 15, r, k === 5); rock(g, W, x + w.w * 0.2, Y, w.w * 0.22, 26, r); }
+  else for (const [a, b] of cut(w.h, Math.max(1, Math.round(w.h / 36)))) for (const [u, v] of cut(w.w, Math.max(1, Math.round(w.w / 34)))) rock(g, W, x + (u + v) / 2, y + b, (v - u) / 2 + 2.5, b - a + 13 + r() * 16, r, k === 5);
+  if (k === 2) { g.save(); g.globalCompositeOperation = "source-atop"; const l = g.createLinearGradient(0, y - 30, 0, y + 4); l.addColorStop(0, "#ffffff"); l.addColorStop(0.55, "#ffffffcc"); l.addColorStop(1, "#ffffff00"); g.fillStyle = l; g.fillRect(x - MX, y - MT, w.w + 2 * MX, MT + 6); g.restore(); }
+  if (k === 3 || k === 1) { g.save(); g.globalCompositeOperation = "source-atop"; for (let i = 0; i < w.w / 9; i++) veil(g, x + r() * w.w, y - 14 + r() * (w.h + 8), 8 + r() * 8, 4 + r() * 4, k === 3 ? "#7f9f7c" : "#5fa08f", 0.75); g.restore(); } // mousse, algues
+  g.save(); g.globalCompositeOperation = "source-atop"; const l = g.createLinearGradient(0, Y - 15, 0, Y + 3); l.addColorStop(0, `${BASE[k]}00`); l.addColorStop(1, `${BASE[k]}cc`); g.fillStyle = l; g.fillRect(x - MX, Y - 16, w.w + 2 * MX, 40); g.restore(); // le pied prend la couleur du sol
+  for (let i = 0; i < 2 + w.w / 26; i++) veil(g, x + r() * w.w, Y + 1 + r() * 3, 13 + r() * 12, 4.5 + r() * 3, BASE[k], 0.95); veil(g, x - 2, Y - 5, 12, 12, BASE[k], 0.8); // amas poussés par le vent
+  for (let i = 0; i < 3; i++) { const q = r() < 0.5 ? x - 3 - r() * 10 : X + 3 + r() * 10; rock(g, W, q, Y - 4 + r() * 9, 2.5 + r() * 3.5, 4 + r() * 6, r); }
+  tuft(g, W, k, x + 2 + r() * 8, Y + 3, 0.8 + r() * 0.4, r); if (w.w > 40) tuft(g, W, k, X - 4 - r() * 14, Y + 4, 0.7 + r() * 0.5, r);
+}
+/** L'image d'un obstacle, faite une fois puis gardée. */
+function kept(g, key, x, y, w, h, paint) {
+  const m = g.getTransform(), q = Math.min(3, Math.ceil(Math.hypot(m.a, m.b) * 2) / 2); let c = images.get(key);
+  if (!c || c.q !== q) { c = document.createElement("canvas"); c.q = q; c.width = Math.ceil(w * q); c.height = Math.ceil(h * q); const o = c.getContext("2d"); o.setTransform(q, 0, 0, q, -x * q, -y * q); paint(o); if (images.size > 60) images.clear(); images.set(key, c); }
+  g.drawImage(c, x, y, w, h);
+}
+const spot = (x, y, n = 0) => Math.round(x * 31 + (((y % 656) + 656) % 656) * 977 + n * 7919) + 1; // la salle quittée descend de 656 : elle garde ses formes
+/** Un obstacle, et la petite vie qu'il porte (feu, lanterne, ambre). */
 export function drawBlock(g, w, W, k, t) {
-  const [top, face, dark] = W.stone, h = 20, { x, y } = w, r = 6, X = x + w.w, Y = y + w.h, j = ((x * 3 + y * 7) % 5) - 2, small = w.w <= 32 && w.h <= 32;
-  if (k === 0) { g.globalAlpha = 0.9; g.fillStyle = W.sky[3]; g.fill(ell(x + w.w / 2, Y - 1, w.w / 2 + 11, 7)); g.globalAlpha = 1; }
-  if (small && k === 1) { // colonne brisée
-    const c = x + 16; shape(g, `M${c - 12} ${y - 14}V${Y - 5}Q${c} ${Y + 5} ${c + 12} ${Y - 5}V${y - 10 + j}L${c + 3} ${y - 20}L${c - 4} ${y - 12}Z`, face, 1.1); for (const q of [-5, 1, 7]) stroke(g, `M${c + q} ${y - 6}V${Y - 2}`, dark, 1.2);
-  } else {
-    const p = new Path2D(); p.roundRect(x + 1, y - h + 4, w.w - 2, w.h + h - 5, r); g.save(); g.globalAlpha = 0.55; g.strokeStyle = W.ink; g.lineWidth = 2; g.stroke(p); g.restore(); shape(g, p, face, 0);
-    const s = new Path2D(); s.roundRect(x + w.w * 0.62, Y - h, w.w * 0.38 - 1, h - 1, [0, 0, r, 0]); g.globalAlpha = 0.45; g.fillStyle = dark; g.fill(s); g.globalAlpha = 1;
-    const a = new Path2D(); a.roundRect(x + 1, y - h + 1, w.w - 2, w.h, r); shape(g, a, top, 0);
-    g.globalAlpha = 0.5; stroke(g, `M${x + 6} ${Y - h + 5}l5 6l-3 5M${X - 14} ${Y - h + 3}l-4 7`, dark, 1.1); // fissures
-    stroke(g, `M${x + 8} ${y - h + 9}H${X - 9 + j}`, "#ffffff", 1.6); g.globalAlpha = 1;
-  }
-  const c = x + w.w / 2, T = y - h + 6;
-  if (k === 4) { // glyphes et brasero
-    g.globalAlpha = 0.6; for (let q = x + 10; q < X - 8; q += 13) stroke(g, `M${q} ${Y - 14}v8m-3 -5h6`, dark, 1.3); g.globalAlpha = 1;
-    if (j > -1) { const a = wind(t * 2.4, x) * 2, l = g.createRadialGradient(c, T - 14, 2, c, T - 14, 40); l.addColorStop(0, "#ffc56acc"); l.addColorStop(1, "#ffc56a00"); g.fillStyle = l; g.fill(ell(c, T - 14, 40, 40)); shape(g, `M${c - 9} ${T - 6}H${c + 9}L${c + 4} ${T + 5}H${c - 4}Z`, W.stone[2], 0); shape(g, `M${c - 7} ${T - 6}Q${c - 6 + a} ${T - 14} ${c + a * 1.6} ${T - 24}Q${c + 8 + a} ${T - 13} ${c + 7} ${T - 6}Z`, "#ff9a45", 0); shape(g, `M${c - 3.5} ${T - 6}Q${c - 2} ${T - 11} ${c + a} ${T - 16}Q${c + 4} ${T - 10} ${c + 3.5} ${T - 6}Z`, "#fff0b0", 0); }
-  }
-  if (k === 5) for (const [q, u, v] of [[-9, 15, -5], [1, 25, 2], [10, 12, 6]]) { const e = c + q, b = 0.6 + 0.4 * Math.sin(t * 2 + x + q); g.globalAlpha = 0.3 * b; g.fillStyle = "#ffb04e"; g.fill(ell(e, T - u * 0.5, 13, u * 0.7)); g.globalAlpha = 1; shape(g, `M${e - 5} ${T + 5}L${e + v - 2} ${T - u}L${e + v + 2} ${T - u + 3}L${e + 6} ${T + 5}Z`, "#f0a044", 0.8); stroke(g, `M${e - 2} ${T + 2}L${e + v - 1} ${T - u + 4}`, "#ffe2a0", 1.2); } // cristaux d'ambre
-  if (k === 0 && j > -1) { // mât et étoffe au vent
-    stroke(g, `M${c} ${T + 4}V${T - 34}`, W.ink, 1.8); const a = wind(t, x) * 4, b = wind(t + 0.6, x) * 6;
-    shape(g, `M${c} ${T - 34}Q${c + 14} ${T - 37 + a} ${c + 30} ${T - 31 + b}L${c + 26} ${T - 24 + b}Q${c + 13} ${T - 27 + a} ${c} ${T - 21}Z`, "#c8553d", 0); stroke(g, `M${c + 4} ${T - 29}Q${c + 14} ${T - 32 + a} ${c + 25} ${T - 27 + b}`, "#f6c98a", 1.1);
-  }
-  if (k === 1) for (let i = 0; i < (small ? 2 : 4); i++) { const q = x + 6 + i * (w.w - 12) / (small ? 1 : 3), a = wind(t * 0.8, i + x) * 6; stroke(g, `M${q} ${Y - 2}Q${q + a * 0.3} ${Y - 14} ${q + a} ${Y - 24 - (i % 2) * 7}`, i % 2 ? "#e79a7e" : "#5fa08f", 3); }
-  if (k === 2) { shape(g, `M${x} ${Y - h + 1}V${y - h + 4}Q${x} ${y - h - 5} ${x + 8} ${y - h - 4}H${X - 8}Q${X} ${y - h - 5} ${X} ${y - h + 4}V${Y - h + 1}q${-w.w / 8} 7 ${-w.w / 4} 0t${-w.w / 4} 0t${-w.w / 4} 0t${-w.w / 4} 0Z`, "#ffffff", 0); }
-  if (k === 3) { // mousse et lanterne de pierre
-    g.globalAlpha = 0.8; g.fillStyle = "#7f9a86"; for (let q = x + 5; q < X - 4; q += 9) g.fill(ell(q, Y - h + 1, 6, 3 + (q % 3))); g.globalAlpha = 1;
-    const a = wind(t * 0.7, x); shape(g, `M${c - 4} ${T + 5}L${c - 3} ${T - 6}H${c + 3}L${c + 4} ${T + 5}Z`, W.stone[2], 0); const l = g.createRadialGradient(c, T - 13, 2, c, T - 13, 34 + a * 3); l.addColorStop(0, "#ffd98ecc"); l.addColorStop(1, "#ffd98e00"); g.fillStyle = l; g.fill(ell(c, T - 13, 38, 38));
-    shape(g, new Path2D(`M${c - 7} ${T - 20}H${c + 7}L${c + 5} ${T - 6}H${c - 5}Z`), "#ffe2a4", 1); shape(g, `M${c - 11} ${T - 19}Q${c} ${T - 25} ${c} ${T - 28}Q${c} ${T - 25} ${c + 11} ${T - 19}Z`, W.stone[2], 1);
-  }
+  const n = spot(w.x, w.y, w.w), c = w.x + w.w / 2, T = w.y - 16, live = n % 3 > 0;
+  kept(g, `${k}|${n}|${w.h}`, w.x - MX, w.y - MT, w.w + 2 * MX, w.h + MT + MB, (o) => build(o, w, W, k, dice(n)));
+  if (k === 4 && live) { const a = wind(t * 2.4, w.x) * 2; veil(g, c, T - 10, 44, 44, "#ffc56a", 0.7); shape(g, `M${c - 9} ${T - 3}H${c + 9}L${c + 4} ${T + 8}H${c - 4}Z`, W.bodyD, 0); shape(g, `M${c - 7} ${T - 3}Q${c - 6 + a} ${T - 11} ${c + a * 1.6} ${T - 21}Q${c + 8 + a} ${T - 10} ${c + 7} ${T - 3}Z`, "#ff9a45", 0); shape(g, `M${c - 3.5} ${T - 3}Q${c - 2} ${T - 8} ${c + a} ${T - 13}Q${c + 4} ${T - 7} ${c + 3.5} ${T - 3}Z`, "#fff0b0", 0); }
+  if (k === 3 && live) { const a = wind(t * 0.7, w.x) * 3; stroke(g, `M${c - 12} ${T + 12}Q${c - 14} ${T - 26} ${c + 4} ${T - 28}`, W.bodyD, 2.6); stroke(g, `M${c + 4} ${T - 28}L${c + 4 + a * 0.4} ${T - 22}`, W.bodyD, 1); veil(g, c + 4 + a, T - 14, 40, 40, "#ffd98e", 0.75); shape(g, ell(c + 4 + a * 0.6, T - 15, 6, 7.5), "#ffe2a4", 1); stroke(g, `M${c + a * 0.6} ${T - 20}h8M${c + a * 0.6} ${T - 10}h8`, W.bodyD, 1.6); }
+  if (k === 5 && live) for (const [q, u, v] of [[-8, 14, -4], [1, 22, 2], [9, 11, 5]]) { const e = c + q, b = 0.6 + 0.4 * Math.sin(t * 2 + w.x + q); veil(g, e, T - u * 0.3, 15, u * 0.9, "#ffb04e", 0.5 * b); shape(g, `M${e - 4} ${T + 9}L${e + v - 1.5} ${T - u + 4}L${e + v + 1.5} ${T - u + 6}L${e + 5} ${T + 9}Z`, "#e8923a", 0.8); stroke(g, `M${e} ${T + 5}L${e + v} ${T - u + 8}`, "#ffe2a0", 1.2); }
+}
+/** Ce qui traîne au sol d'une salle, sans gêner : touffes, cailloux. */
+export function drawLitter(g, W, k, x, y, n) { kept(g, `s${k}|${n % 9}`, x - 16, y - 24, 32, 32, (o) => { const r = dice(n % 9 + 3); veil(o, x, y, 13, 5, BASE[k], 0.5); if (n % 3) tuft(o, W, k, x, y, 0.65 + r() * 0.4, r); else for (let i = 0; i < 3; i++) rock(o, W, x - 7 + i * 6 + r() * 3, y + r() * 4 - 2, 2 + r() * 2.6, 3 + r() * 4, r); }); }
+/** Une jarre à casser. */
+export function drawPot(g, W, o, t) {
+  const { x, y } = o, a = Math.sin(t * 2 + x) * 0.6; veil(g, x, y + 7, 15, 6, W.sky[5], 0.6); veil(g, x, y - 4, 20, 20, "#ffe2a0", 0.28 + a * 0.08);
+  shape(g, `M${x - 5} ${y - 12}Q${x - 12} ${y - 6} ${x - 9} ${y + 3}Q${x - 6} ${y + 8} ${x} ${y + 8}T${x + 9} ${y + 3}Q${x + 12} ${y - 6} ${x + 5} ${y - 12}Z`, W.bodyD, 1.2); shape(g, `M${x + 1} ${y - 11}Q${x + 10} ${y - 6} ${x + 7.5} ${y + 2}Q${x + 5} ${y + 6} ${x + 1} ${y + 7}Q${x + 5} ${y - 2} ${x + 1} ${y - 11}Z`, W.body, 0); shape(g, ell(x, y - 12.5, 6.5, 2.4), W.body, 1);
+  stroke(g, `M${x - 8} ${y - 3}Q${x} ${y} ${x + 8} ${y - 3}`, W.mask, 1.1); for (const q of [-3, 3]) { g.fillStyle = "#ffe2a0"; g.fill(ell(x + q, y + 2.4, 1.1, 1.9)); }
+}
+/** L'autel d'un sanctuaire : un jeune arbre pâle dans un cercle de pierres. */
+export function drawAltar(g, W, o, t) {
+  const { x, y } = o, b = o.used ? 0.25 : 1, r = dice(11); veil(g, x, y - 26, 90, 80, "#ffe9b4", 0.55 * b); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; if (Math.sin(a) < 0.25) rock(g, W, x + Math.cos(a) * 34, y + Math.sin(a) * 15, 5 + r() * 2.5, 9 + r() * 7, r); }
+  const s = Math.sin(t * 1.3) * 1.2, d = `M${x - 1} ${y + 4}Q${x - 5} ${y - 22} ${x + s * 0.4} ${y - 40}M${x - 3} ${y - 14}Q${x - 16} ${y - 24} ${x - 21 + s} ${y - 40}M${x - 2} ${y - 24}Q${x + 12} ${y - 32} ${x + 18 + s} ${y - 48}M${x - 1} ${y + 3}Q${x - 9} ${y + 4} ${x - 15} ${y + 8}M${x} ${y + 3}Q${x + 8} ${y + 3} ${x + 14} ${y + 8}`; stroke(g, d, W.ink, 6); stroke(g, d, "#efe4cd", 3.6);
+  for (let i = 0; i < 15; i++) { const [u, v] = [[0, -42], [-20, -42], [17, -49]][i % 3], a = i * 2.4, q = 4 + (i % 4) * 3; g.save(); g.translate(x + u + s + Math.cos(a) * q, y + v + Math.sin(a) * q * 0.8); g.rotate(a + s * 0.2); shape(g, "M0 0Q4 -4.500 10 0Q4 4.500 0 0Z", o.used ? W.stone[1] : i % 2 ? "#f7d37e" : "#ffeeb8", 0.8); g.restore(); }
+  for (let i = 9; i--;) { const a = (i / 9) * TAU + 0.3; if (Math.sin(a) >= 0.25) rock(g, W, x + Math.cos(a) * 34, y + Math.sin(a) * 15, 5 + r() * 2.5, 9 + r() * 6, r); }
 }
 
 /** La porte : deux pierres levées, fermées par des branches qui se retirent quand la salle est finie. open : 0 à 1. */
@@ -160,6 +205,19 @@ const KIND = {
     for (const q of [-1, 1]) shape(g, `M${q * 27 - 8} ${-22 - s * q}L${q * 27 - 5} ${-31 - s * q}L${q * 27 + 6} ${-30 - s * q}L${q * 27 + 8} ${-17 - s * q}L${q * 27} ${-10 - s * q}Z`, b, 1.2);
     const h = m.dir * 4; feature(g, W, k, h, -57 + s * 0.6, 1.3, t); shape(g, `M${h - 9} ${-46 + s * 0.6}L${h - 8} ${-57 + s * 0.6}H${h + 8}L${h + 9} ${-46 + s * 0.6}Q${h} ${-41 + s * 0.6} ${h - 9} ${-46 + s * 0.6}Z`, a, 1.2);
     for (const q of [-4, 4]) eye(g, h + q + m.dir, -50 + s * 0.6, 1.7, f.act ? W.accent : W.ink);
+  },
+  meduse(g, f, m, W, k, t) { // une cloche de verre ; avant sa décharge, elle blanchit
+    const p = Math.sin(t * 3 + f.ph), y = -20 + p * 2.5, hot = f.act === "decharge"; for (let i = -2; i < 3; i++) stroke(g, `M${i * 3.6} ${y + 6}q${Math.sin(t * 3 + i) * 5} 9 ${Math.sin(t * 3 + i - 1) * 6} 19`, i % 2 ? "#f0b49b" : W.mask, 1.6);
+    if (hot) { g.save(); g.globalAlpha *= 0.4 + 0.3 * Math.sin(t * 40); g.fillStyle = "#fff"; g.fill(ell(0, y, 22, 20)); g.restore(); } shape(g, `M-13 ${y + 6}Q-15 ${y - 13} 0 ${y - 14}Q15 ${y - 13} 13 ${y + 6}Q9 ${y + 2 + p} 5 ${y + 7}T-4 ${y + 7}T-13 ${y + 6}Z`, hot ? "#eafff6" : W.body, 1.2); shape(g, `M-7 ${y - 1}Q0 ${y - 9} 7 ${y - 1}Q5 ${y + 5} 0 ${y + 5}T-7 ${y - 1}Z`, W.mask, 0.8); for (const q of [-2.6, 2.6]) { g.fillStyle = W.ink; g.fill(ell(q, y, 1.1, 2)); }
+  },
+  loup(g, f, m, W, k, t) { // échine basse, masque pâle ; il s'aplatit avant de bondir
+    const d = m.dir, s = Math.sin(t * 13 + f.ph) * 3, c = f.act === "prepare" ? 4 : 0; g.save(); g.scale(d, 1); for (const [x, q] of [[-10, s], [-6, -s], [7, -s], [10, s]]) stroke(g, `M${x} -4L${x + q} 8`, W.bodyD, 3);
+    shape(g, `M-13 -8Q-26 ${-14 + s * 0.4} -27 ${-24 + s}Q-20 -21 -12 ${-16 + c}Z`, W.bodyD, 1); shape(g, `M-15 ${-9 + c * 0.6}Q-12 ${-19 + c} -2 ${-18 + c}Q9 ${-20 + c} 15 ${-12 + c}Q13 0 2 -1Q-12 1 -15 ${-9 + c * 0.6}Z`, W.body, 1.2); for (const x of [-9, -4, 1, 6]) shape(g, `M${x - 3} ${-16 + c}L${x - 4} ${-23 + c}L${x + 2} ${-17 + c}Z`, W.bodyD, 0.7);
+    shape(g, `M8 ${-17 + c}L8 ${-27 + c}L13 ${-21 + c}L18 ${-27 + c}L19 ${-16 + c}L27 ${-9 + c}Q20 ${-4 + c} 12 ${-6 + c}Q6 ${-10 + c} 8 ${-17 + c}Z`, W.mask, 1.1); shape(g, `M15 ${-14 + c}L20 ${-12 + c}L15 ${-10.500 + c}Z`, W.ink, 0); g.fillStyle = W.ink; g.fill(ell(26, -9 + c, 1.4, 1.1)); g.restore();
+  },
+  mante(g, f, m, W, k, t) { // deux lames repliées : elle frappe deux fois
+    const d = m.dir, s = Math.sin(t * 10 + f.ph) * 2, up = f.act === "prepare" ? 9 : f.act === "charge" ? -6 : 0; g.save(); g.scale(d, 1); for (const x of [-8, -3, 2]) stroke(g, `M${x * 0.5} -7L${x * 1.6 - 3} -12L${x * 1.8 - 5 + s} 8`, W.bodyD, 1.7); shape(g, "M-4 -9Q-18 -13 -25 -2Q-15 2 -3 -4Z", W.body, 1.1); shape(g, `M-5 -5Q-7 -22 0 ${-28}Q7 -20 4 -5Z`, W.bodyD, 1.1);
+    for (const q of [0, 1]) { const x = 3 + q * 4; stroke(g, `M1 -20L${x + 8} ${-14 - up * 0.6}`, W.body, 2.4); shape(g, `M${x + 6} ${-13 - up * 0.6}Q${x + 19} ${-22 - up * 1.5} ${x + 17} ${-34 - up}Q${x + 11} ${-24 - up} ${x + 5} ${-17 - up * 0.6}Z`, W.mask, 0.9); } shape(g, "M-6 -36Q1 -40 8 -35Q6 -26 2 -24Q-4 -27 -6 -36Z", W.mask, 1); for (const q of [-1.5, 3.5]) { g.fillStyle = W.ink; g.fill(ell(q, -32, 1.3, 2.3, 0.3)); } stroke(g, `M-3 -37Q-7 -44 ${-11 - s} -45M4 -37Q7 -45 ${12 + s} -46`, W.ink, 1); g.restore();
   },
   moucheron(g, f, m, W, k, t) { // des essaims d'ailes
     const y = -20 + Math.sin(t * 7 + f.ph) * 4, w = Math.sin(t * 38 + f.ph) * 5;
@@ -302,6 +360,7 @@ export const BEASTS = {
   squelette: ["Le marcheur", "il fonce droit sur toi"], fantome: ["Le voile", "il traverse la pierre"], archer: ["Le veilleur", "il vise, puis tire"], moucheron: ["Les moucherons", "fragiles, mais nombreux"], gonfleur: ["L'outre", "elle explose, même sur les siens"], mere: ["La cosse", "elle s'ouvre en deux graines"],
   cuirasse: ["Le porte-pierre", "prends-le à revers ou brise son bouclier"], soigneur: ["Le feuillu", "il soigne les autres, vise-le d'abord"], taupe: ["La fouisseuse", "elle surgit sous tes pieds, bouge"], scorpion: ["Le scorpion", "il bondit et empoisonne"], tourbillon: ["Le tourbillon", "il t'aspire vers lui"],
   oursin: ["L'oursin", "il lance ses piques quand on le frappe"], poulpe: ["Le cracheur", "son encre te ralentit"], boule: ["La boule de neige", "elle rebondit et grossit"], givreur: ["Le givreur", "ses éclats t'engourdissent"], ronce: ["La ronce", "ses racines te clouent sur place"], follet: ["Le follet", "il disparaît et revient ailleurs"],
+  meduse: ["La lanterne vive", "elle se décharge quand tu approches"], loup: ["Le loup des neiges", "il s'aplatit, puis bondit"], mante: ["La mante", "elle frappe deux fois de suite"],
   momie: ["La momie", "elle se relève une fois"], scarabee: ["Le scarabée", "il fonce et rebondit sur les murs"], idole: ["L'idole", "quand son œil s'allume, écarte-toi"], larve: ["Les larves", "elles sortent par trois"], oeuf: ["L'œuf", "casse-le avant qu'il éclose"], cracheuse: ["La cracheuse", "son acide empoisonne le sol"],
 };
 /** Dessine un monstre, posé au sol en (f.x, f.y). m : son mouvement affiché ({ vx, vy, dir, trail }). */

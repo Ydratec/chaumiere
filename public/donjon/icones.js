@@ -1,6 +1,6 @@
-// Les logos des bonus : chacun est fait de petits bouts de bois, avec une seule couleur pour ce qu'on imagine.
-const wood = (d) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#2a1c18" stroke-width="6.4"/><path d="${d}" stroke="#8a5a36" stroke-width="4"/><path d="${d}" stroke="#c99763" stroke-width="1.2" transform="translate(-.5 -.8)"/></g>`;
-const fill = (d, c) => `<path d="${d}" fill="${c}" stroke="#2a1c18" stroke-width="1.6" stroke-linejoin="round"/>`;
+// Les logos des bonus et des charmes : un médaillon sombre cerclé d'or, du bois, et une seule couleur pour ce qu'on imagine.
+const wood = (d) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#0c0a14" stroke-width="6.4"/><path d="${d}" stroke="#b07c4a" stroke-width="4"/><path d="${d}" stroke="#f0cf98" stroke-width="1.2" transform="translate(-.5 -.8)"/></g>`;
+const fill = (d, c) => `<path d="${d}" fill="${c}" stroke="#0c0a14" stroke-width="1.6" stroke-linejoin="round"/>`;
 const line = (d, c, w = 3.4, dash = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
 const leaf = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})">${fill("M0 0Q5 -6 12 0Q5 6 0 0Z", "#7fae4e")}</g>`;
 const ICONS = {
@@ -18,5 +18,44 @@ const ICONS = {
   bouclier: ["#fbebc4", fill("M24 6L39 11V23C39 33 32 39 24 43C16 39 9 33 9 23V11Z", "#e6b242") + wood("M24 14V34M16 22H32")],
   souffle: ["#d6eef0", wood("M8 19H29Q37 19 36 12Q33 7 28 11M8 27H36Q43 28 40 35Q36 39 32 35") + line("M8 35H23", "#3f9aa3", 3.6)],
   esquive: ["#e9def8", line("M24 8A16 16 0 1 0 24 40A16 16 0 1 0 24 8", "#8d5fd0", 3, "4 5.5") + wood("M12 37Q22 33 23 24T36 11") + fill("M41 7L38.5 17.500L31 9.500Z", "#8d5fd0")],
+  // le reste des bonus
+  epines: ["", fill("M24 5L28 17L24 21L20 17Z", "#8fbf5c") + fill("M43 24L31 28L27 24L31 20Z", "#8fbf5c") + fill("M24 43L20 31L24 27L28 31Z", "#8fbf5c") + fill("M5 24L17 20L21 24L17 28Z", "#8fbf5c") + line("M36 12A17 17 0 0 1 41 18M12 36A17 17 0 0 1 7 30", "#d9efb0", 2.4)],
+  foudre: ["", fill("M29 4L11 26H22L17 44L37 20H25Z", "#8fb8ff") + line("M26 10L17 22", "#ffffff", 2)],
+  venin: ["", fill("M24 5C28 16 37 20 36 30C35 38 30 42 24 42S13 38 12 30C11 20 20 16 24 5Z", "#8fc94a") + '<circle cx="20" cy="29" r="3" fill="#0c0a14"/><circle cx="28" cy="29" r="3" fill="#0c0a14"/>' + line("M20 36Q24 34 28 36", "#0c0a14", 2)],
+  critique: ["", line("M24 6A18 18 0 1 0 24.100 6M24 2V12M24 36V46M2 24H12M36 24H46", "#e8b84e", 2.6) + fill("M24 14L27 21L34 24L27 27L24 34L21 27L14 24L21 21Z", "#ffe6a6")],
+  armure: ["", fill("M10 10Q24 3 38 10V24Q37 36 24 43Q11 36 10 24Z", "#8c9ac4") + line("M24 9V40M12 20Q24 26 36 20", "#dfe6fb", 2)],
+  vigueur: ["", fill("M24 41C10 31 7 25 8 19C9 12 19 10 24 18C29 10 39 12 40 19C41 25 38 31 24 41Z", "#e0606a") + line("M24 21V33M18 27H30", "#fff1ea", 3.4)],
+  aimant: ["", line("M11 10V25A13 13 0 0 0 37 25V10", "#dd5247", 8) + line("M11 9V12M37 9V12", "#f4ead6", 8) + line("M18 7L21 10M30 7L27 10M24 5V9", "#ffe6a6", 2)],
+  perce: ["", line("M17 9A15 15 0 0 0 17 39M31 9A15 15 0 0 1 31 39", "#7fd0c4", 2.6) + wood("M5 24H33") + fill("M45 24L32 17L35 24L32 31Z", "#d8fff4")],
+  dos: ["", wood("M12 24H36") + fill("M4 24L15 16V32Z", "#c69af0") + fill("M44 24L33 16V32Z", "#f4ead6")],
+  second: ["", line("M12 14A15 15 0 1 1 9 27", "#f2c964", 3) + fill("M18 6L8 14L20 18Z", "#f2c964") + leaf(24, 34, -90) + leaf(24, 28, -30) + leaf(24, 28, 205)],
+  rage: ["", fill("M24 43C14 38 9 31 9 21Q4 16 6 6Q13 14 24 14T42 6Q44 16 39 21C39 31 34 38 24 43Z", "#c4452f") + line("M15 22L21 27M33 22L27 27", "#ffe6a6", 3)],
+  elan: ["", line("M5 15H19M3 24H16M7 33H18", "#7fd0f0", 2.8) + fill("M20 41C34 38 44 27 42 7C28 9 19 20 20 41Z", "#bfe8fa") + line("M20 41Q28 26 37 14", "#3a6f8c", 2)],
+  floraison: ["", [0, 72, 144, 216, 288].map((a) => `<g transform="rotate(${a} 24 24)">${fill("M24 23Q15 14 24 5Q33 14 24 23Z", "#f0a0b8")}</g>`).join("") + '<circle cx="24" cy="24" r="4.600" fill="#ffe08a" stroke="#0c0a14" stroke-width="1.400"/>'],
+  garde: ["", fill("M24 5L39 11V23C39 33 32 39 24 43C16 39 9 33 9 23V11Z", "#5f86c8") + fill("M24 14L32 24L24 34L16 24Z", "#dcebfb")],
+  brasier: ["", wood("M24 44V28") + fill("M24 3C28 11 40 17 37 27C35 35 29 36 24 36S13 35 11 27C9 18 18 17 17 9C21 11 23 14 23 17C26 13 25 8 24 3Z", "#ef6a2e") + leaf(20, 27, -60) + leaf(28, 30, -130)],
+  grele: ["", fill("M28 3L14 21H23L19 33L34 15H25Z", "#8fb8ff") + line("M12 34V44M8 36L16 42M16 36L8 42M34 32V42M30 34L38 40M38 34L30 40", "#e6f5ff", 2.2)],
+  sangsue: ["", fill("M24 4C29 16 38 21 37 31C36 39 30 43 24 43S12 39 11 31C10 21 19 16 24 4Z", "#b8324a") + line("M19 30Q20 36 25 37", "#ffc4c4", 2.4) + leaf(24, 12, -20)],
+  roncier: ["", line("M24 7A17 17 0 1 0 24.100 7", "#8a5a36", 5) + [0, 60, 120, 180, 240, 300].map((a) => `<g transform="rotate(${a} 24 24)">${fill("M24 0L27 9H21Z", "#a9d26a")}</g>`).join("") + fill("M24 16L32 24L24 32L16 24Z", "#dcf1d3")],
+  // sanctuaire
+  "a-soin": ["", fill("M7 25H41Q40 39 24 41Q8 39 7 25Z", "#5f7fae") + line("M12 26Q18 30 24 26T36 26", "#d6eef8", 2.4) + leaf(24, 20, -90) + line("M16 18V10M32 18V12", "#a9dcf0", 2.6)],
+  "a-force": ["", fill("M6 38L30 8L42 4L40 16L12 42Z", "#dfe6fb") + line("M11 38L38 8", "#8c9ac4", 2) + line("M5 28L18 42", "#e8b84e", 4)],
+  "a-don": ["", wood("M24 45V20M24 30L13 20M24 26L34 16") + leaf(13, 20, 210) + leaf(34, 16, -40) + leaf(24, 20, -80) + fill("M24 2L26 8L32 9L26 11L24 17L22 11L16 9L22 8Z", "#ffe6a6")],
+  // charmes
+  coeur: ["", fill("M24 42C9 31 6 24 8 17C10 9 20 9 24 17C28 9 38 9 40 17C42 24 39 31 24 42Z", "#e8a032") + line("M15 19Q15 25 20 30", "#fff0bf", 2.8)],
+  plume: ["", fill("M9 42C7 25 18 8 41 5C42 24 30 37 14 36Z", "#c9d6f2") + line("M7 44Q18 26 34 12M17 29L16 21M23 23L23 14M20 29L29 28", "#5c6ea3", 2)],
+  racine: ["", wood("M24 4V22M24 20Q12 26 9 43M24 20Q36 26 39 43M24 20V44M15 32L6 32M33 32L43 31")],
+  carapace: ["", fill("M24 6Q42 10 41 27Q36 41 24 42Q12 41 7 27Q6 10 24 6Z", "#6f8f62") + line("M24 7V41M9 20L24 26L39 20M12 35L24 26L36 35", "#d3e4b0", 2)],
+  oeil: ["", fill("M4 24Q24 4 44 24Q24 44 4 24Z", "#f4ead6") + '<circle cx="24" cy="24" r="8" fill="#4f9a9c" stroke="#0c0a14" stroke-width="1.600"/><circle cx="24" cy="24" r="3.400" fill="#0c0a14"/>'],
+  givre: ["", fill("M24 4C30 16 37 22 36 31C35 39 30 43 24 43S13 39 12 31C11 22 18 16 24 4Z", "#a9dcf8") + line("M24 18V38M16 23L32 33M32 23L16 33", "#ffffff", 2.2)],
+  abeille: ["", fill("M22 21Q8 6 5 17Q5 26 21 25Z", "#eef4fb") + fill("M26 21Q40 6 43 17Q43 26 27 25Z", "#eef4fb") + fill("M24 14Q34 18 32 31Q29 41 24 44Q19 41 16 31Q14 18 24 14Z", "#e8b23a") + line("M17 26H31M17 33H31", "#0c0a14", 3.4)],
+  braise: ["", fill("M10 26L16 12L30 8L40 20L37 35L22 41Z", "#6b2a24") + line("M16 14L23 24L18 36M23 24L37 22M23 24L29 38", "#ff9a45", 2.8)],
+  aiguille: ["", fill("M43 5L16 36L12 32Z", "#e6ecf9") + line("M14 34L6 42", "#c4452f", 4) + line("M6 42Q14 46 20 40T36 40", "#c4452f", 2)],
+  orage: ["", fill("M14 5Q34 8 34 24Q34 36 20 44Q24 30 16 22Q10 14 14 5Z", "#f4ead6") + line("M27 14L20 24H27L22 34", "#5a8cf0", 3)],
+  boussole: ["", line("M24 5A19 19 0 1 0 24.100 5", "#e8b84e", 3) + fill("M24 10L29 24H19Z", "#dd5247") + fill("M24 38L19 24H29Z", "#f4ead6")],
+  miroir: ["", fill("M24 4Q38 6 37 20Q35 32 24 33T11 20Q10 6 24 4Z", "#9fb8d8") + line("M17 12L30 25M26 9L33 16", "#f4faff", 2.4) + wood("M24 35V45")],
+  couronne: ["", fill("M6 38L5 14L16 24L24 7L32 24L43 14L42 38Z", "#e8b84e") + '<circle cx="24" cy="31" r="3.600" fill="#0c0a14"/>' + line("M8 38H40", "#fff0bf", 2.4)],
+  masque: ["", fill("M24 44C12 38 8 28 9 17Q10 6 24 6T39 17C40 28 36 38 24 44Z", "#f4ead6") + fill("M15 18Q22 19 21 27Q15 28 15 18Z", "#0c0a14") + fill("M33 18Q26 19 27 27Q33 28 33 18Z", "#0c0a14") + line("M25 6L22 13L26 18L23 24", "#c4452f", 2.4)],
+  graine: ["", fill("M24 44Q9 38 11 24Q13 13 24 12Q35 13 37 24Q39 38 24 44Z", "#a8703f") + line("M17 24Q18 34 24 38", "#e8c090", 2.4) + leaf(24, 13, -120) + leaf(24, 13, -50)],
 };
-export const icon = (k) => { const [, d] = ICONS[k], e = document.createElement("span"); e.className = "logo"; e.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 .8C33 .4 45 7 47 18C49.500 31 41 46 27 47.300C12 48.500 1.500 38 .9 25C.4 11 11 1.400 24 .8Z" fill="#6d4a33"/><path d="M24 3.200C32 3 42.500 8.500 44.500 19C46.500 30 39 43.500 27 44.800C13.500 46 4 36.500 3.400 25C3 12.500 12.500 3.700 24 3.200Z" fill="#ecd3a4"/><g fill="none" stroke="#c89f68" stroke-width="1" opacity=".75"><path d="M24 7C31 7 39.500 12 41 20C42.500 29 36.500 39.500 27 41C16 42 8 34 7.300 25C7 15 14 7.500 24 7Z"/><path d="M25 12C31 12 36 16 36.500 22C37 29 32 35.500 26 36C18 36.500 13 31 12.500 25C12.500 18 17 12.500 25 12Z"/></g><g transform="translate(4.3 4.3) scale(.82)">${d}</g></svg>`; return e; }; // innerHTML : uniquement les dessins ci-dessus
+export const icon = (k) => { const [, d] = ICONS[k], e = document.createElement("span"); e.className = "logo"; e.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#1c1830"/><circle cx="24" cy="24" r="22" fill="none" stroke="#c99a52" stroke-width="1.600"/><circle cx="24" cy="24" r="19.600" fill="#2a2444"/><g transform="translate(7.4 7.4) scale(.69)">${d}</g></svg>`; return e; }; // innerHTML : uniquement les dessins ci-dessus

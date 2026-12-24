@@ -34,10 +34,10 @@ const send = (ws, o) => { const s = typeof o === "string" ? o : pack(o); later((
 const rooms = new Map(); // code -> { level, seats: [{ ws, token, stick, inp, seq }], st, ev, empty }
 const tell = (r, code) => r.seats.forEach((s, i) => send(s.ws, { t: "room", code, me: i, token: s.token, level: r.level, sticks: r.seats.map((x) => x.stick) }));
 const begin = (r) => {
-  r.st = create({ world: r.world, level: r.level, players: r.seats.map(({ stick, pet, color, arbre }) => ({ stick, pet, color, arbre })), seed: randomInt(2 ** 31) }); r.ev = [];
+  r.st = create({ world: r.world, level: r.level, players: r.seats.map(({ stick, pet, color, arbre, charmes }) => ({ stick, pet, color, arbre, charmes })), seed: randomInt(2 ** 31) }); r.ev = [];
   r.seats.forEach((s, i) => { s.inp = null; if (!s.ws) r.st.players[i].off = true; });
 };
-const seat = (ws, { stick, pet, color, arbre }) => ({ ws, token: randomBytes(12).toString("hex"), stick: branch(stick) ? stick : "arc", pet: isPet(pet) ? pet : "cat", color: Number(color) || 0, arbre: Math.trunc(Number(arbre)) || 0, inp: null, seq: 0 });
+const seat = (ws, { stick, pet, color, arbre, charmes }) => ({ ws, token: randomBytes(12).toString("hex"), stick: branch(stick) ? stick : "arc", pet: isPet(pet) ? pet : "cat", color: Number(color) || 0, arbre: Math.trunc(Number(arbre)) || 0, charmes, inp: null, seq: 0 });
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
 const wss = new WebSocketServer({ server: http, path: "/donjon-ws", maxPayload: 1024 });
@@ -70,7 +70,7 @@ wss.on("connection", (ws) => {
     }
     const r = rooms.get(code), s = r?.seats[me];
     if (!s || s.ws !== ws) return;
-    if (m.t === "i") { s.inp = { x: num(m.x), y: num(m.y) }; s.seq = Number.isSafeInteger(m.n) ? m.n : s.seq; }
+    if (m.t === "i") { s.inp = { x: num(m.x), y: num(m.y), d: !!m.d }; s.seq = Number.isSafeInteger(m.n) ? m.n : s.seq; }
     else if (m.t === "pick" && r.st && typeof m.k === "string") pick(r.st, me, m.k);
     else if (m.t === "stick" && branch(m.stick)) { s.stick = m.stick; s.arbre = Math.trunc(Number(m.arbre)) || s.arbre; } // nouvelle branche en main : comptera à la prochaine partie
     else if (m.t === "again" && r.st && (r.st.phase === "won" || r.st.phase === "lost") && r.seats.every((x) => x.ws)) {

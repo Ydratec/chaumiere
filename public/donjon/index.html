@@ -3,86 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#edc6a8">
-<title>Bouts de bois</title>
+<meta name="theme-color" content="#14111f">
+<title>Sylve</title>
 <style>
 @font-face { font-family:Jost; src:url(police/jost.woff2) format("woff2"); font-weight:300 600; font-display:block; }
-:root { --ink:#54302b; --clair:#fbeeda; --ciel:#edc6a8; --accent:#d4472f; --creux:#4a2f22; --bois:#87583a; --reflet:#cf9f6c; --planche:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 300 60%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M6 5L60 2L140 5L228 1L296 4L291 14L299 24L293 35L298 47L292 57L210 55L120 59L48 56L3 58L8 46L1 36L7 24L2 14Z%22 fill=%22%236b4530%22/%3E%3Cpath d=%22M6 5L60 2L140 5L228 1L296 4L293 10L200 8L90 11L5 10Z%22 fill=%22%23a87650%22/%3E%3Cpath d=%22M12 22Q80 17 150 22T288 20M14 34Q60 40 130 35T286 39M10 48Q90 44 170 49T284 48%22 fill=%22none%22 stroke=%22%234f3022%22 stroke-width=%221.500%22 opacity=%22.6%22/%3E%3Cpath d=%22M60 29q14 -6 28 0q-14 6 -28 0Z%22 fill=%22none%22 stroke=%22%234f3022%22 stroke-width=%221.500%22 opacity=%22.6%22/%3E%3C/svg%3E"); --trait:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 8%22 preserveAspectRatio=%22none%22%3E%3Cpath d=%22M2 5Q30 2 52 4.500T98 3.500%22 fill=%22none%22 stroke=%22%236b4530%22 stroke-width=%223%22 stroke-linecap=%22round%22/%3E%3C/svg%3E"); }
+@font-face { font-family:Cinzel; src:url(police/cinzel.woff2) format("woff2"); font-weight:500 700; font-display:block; }
+/* l'interface ne change pas de couleur avec le monde : texte clair sur nuit, or pour agir */
+:root { --texte:#f7efde; --doux:#c9c0da; --nuit:#14111f; --carte:#231e38; --bord:#4d4470; --or:#eebf6a; --accent:#e2573c; --creux:#120e1a; --bois:#d3a468; --reflet:#fff0cf;
+  --file:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 240 18%22%3E%3Cg fill=%22none%22 stroke=%22%23c99a52%22 stroke-width=%221.500%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M4 9H84Q98 9 102 4Q106 -1 109 4Q110 8 105 8M236 9H156Q142 9 138 4Q134 -1 131 4Q130 8 135 8M70 9Q80 16 90 13M170 9Q160 16 150 13%22/%3E%3Cpath d=%22M120 2L126 9L120 16L114 9Z%22 fill=%22%23c99a52%22/%3E%3C/g%3E%3C/svg%3E"); }
 * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html,body { margin:0; height:100%; overflow:hidden; background:var(--ciel); color:var(--ink); font:500 17px/1.35 Jost, "Futura", sans-serif; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
-canvas.plan { position:fixed; inset:0; width:100%; height:100%; touch-action:none; }
-#air { pointer-events:none; }
+html,body { margin:0; height:100%; overflow:hidden; background:var(--nuit); color:var(--texte); font:500 17px/1.4 Jost, "Futura", sans-serif; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; }
+canvas.plan { position:fixed; inset:0; width:100%; height:100%; touch-action:none; } #air { pointer-events:none; }
 [hidden] { display:none !important; }
 p,h1,h2 { margin:0; font-weight:500; }
+h1,h2,.titre { font-family:Cinzel, serif; font-weight:600; line-height:1.15; text-align:center; }
+h2,.titre { font-size:29px; } h2::after,.titre::after { content:""; display:block; height:18px; margin-top:8px; background:var(--file) center/220px 18px no-repeat; }
 button,input { font:inherit; color:inherit; }
-button { min-height:48px; min-width:48px; padding:6px 10px; cursor:pointer; background:none; border:0; border-radius:6px; transition:transform .12s; }
-button:active { transform:scale(.95) rotate(-1deg); }
-button:focus-visible,input:focus-visible { outline:2px dashed var(--ink); outline-offset:3px; }
-button:disabled { opacity:.3; cursor:default; }
-/* une planche : l'action principale */
-button.fort { min-height:62px; padding:8px 26px; background:var(--planche) center/100% 100% no-repeat; --creux:#3a2217; --bois:#f2d7a4; --reflet:#fff5dc; }
-.lettres { display:flex; flex-wrap:wrap; justify-content:center; gap:0 .42em; } .lettres svg { display:block; height:1.55em; width:auto; max-width:100%; flex:none; }
-h1.lettres { font-size:27px; } h2.lettres { font-size:25px; } button.lettres { font-size:17px; align-items:center; }
+button { min-height:50px; min-width:48px; padding:8px 16px; cursor:pointer; background:var(--carte); border:2px solid var(--bord); border-radius:14px; font-weight:600; font-size:18px; transition:transform .1s; }
+button:active { transform:scale(.96); } button:disabled { opacity:.45; cursor:default; }
+button:focus-visible,input:focus-visible { outline:3px solid #fff; outline-offset:2px; }
+button.fort { min-height:62px; background:var(--or); border-color:#ffe2a6; color:#1d1528; font-size:22px; }
+button.nu { background:none; border-color:transparent; }
 .signe svg { display:block; height:26px; width:auto; margin:auto; }
-#menu { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:space-between; pointer-events:none; }
-#menu > * { pointer-events:auto; width:100%; max-width:430px; margin:0 auto; }
-.haut { padding:max(20px,env(safe-area-inset-top)) 14px 0; }
-.monde { display:flex; align-items:center; margin-top:14px; } #mondenom { flex:1; min-width:0; font-size:15px; }
-.niv { display:flex; justify-content:center; align-items:flex-end; margin-top:6px; } .niv button { flex:1 1 0; min-width:0; max-width:36px; padding:6px 0 10px; } .niv svg { display:block; height:24px; width:auto; max-width:100%; margin:auto; } .niv button[aria-pressed=true] svg { height:32px; }
-.niv button:not(:disabled):not([aria-pressed=true]) { opacity:.6; }
-.niv button[aria-pressed=true], .bois button[aria-pressed=true], #tasliste button[aria-pressed=true] { background:var(--trait) center bottom 1px/72% 7px no-repeat; }
-.feuille { padding:4px 16px max(14px,env(safe-area-inset-bottom)); display:grid; gap:6px; }
-.compagnon { display:flex; align-items:center; gap:2px; } .compagnon .logo { width:46px; height:46px; } .compagnon .signe svg { height:20px; }
-.outils { display:flex; justify-content:space-around; } .outils .signe { position:relative; padding:4px 5px; font-weight:600; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } .outils svg { height:46px; } .outils [data-n]::after { content:attr(data-n); position:absolute; right:14px; top:0; min-width:24px; height:24px; border-radius:12px; background:var(--accent); color:#fff6e4; font-weight:600; font-size:15px; line-height:24px; text-shadow:none; }
-.bois { display:flex; justify-content:space-around; } .bois button { padding:4px 12px 12px; } .bois .lettres { font-size:15px; } .bois button[aria-pressed=false] { opacity:.55; }
-#adeux { justify-self:center; }
-.fiche b { display:block; font-weight:600; font-size:20px; } .dons { display:flex; flex-wrap:wrap; justify-content:center; gap:6px 16px; margin-top:8px; } .dons > span { display:flex; align-items:center; gap:7px; } .dons em { font-style:normal; } .dons .logo { width:30px; height:30px; }
-.bois1 { flex:none; width:20px; height:20px; border-radius:48% 52% 55% 45%; background:#ecd3a4; border:3px solid; }
-b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { color:#8d5c06; } b em { display:block; font-style:normal; font-size:16px; }
-.voile { position:fixed; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:16px; padding:max(24px,env(safe-area-inset-top)) 22px max(20px,env(safe-area-inset-bottom)); overflow-y:auto; text-align:center; background:color-mix(in srgb, var(--clair) 80%, transparent); animation:vient .35s ease-out; }
-.voile > * { width:100%; max-width:360px; } .voile > button { width:auto; } .voile > button.fort { width:min(100%,280px); }
-@keyframes vient { from { opacity:0; } }
-@keyframes monte { from { opacity:0; transform:translateY(22px); } }
-/* choix : une rondelle de tronc, un nom, une ligne ; un rameau entre chaque */
-#cartes { display:grid; } .carte { width:100%; display:flex; align-items:center; gap:18px; padding:15px 4px 19px; text-align:left; background:var(--trait) center bottom/100% 6px no-repeat; animation:monte .45s backwards cubic-bezier(.2,.8,.3,1); } .carte:last-child { background:none; } .carte:nth-child(2) { animation-delay:.07s; } .carte:nth-child(3) { animation-delay:.14s; }
-.carte b { font-weight:600; font-size:20px; line-height:1.2; } .carte b span { display:block; font-weight:500; font-size:16px; line-height:1.3; margin-top:3px; } .carte .logo { width:68px; height:68px; }
-.logo { display:block; flex:none; position:relative; } .logo svg { display:block; width:100%; height:100%; } .logo[data-n]::after { content:attr(data-n); position:absolute; right:-4px; bottom:-5px; font-weight:600; font-size:13px; line-height:1; color:var(--ink); text-shadow:0 0 3px var(--clair),0 0 3px var(--clair),0 0 3px var(--clair); }
-#trouvailles { display:flex; justify-content:center; flex-wrap:wrap; gap:8px; } #trouvailles div { display:grid; justify-items:center; animation:monte .5s backwards; }
-#mespouvoirs { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; } #mespouvoirs .logo { width:54px; height:54px; } #mespouvoirs .logo[data-n]::after { font-size:18px; }
-.code { font-size:42px; } .code .lettres svg { height:1.4em; }
-#rejoindre { display:grid; justify-items:center; gap:14px; margin-top:12px; } #code { width:230px; height:58px; padding:0 0 6px; border:0; border-radius:0; background:var(--trait) center bottom/100% 8px no-repeat; text-align:center; text-transform:uppercase; font-size:32px; letter-spacing:.3em; text-indent:.3em; -webkit-user-select:auto; user-select:auto; } #code::placeholder { color:inherit; opacity:.35; }
+[data-n] { position:relative; } button[data-n]::after { content:attr(data-n); position:absolute; right:6px; top:-8px; min-width:26px; height:26px; padding:0 6px; border-radius:13px; background:var(--accent); color:#fff; font:600 16px/26px Jost, sans-serif; text-align:center; }
+.logo { display:block; flex:none; position:relative; width:44px; height:44px; } .logo svg { display:block; width:100%; height:100%; } .logo[data-n]::after { content:"×" attr(data-n); position:absolute; right:-6px; bottom:-5px; padding:1px 4px; border-radius:8px; background:var(--nuit); font-weight:600; font-size:14px; line-height:1.1; }
+/* accueil */
+#menu { position:fixed; inset:0 0 var(--barre); --barre:calc(76px + env(safe-area-inset-bottom)); display:flex; flex-direction:column; justify-content:space-between; pointer-events:none; }
+#menu > * { pointer-events:auto; width:100%; max-width:460px; margin:0 auto; }
+.haut { padding:max(14px,env(safe-area-inset-top)) 14px 14px; background:linear-gradient(rgb(20 17 31 / .92) 90%, transparent); max-width:none !important; } .haut > * { max-width:430px; margin-inline:auto; }
+h1 { font-size:42px; font-weight:700; letter-spacing:.14em; text-indent:.14em; }
+.monde { display:flex; align-items:center; gap:8px; margin-top:6px; } #mondenom { flex:1; min-width:0; text-align:center; font-size:22px; font-weight:600; line-height:1.15; } #mondenom small { display:block; font-size:15px; font-weight:500; color:var(--doux); }
+.niv { display:grid; grid-template-columns:repeat(6,1fr); gap:7px; margin-top:10px; } .niv button { min-width:0; min-height:46px; padding:0; font-size:20px; } .niv button:last-child { grid-column:span 2; } .niv svg { display:inline-block; height:24px; vertical-align:-5px; }
+.niv .fait { border-color:#c99a52; } .niv button[aria-pressed=true] { background:var(--or); border-color:#ffe2a6; color:#1d1528; } .niv button:disabled { opacity:1; color:#8d83a8; background:#1a1629; border-color:#332c4c; }
+#niveaunom { margin-top:8px; text-align:center; font-size:18px; font-weight:600; min-height:1.4em; }
+.feuille { padding:4px 16px 14px; display:grid; grid-template-columns:1fr 1fr; gap:10px; } .feuille .fort { grid-column:1/-1; } .feuille button:nth-child(2):has(+ [hidden]) { grid-column:1/-1; } .feuille small { display:block; font-size:15px; font-weight:500; color:var(--doux); }
+#onglets { position:fixed; z-index:4; left:0; right:0; bottom:0; display:flex; justify-content:center; padding:6px 4px max(6px,env(safe-area-inset-bottom)); background:var(--nuit); border-top:2px solid var(--bord); } #onglets button { flex:1; max-width:104px; min-height:62px; padding:5px 0; background:none; border:0; font-size:15px; color:var(--doux); } #onglets svg { display:block; height:30px; margin:0 auto 1px; } #onglets [aria-current=page] { color:var(--or); box-shadow:inset 0 3px var(--or); border-radius:0; } #onglets button[data-n]::after { top:1px; right:calc(50% - 34px); min-width:20px; height:20px; padding:0 4px; font-size:14px; line-height:20px; }
+/* pages et fenêtres */
+.voile { position:fixed; inset:0; z-index:3; display:flex; flex-direction:column; align-items:center; justify-content:safe center; gap:16px; padding:max(26px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom)); overflow-y:auto; text-align:center; background:rgb(20 17 31 / .93); animation:vient .25s ease-out; }
+.voile > * { width:100%; max-width:420px; flex:none; } .voile.page { justify-content:flex-start; padding-bottom:calc(92px + env(safe-area-inset-bottom)); background:var(--nuit); }
+@keyframes vient { from { opacity:0; } } @keyframes monte { from { opacity:0; transform:translateY(18px); } }
+#cartes { display:grid; gap:12px; } .carte { width:100%; display:flex; align-items:center; gap:16px; padding:14px; text-align:left; animation:monte .35s backwards cubic-bezier(.2,.8,.3,1); } .carte:nth-child(2) { animation-delay:.06s; } .carte:nth-child(3) { animation-delay:.12s; } .carte:nth-child(4) { animation-delay:.18s; }
+.carte .logo { width:66px; height:66px; } .carte b { font-weight:600; font-size:21px; line-height:1.2; } .carte b span { display:block; font-weight:500; font-size:17px; line-height:1.35; margin-top:3px; color:#e4dcee; } .carte b em { display:block; margin-top:5px; font-style:normal; font-size:16px; color:var(--or); }
+#mespouvoirs,#gagnes { display:grid; gap:10px; text-align:left; } #mespouvoirs > div,#gagnes > div { display:flex; align-items:center; gap:14px; } .ligne b { display:block; font-weight:600; font-size:18px; line-height:1.25; } .ligne span { font-size:16px; line-height:1.3; color:#e4dcee; }
+#arret { justify-content:safe center; }
+.gain { display:flex; justify-content:center; align-items:center; gap:9px; font-size:21px; font-weight:600; } .gain svg { height:30px; } #recitexte,#finmot { font-size:20px; line-height:1.5; text-wrap:balance; }
+#trouvailles { display:flex; justify-content:center; flex-wrap:wrap; gap:10px; } #trouvailles button { display:grid; justify-items:center; padding:8px 14px 10px; animation:monte .4s backwards; } #trouvailles button:disabled { opacity:1; } #trouvailles span { color:var(--or); }
+.code { font:700 52px Cinzel, serif; letter-spacing:.2em; text-indent:.2em; }
+#rejoindre { display:grid; gap:14px; } #code { height:64px; border:2px solid var(--bord); border-radius:14px; background:var(--carte); text-align:center; text-transform:uppercase; font-size:32px; letter-spacing:.3em; text-indent:.3em; -webkit-user-select:auto; user-select:auto; } #code::placeholder { color:#8d83a8; }
+b.r1 { color:#9bd68a; } b.r2 { color:#8cc2ff; } b.r3 { color:#cfa6ff; } b.r4 { color:#ffce62; } .t0 { --t:#b9a27c; } .t1 { --t:#6fb85f; } .t2 { --t:#5aa2ea; } .t3 { --t:#a878ec; } .t4 { --t:#f4b83a; }
+/* héros */
 .voile.clair { background:none; padding:0; overflow:hidden; pointer-events:none; } .voile.clair > * { pointer-events:auto; }
-#tas { justify-content:flex-end; } #tas .compagnon { position:absolute; width:auto; right:10px; top:max(14px,env(safe-area-inset-top)); }
-#tasbas { max-width:none; padding:34px max(18px,calc(50% - 200px)) max(14px,env(safe-area-inset-bottom)); background:linear-gradient(transparent, color-mix(in srgb, var(--clair) 88%, transparent) 46px); }
-#tasbas { height:60%; display:flex; flex-direction:column; gap:10px; } #tasliste { flex:1; min-height:90px; overflow:hidden auto; display:grid; grid-template-columns:repeat(4,1fr); align-content:start; gap:6px; } #tasliste button { display:grid; place-items:center; min-height:86px; padding:2px 0 10px; } #tasliste button:disabled { opacity:1; }
-#taille { justify-content:flex-end; } #taplan { position:absolute; inset:0; max-width:none; touch-action:none; cursor:grab; } #taplus { position:absolute; left:12px; top:max(14px,env(safe-area-inset-top)); text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); }
-#tarecoller { position:absolute; right:12px; top:max(14px,env(safe-area-inset-top)); font-weight:600; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } #taplus,#tarecoller { width:auto; }
-#tabas { position:relative; max-width:none; display:grid; gap:10px; padding:34px max(18px,calc(50% - 200px)) max(14px,env(safe-area-inset-bottom)); background:linear-gradient(transparent, color-mix(in srgb, var(--clair) 88%, transparent) 46px); pointer-events:none !important; } #tabas button { pointer-events:auto; } #taetat { font-weight:600; } .aplat { display:flex; align-items:center; justify-content:center; gap:6px; min-height:150px; } #taimage { flex:none; } #tabas.essai .aplat { opacity:.72; }
-#trouvailles button { display:grid; justify-items:center; animation:monte .5s backwards; } #trouvailles button:disabled { opacity:1; } #trouvailles button .lettres { font-size:15px; margin-top:4px; }
-#tete { position:fixed; left:18px; right:74px; top:max(18px,env(safe-area-inset-top)); pointer-events:none; } #lieu { font-weight:600; font-size:18px; line-height:1.2; }
-#pas { display:flex; gap:5px; align-items:center; height:22px; } #pas i { flex:none; width:4px; height:14px; border-radius:2px; background:var(--ink); opacity:.22; transform:rotate(5deg); transition:opacity .4s; } #pas i:nth-child(2n) { transform:rotate(-6deg); } #pas i.fait { opacity:.9; } #pas i.chef { width:6px; height:21px; }
-#pas .logo { flex:0 1 27px; min-width:0; } #pas i + .logo { margin-left:auto; }
-#vie { height:9px; margin-top:7px; clip-path:polygon(0 25%,30% 5%,70% 18%,99% 0,100% 80%,60% 95%,25% 82%,1% 100%); background:rgb(255 255 255 / .5); } #vie i { display:block; height:100%; background:var(--accent); transition:width .15s; }
-#pause { position:fixed; right:12px; top:max(8px,env(safe-area-inset-top)); z-index:2; } #pause svg { height:25px; }
-#niveaunom { font-weight:600; text-align:center; text-shadow:0 0 5px var(--clair),0 0 5px var(--clair); } .titre { font-size:28px; font-weight:600; }
-#xp { display:flex; align-items:center; gap:8px; margin-top:4px; } #niv { min-width:24px; height:24px; border-radius:50% 46% 52% 48%; background:#a8641a; color:#fff6e0; text-align:center; font-size:15px; line-height:24px; } #xp > span { flex:1; max-width:104px; display:grid; gap:3px; } #xp span span { height:8px; border-radius:4px; background:rgb(255 255 255 / .5); overflow:hidden; } #xp span span + span { height:5px; } #sevebarre { display:block; height:100%; background:#e9a432; transition:width .2s; } #xpbarre { display:block; height:100%; border-radius:4px; background:#7fb93f; transition:width .2s; }
-#tasliste button span { font-weight:600; font-size:16px; line-height:1; } #tasliste .plus { color:#2f7a2c; } #tasliste .plus::before { content:"▲ "; font-size:11px; } #tasliste .neuve { position:relative; } #tasliste .neuve::after { content:""; position:absolute; right:14px; top:4px; width:12px; height:12px; border-radius:50%; background:var(--accent); }
-.gain { display:flex; justify-content:center; align-items:center; gap:9px; font-size:22px; font-weight:600; } .gain svg { height:28px; } #recitexte { font-size:20px; line-height:1.45; text-wrap:balance; }
-#forgeron.pret::after { content:""; position:absolute; right:2px; top:2px; width:13px; height:13px; border-radius:50%; background:var(--accent); }
-#forge { justify-content:flex-start; gap:10px; overflow:hidden; } #forge > * { flex:none; } #atre { position:relative; height:150px; max-width:330px; } #atre svg { position:absolute; inset:0; width:100%; height:100%; } .lueur { animation:luit 2.4s ease-in-out infinite alternate; } @keyframes luit { from { opacity:.55; } }
-.pose { position:absolute; padding:0; border:2px dashed color-mix(in srgb, var(--ink) 55%, transparent); border-radius:50%; font-size:14px; line-height:1.15; opacity:1 !important; transition:transform .5s cubic-bezier(.5,0,.8,.4), opacity .5s; } .pose canvas { display:block; margin:auto; } .pose.plein { border-style:solid; } #enclume { left:50%; top:4px; width:108px; height:108px; margin-left:-54px; } #feu1,#feu2 { top:38px; width:78px; height:78px; } #feu1 { left:5.8%; } #feu2 { right:5.8%; }
-.t0 { --t:#b08d57; } .t1 { --t:#5a9c4c; } .t2 { --t:#4b93da; } .t3 { --t:#9a68dc; } .t4 { --t:#f0b02c; } .pose.plein { border-color:var(--t); background:color-mix(in srgb, var(--t) 16%, transparent); }
+#tas { justify-content:flex-end; } .compagnon { position:absolute; width:auto !important; right:12px; top:max(12px,env(safe-area-inset-top)); display:flex; align-items:center; gap:6px; padding:5px; border-radius:16px; background:rgb(20 17 31 / .85); } .compagnon button { min-height:46px; padding:6px; } .compagnon .signe svg { height:20px; }
+#tasbas,#tabas { max-width:none; background:var(--nuit); border-top:2px solid var(--bord); padding:14px max(14px,calc(50% - 215px)); }
+#tasbas { height:61%; display:flex; flex-direction:column; gap:10px; padding-bottom:calc(84px + env(safe-area-inset-bottom)); } #tasliste { flex:1; min-height:80px; overflow:hidden auto; display:grid; grid-template-columns:repeat(4,1fr); align-content:start; grid-auto-rows:max-content; gap:8px; }
+#tasliste button,#forgeliste button { position:relative; display:grid; place-items:center; min-width:0; min-height:96px; padding:4px 0 8px; border-color:var(--t); } #tasliste button[aria-pressed=true],#forgeliste button[aria-pressed=true] { background:color-mix(in srgb, var(--t) 38%, var(--carte)); border-color:#fff; } #tasliste button span,#forgeliste span { font-size:18px; line-height:1; } .plus { color:#a5e08f; } .plus::before { content:"▲ "; font-size:12px; } .neuve::after { content:""; position:absolute; right:7px; top:7px; width:13px; height:13px; border-radius:50%; background:var(--accent); }
+.bois { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; } .bois button { padding:6px 2px; } .bois button[aria-pressed=true],#pages button[aria-pressed=true] { background:var(--texte); border-color:var(--texte); color:#1d1528; }
+.fiche b { display:block; font-weight:600; font-size:21px; line-height:1.2; } .fiche em { font-style:normal; } .fiche b em { font-size:17px; } .fiche b em::before { content:" · "; } .dons { display:flex; flex-wrap:wrap; justify-content:center; gap:5px 14px; margin-top:6px; font-size:16px; } .dons > span { display:flex; align-items:center; gap:7px; } .dons em { font-style:normal; } .dons .logo { width:32px; height:32px; } .bois1 { flex:none; width:20px; height:20px; border-radius:50%; background:#ecd3a4; border:3px solid; } .dons .dort { color:var(--doux); } .dons .dort .logo,.dons .dort .bois1 { filter:grayscale(1); }
+.rangee { display:flex; gap:10px; } .rangee > * { flex:1; }
+/* arbre */
+#sevedessin canvas,#etapes canvas { display:block; margin:auto; } #sevedessin,#etapes { padding:10px 6px; border-radius:18px; background:#cbbfa6; color:#2b2118; } #sevegain,#sevesuite { white-space:pre-line; } #sevegain { font-weight:600; font-size:19px; } .jauge { display:block; height:14px; border-radius:7px; background:#3a3354; overflow:hidden; } .jauge i { display:block; height:100%; border-radius:7px; background:var(--or); }
+#etapes { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; font-weight:600; } #etapes .ici { background:#fff3d4; border-radius:10px; }
+/* charmes et carnet */
+#porte { display:flex; justify-content:center; align-items:center; gap:10px; min-height:60px; } #porte .logo { width:58px; height:58px; } .cran { width:20px; height:20px; border:2px solid var(--or); transform:rotate(45deg); } .cran.pris { background:var(--or); } #crans { display:flex; justify-content:center; gap:14px; height:32px; align-items:center; }
+.grille { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } .grille button { position:relative; display:grid; place-items:center; gap:4px; min-width:0; padding:8px 2px; font-size:15px; line-height:1.15; } .grille .logo { width:52px; height:52px; } .grille button[aria-pressed=true] { border-color:#fff; background:#3a3160; } .grille .mis { border-color:var(--or); } .grille .cle .logo { filter:grayscale(1) brightness(.55); } .grille .cle { color:var(--doux); } #betes { grid-template-columns:repeat(3,1fr); } #betes canvas { display:block; border-radius:10px; background:radial-gradient(#8b80a8, #4b4369); } #betes .cle canvas { background:none; filter:brightness(0) invert(.36); }
+.detail { min-height:108px; padding:12px 14px; border-radius:16px; background:var(--carte); border:2px solid var(--bord); display:flex; align-items:center; gap:14px; text-align:left; } .detail div { flex:1; } .detail b { display:block; font-weight:600; font-size:20px; line-height:1.2; } .detail button { padding:8px 14px; }
+#pages { display:grid; grid-template-columns:1fr 1fr; gap:8px; } #records { display:grid; gap:2px; text-align:left; } #records p { display:flex; justify-content:space-between; gap:16px; padding:13px 4px; border-bottom:2px solid #332c4c; font-size:18px; } #records b { font-weight:600; color:var(--or); }
+/* forge */
+#forge { gap:10px; overflow:hidden; } #atre { position:relative; height:150px; max-width:330px; } #atre svg { position:absolute; inset:0; width:100%; height:100%; } .lueur { animation:luit 2.4s ease-in-out infinite alternate; } @keyframes luit { from { opacity:.55; } }
+.pose { position:absolute; padding:0; border:2px dashed #a79cc6; border-radius:50%; background:rgb(35 30 56 / .8); font-size:15px; line-height:1.15; opacity:1 !important; transition:transform .5s cubic-bezier(.5,0,.8,.4), opacity .5s; } .pose canvas { display:block; margin:auto; } .pose.plein { border-style:solid; border-color:var(--t); background:color-mix(in srgb, var(--t) 30%, var(--carte)); } #enclume { left:50%; top:4px; width:108px; height:108px; margin-left:-54px; } #feu1,#feu2 { top:38px; width:80px; height:80px; } #feu1 { left:5%; } #feu2 { right:5%; }
 #atre.frappe #feu1 { transform:translateX(105px) scale(.2); opacity:0 !important; } #atre.frappe #feu2 { transform:translateX(-105px) scale(.2); opacity:0 !important; } #atre.frappe #enclume { animation:tremble .12s linear infinite; } #atre.forge #enclume { animation:eclate .9s ease-out; } #atre.forge .pose { transition:none; } @keyframes tremble { 0% { transform:translate(-2px,1px); } 50% { transform:translate(2px,-1px); } } @keyframes eclate { 0% { transform:scale(1.35); box-shadow:0 0 0 0 #fff3cf, 0 0 60px 40px #ffd27d; } }
-#forgeaide { font-weight:600; min-height:2.7em; } #forgeres p { line-height:1.3; } #forgeres b { font-weight:600; }
-#forge #forgeliste { flex:1; min-height:90px; overflow:hidden auto; display:grid; grid-template-columns:repeat(4,1fr); align-content:start; grid-auto-rows:88px; gap:6px; } #forgeliste button { position:relative; display:grid; place-items:center; padding:2px 0 6px; border-bottom:4px solid var(--t); border-radius:0; } #forgeliste button[aria-pressed=true] { background:color-mix(in srgb, var(--t) 26%, transparent); } #forgeliste .non { opacity:.35; } #forgeliste span { font-weight:600; font-size:15px; line-height:1; } #forgeliste i { position:absolute; left:0; right:0; top:0; font-style:normal; font-weight:600; font-size:12px; }
-#arbre canvas { display:block; margin:auto; } #sevedessin canvas { display:block; margin:auto; } #sevenom { font-size:20px; } #sevegain,#sevesuite { white-space:pre-line; } #sevegain { font-weight:600; } .jauge { display:block; height:10px; border-radius:5px; background:rgb(255 255 255 / .6); overflow:hidden; } .jauge i { display:block; height:100%; border-radius:5px; background:#e9a432; }
-#etapes { display:flex; flex-wrap:wrap; justify-content:center; gap:4px; } #etapes span { width:54px; padding-bottom:8px; font-size:14px; line-height:1.1; } #etapes canvas { display:block; margin:auto; } #etapes .ici { font-weight:600; background:var(--trait) center bottom/80% 6px no-repeat; }
-.dons .dort { opacity:.62; } .dons .dort .logo, .dons .dort .bois1 { filter:grayscale(1); }
-.depart2:has([hidden]) { grid-template-columns:1fr !important; }
-.depart2 { display:grid; grid-template-columns:1.25fr 1fr; align-items:center; gap:10px; } .depart2 .lettres { font-size:16px; }
-#avis { position:fixed; z-index:5; left:50%; top:max(76px,env(safe-area-inset-top)); transform:translateX(-50%); width:max-content; max-width:92%; padding:13px 26px; text-align:center; background:var(--planche) center/100% 100% no-repeat; color:#fdeccb; } #avis:empty { display:none; } #avis.bas { top:auto; bottom:22px; }
-@media (max-height:700px) { h1.lettres { font-size:20px; } .monde { margin-top:4px; } .outils svg { height:38px; } #tasbas { height:66%; gap:4px; } .feuille { gap:0; } .niv button { padding:4px 8px; } button.fort { min-height:54px; } }
-@media (prefers-reduced-motion:reduce) { *,*::before { animation:none !important; transition:none !important; } }
+#forgeaide { font-weight:600; min-height:2.8em; } #forgeres p { line-height:1.3; } #forgeres b { font-weight:600; } #forge #forgeliste { flex:1; min-height:90px; overflow:hidden auto; display:grid; grid-template-columns:repeat(4,1fr); align-content:start; grid-auto-rows:max-content; gap:8px; } #forgeliste .non { opacity:.4; } #forgeliste i { position:absolute; inset:2px 0 auto; font-style:normal; font-size:13px; }
+/* casser */
+#taille { justify-content:flex-end; } #taplan { position:absolute; inset:0; max-width:none; touch-action:none; cursor:grab; } #taplus,#tarecoller { position:absolute; width:auto; top:max(14px,env(safe-area-inset-top)); } #taplus { left:14px; } #tarecoller { right:14px; } #tabas { position:relative; display:grid; gap:10px; padding-bottom:max(16px,env(safe-area-inset-bottom)); } #taetat { font-weight:600; font-size:19px; } .aplat { display:flex; align-items:center; justify-content:center; gap:8px; min-height:140px; } #taimage { flex:none; } #tabas.essai .aplat { opacity:.8; }
+/* en jeu */
+#tete { position:fixed; left:12px; right:76px; top:max(12px,env(safe-area-inset-top)); pointer-events:none; } #xp { display:flex; align-items:center; gap:9px; } #niv { min-width:36px; height:36px; border-radius:50%; background:var(--nuit); border:2px solid var(--or); text-align:center; font-weight:600; font-size:17px; line-height:32px; } #xp > span { flex:0 1 130px; display:grid; gap:4px; } #xp span span { height:11px; border-radius:6px; background:rgb(20 17 31 / .8); overflow:hidden; } #xp span span + span { height:7px; } #xpbarre,#sevebarre { display:block; height:100%; border-radius:6px; background:#9ed65a; transition:width .2s; } #sevebarre { background:var(--or); } #salle { padding:4px 11px; border-radius:12px; background:rgb(20 17 31 / .8); font-weight:600; font-size:16px; white-space:nowrap; }
+#pas { display:flex; flex-wrap:wrap; gap:4px; margin-top:7px; } #pas .logo { width:30px; height:30px; } #pas .logo[data-n]::after { font-size:12px; right:-4px; } #boss { margin-top:8px; padding:7px 12px 10px; border-radius:12px; background:rgb(20 17 31 / .85); } #lieu { font:600 18px/1.2 Cinzel, serif; } #vie { height:12px; margin-top:6px; border-radius:6px; overflow:hidden; background:#3a3354; } #vie i { display:block; height:100%; background:var(--accent); transition:width .15s; }
+#pause { position:fixed; right:12px; top:max(12px,env(safe-area-inset-top)); z-index:2; min-height:50px; width:52px; padding:0; background:rgb(20 17 31 / .85); }
+#ruee { position:fixed; z-index:2; right:18px; bottom:max(26px,env(safe-area-inset-bottom)); width:78px; height:78px; padding:0; border:0; border-radius:50%; color:var(--texte); background:radial-gradient(circle, var(--nuit) 60%, transparent 62%), conic-gradient(var(--or) var(--r,100%), #4d4470 0); opacity:.92; touch-action:none; } #ruee svg { display:block; height:36px; margin:auto; } #ruee.vide { color:#8d83a8; }
+#carton { position:fixed; z-index:2; inset:22% 0 auto; padding:26px 20px; text-align:center; pointer-events:none; background:linear-gradient(90deg, transparent, rgb(20 17 31 / .82) 25% 75%, transparent); font:600 32px/1.2 Cinzel, serif; animation:carton 2.6s both; } #carton:empty { display:none; } #carton small { display:block; margin-top:6px; font:500 19px Jost, sans-serif; color:var(--or); } @keyframes carton { 0%,100% { opacity:0; } 14%,75% { opacity:1; } }
+#avis { position:fixed; z-index:5; left:50%; top:max(76px,env(safe-area-inset-top)); transform:translateX(-50%); width:max-content; max-width:92%; padding:12px 20px; border-radius:14px; border:2px solid #c99a52; text-align:center; font-weight:600; background:var(--nuit); } #avis:empty { display:none; } #avis.bas { top:auto; bottom:26px; max-width:calc(100% - 130px); left:14px; transform:none; text-align:left; }
+@media (max-height:700px) { h1 { font-size:30px; } h2,.titre { font-size:24px; } .niv button { min-height:40px; } .niv { gap:5px; } #niveaunom { margin-top:4px; } .monde { margin-top:0; } button.fort { min-height:52px; } #tasbas { height:68%; gap:7px; } #atre { transform:scale(.86); margin:-10px 0; } .aplat { min-height:110px; } }
+@media (prefers-reduced-motion:reduce) { *,*::before { animation-duration:.01s !important; transition:none !important; } #carton { animation:none !important; } }
 </style>
 </head>
 <body>
@@ -90,44 +91,46 @@ b.r1 { color:#3c7a34; } b.r2 { color:#255f9c; } b.r3 { color:#6b3fb0; } b.r4 { c
 <canvas class="plan" id="jeu" aria-label="Terrain de jeu"></canvas>
 <canvas class="plan" id="air" aria-hidden="true"></canvas>
 
-<div id="tete" hidden><div id="lieu"></div><div id="pas" aria-hidden="true"></div><div id="vie" hidden><i></i></div><div id="xp"><b id="niv">1</b><span><span><i id="xpbarre"></i></span><span><i id="sevebarre"></i></span></span></div></div>
+<div id="tete" hidden><div id="xp"><b id="niv">1</b><span><span><i id="xpbarre"></i></span><span><i id="sevebarre"></i></span></span><b id="salle"></b></div><div id="boss" hidden><div id="lieu"></div><div id="vie"><i></i></div></div><div id="pas" aria-hidden="true"></div></div>
 <button class="signe" id="pause" aria-label="Pause" data-signe="pause" hidden></button>
+<button id="ruee" aria-label="Ruée" data-signe="ruee" hidden></button>
+<div id="carton" aria-hidden="true"></div>
 
 <main id="menu">
   <div class="haut">
-    <h1 data-bois>Bouts de bois</h1>
+    <h1>Sylve</h1>
     <div class="monde"><button class="signe" id="mondeavant" aria-label="Monde précédent" data-signe="avant"></button><div id="mondenom" aria-live="polite"></div><button class="signe" id="mondeapres" aria-label="Monde suivant" data-signe="apres"></button></div>
     <div class="niv" id="niveaux" role="group" aria-label="Niveau"></div>
     <p id="niveaunom" aria-live="polite"></p>
   </div>
-  <div class="feuille">
-    <div class="outils"><button class="signe" id="arbre"></button><button class="signe" id="atelier"><span data-signe="casser"></span>Casser</button><button class="signe" id="fagot"><span data-signe="fagot"></span>Équipement</button><button class="signe" id="forgeron"><span data-signe="forge"></span>Forge</button></div>
-    <button class="fort" id="seul" data-bois>Jouer</button>
-    <button id="adeux" data-bois>À deux</button>
-  </div>
+  <div class="feuille"><button class="fort" id="seul">Jouer</button><button id="abime"></button><button id="adeux">À deux</button></div>
 </main>
-<section class="voile" id="deux" hidden><button class="fort" id="creer" data-bois>Inviter</button><form id="rejoindre"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code de la partie"><button class="fort" data-bois>Rejoindre</button></form><button data-quitter>Retour</button></section>
-<section class="voile" id="recit" hidden><h2 id="recititre"></h2><p id="recitexte"></p><button class="fort" id="recisuite" data-bois>Continuer</button></section>
-<section class="voile" id="seve" hidden><h2 id="sevetitre" class="titre"></h2><p id="sevenom"></p><div id="sevedessin"></div><span class="jauge"><i id="sevejauge"></i></span><p id="sevegain"></p><div id="etapes"></div><p id="sevesuite"></p><button data-quitter>Retour</button></section>
-<section class="voile" id="attente" hidden><h2 data-bois>Ton code</h2><div class="code" id="moncode"></div><button data-quitter>Annuler</button></section>
-<section class="voile" id="choix" hidden><h2 id="choixtitre" class="titre"></h2><p id="choixinfo"></p><div id="cartes"></div></section>
-<section class="voile" id="fin" hidden><h2 id="fintitre"></h2><div class="gain" id="fingain"></div><div id="trouvailles"></div><button class="fort" id="suite"></button><button data-quitter>Menu</button></section>
-<section class="voile" id="arret" hidden><h2 id="arrettitre" data-bois>Pause</h2><div id="mespouvoirs"></div><button class="fort" id="reprendre" data-bois>Reprendre</button><button data-quitter>Abandonner</button></section>
+<nav id="onglets" aria-label="Menu"><button data-page="menu" data-signe="carte">Carte</button><button data-page="tas" data-signe="heros">Héros</button><button data-page="charmes" data-signe="charme">Charmes</button><button data-page="forge" data-signe="enclume">Forge</button><button data-page="carnet" data-signe="carnet">Carnet</button></nav>
+
+<section class="voile" id="deux" hidden><h2>À deux</h2><button class="fort" id="creer">Inviter</button><form id="rejoindre"><input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="CODE" aria-label="Code de la partie"><button>Rejoindre</button></form><button class="nu" data-quitter>Retour</button></section>
+<section class="voile" id="recit" hidden><h2 id="recititre"></h2><p id="recitexte"></p><button class="fort" id="recisuite">Continuer</button></section>
+<section class="voile page" id="seve" hidden><h2 id="sevetitre"></h2><p id="sevenom"></p><div id="sevedessin"></div><span class="jauge"><i id="sevejauge"></i></span><p id="sevegain"></p><p id="sevesuite"></p><div id="etapes"></div></section>
+<section class="voile" id="attente" hidden><h2>Ton code</h2><div class="code" id="moncode"></div><button data-quitter>Annuler</button></section>
+<section class="voile" id="choix" hidden><h2 id="choixtitre"></h2><p id="choixinfo"></p><div id="cartes"></div></section>
+<section class="voile" id="fin" hidden><h2 id="fintitre"></h2><p id="finmot"></p><div class="gain" id="fingain"></div><div id="gagnes"></div><div id="trouvailles"></div><button class="fort" id="suite"></button><button data-quitter>Menu</button></section>
+<section class="voile" id="arret" hidden><h2>Pause</h2><div id="mespouvoirs"></div><button class="fort" id="reprendre">Reprendre</button><button data-quitter>Abandonner</button></section>
 <section class="voile clair" id="tas" hidden>
   <div class="compagnon"><button class="signe" id="petavant" aria-label="Animal précédent" data-signe="avant"></button><span id="petlogo"></span><button class="signe" id="petapres" aria-label="Animal suivant" data-signe="apres"></button></div>
-  <div id="tasbas"><p id="tasdesc" class="fiche" aria-live="polite"></p><div class="bois" id="bois" role="group" aria-label="Arme"></div><div id="tasliste"></div><div class="depart2"><button id="greffer" class="fort" data-bois>Forge</button><button id="tasfermer" data-bois>Retour</button></div></div>
+  <div id="tasbas"><p id="tasdesc" class="fiche" aria-live="polite"></p><div class="bois" id="bois" role="group" aria-label="Arme"></div><div id="tasliste"></div><div class="rangee"><button id="atelier">Casser</button><button id="greffer">Améliorer</button><button id="arbre">Arbre</button></div></div>
 </section>
-<section class="voile" id="forge" hidden>
-  <h2 data-bois>La forge</h2>
-  <div id="atre"><svg viewBox="0 0 330 150" aria-hidden="true"><defs><radialGradient id="braise"><stop offset="0" stop-color="#ffd27d"/><stop offset=".5" stop-color="#f08a3c" stop-opacity=".75"/><stop offset="1" stop-color="#e2632f" stop-opacity="0"/></radialGradient></defs><ellipse class="lueur" cx="58" cy="98" rx="58" ry="46" fill="url(#braise)"/><ellipse class="lueur" cx="272" cy="98" rx="58" ry="46" fill="url(#braise)"/><path d="M12 128Q14 114 30 118Q42 110 56 118Q72 110 84 118Q102 114 104 128Q90 140 58 139T12 128ZM226 128Q228 114 244 118Q256 110 270 118Q286 110 298 118Q316 114 318 128Q304 140 272 139T226 128Z" fill="#7a5f50"/><path d="M112 116H222Q216 128 192 129L196 142H138L142 129Q120 128 112 116Z" fill="#5b4a48"/><path d="M112 116H222L219 121H116Z" fill="#8d7b76"/></svg>
+<section class="voile page" id="charmes" hidden><h2>Charmes</h2><div id="crans"></div><div id="porte"></div><div class="detail" id="charmefiche" aria-live="polite"></div><div class="grille" id="charmeliste"></div></section>
+<section class="voile page" id="carnet" hidden><h2>Carnet</h2><div id="pages"><button id="pagebetes">Créatures</button><button id="pagerecords">Records</button></div><div class="detail" id="betefiche" aria-live="polite"></div><div class="grille" id="betes"></div><div id="records"></div></section>
+<section class="voile page" id="forge" hidden>
+  <h2>Forge</h2>
+  <div id="atre"><svg viewBox="0 0 330 150" aria-hidden="true"><defs><radialGradient id="braise"><stop offset="0" stop-color="#ffd27d"/><stop offset=".5" stop-color="#f08a3c" stop-opacity=".75"/><stop offset="1" stop-color="#e2632f" stop-opacity="0"/></radialGradient></defs><ellipse class="lueur" cx="58" cy="98" rx="58" ry="46" fill="url(#braise)"/><ellipse class="lueur" cx="272" cy="98" rx="58" ry="46" fill="url(#braise)"/><path d="M12 128Q14 114 30 118Q42 110 56 118Q72 110 84 118Q102 114 104 128Q90 140 58 139T12 128ZM226 128Q228 114 244 118Q256 110 270 118Q286 110 298 118Q316 114 318 128Q304 140 272 139T226 128Z" fill="#6a5f7c"/><path d="M112 116H222Q216 128 192 129L196 142H138L142 129Q120 128 112 116Z" fill="#6a6284"/><path d="M112 116H222L219 121H116Z" fill="#a79cc6"/></svg>
     <button id="feu1"></button><button id="enclume"></button><button id="feu2"></button></div>
   <p id="forgeaide" aria-live="polite"></p><div id="forgeres" aria-live="polite"></div>
   <div id="forgeliste"></div>
-  <div class="depart2"><button class="fort" id="forger" data-bois>Forger</button><button id="forgefermer" data-bois>Retour</button></div>
+  <button class="fort" id="forger">Forger</button>
 </section>
 <section class="voile clair" id="taille" hidden>
   <div id="taplan" aria-label="Attrape un rameau et plie-le jusqu'à ce qu'il casse"></div><button id="taplus">Plus tard</button><button id="tarecoller" hidden>Annuler</button>
-  <div id="tabas"><p id="taetat"></p><div class="aplat"><span id="taimage"></span><p id="tadesc" class="fiche" aria-live="polite"></p></div><div class="depart2"><button class="fort" id="taprendre" data-bois>Prendre</button><button id="taranger" data-bois>Ranger</button></div></div>
+  <div id="tabas"><p id="taetat"></p><div class="aplat"><span id="taimage"></span><p id="tadesc" class="fiche" aria-live="polite"></p></div><div class="rangee"><button id="taranger">Ranger</button><button class="fort" id="taprendre">Prendre</button></div></div>
 </section>
 <div id="avis" role="status"></div>
 <script type="module" src="game.js"></script>
