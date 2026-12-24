@@ -226,11 +226,15 @@ function portrait(k) {
   g.translate(k === "roi5" ? 135 : 100, boss ? 158 : 150); g.scale(z, z); drawFoe(g, { k: kind, x: 0, y: 0, r: FOES[kind].r, hp: 1, max: 1, born: 0, hit: 0, act: "", actT: 0, ph: 1, a: 1.2, n: 0, dx: 0, dy: 1, cd: 1, shield: 1, slow: 0 }, { dir: 1, vx: 1, vy: 0, age: 9, trail: Array.from({ length: 13 }, (_, i) => ({ x: -i * 9, y: Math.sin(i * 0.7) * 9 })) }, w, 1.3); portraits.set(k, c); return c;
 }
 function showBook() {
-  panel("carnet"); $("pagebetes").setAttribute("aria-pressed", !records); $("pagerecords").setAttribute("aria-pressed", records); $("betes").hidden = $("betefiche").hidden = records; $("records").hidden = !records; const all = { ...BEASTS, ...CHIEFS }, met_ = Object.keys(all).filter((k) => bilan.tues[k]);
+  panel("carnet"); $("pagebetes").setAttribute("aria-pressed", !records); $("pagerecords").setAttribute("aria-pressed", records); $("betes").hidden = $("betefiche").hidden = records; $("records").hidden = !records; $("zero").hidden = !records; $("nonrien").onclick(); const all = { ...BEASTS, ...CHIEFS }, met_ = Object.keys(all).filter((k) => bilan.tues[k]);
   if (records) return $("records").replaceChildren(...[["Monstres vaincus", killed()], ["Créatures connues", `${met_.length} / ${Object.keys(all).length}`], ["Niveaux gagnés", bilan.gagnees], ["Gagnés sans être touché", bilan.intact], ["Palier le plus loin dans l'Abîme", bilan.abime || "Aucun"], ["Branches ramassées", bilan.branches], ["Charmes trouvés", `${owned().length} / ${Object.keys(CHARMES).length}`], ["Niveau du héros", tree + 1]].map(([a, b]) => el("p", "", a, el("b", "", b))));
   const n = bilan.tues[beast] ?? 0; $("betefiche").replaceChildren(el("div", "", el("b", "", n ? all[beast][0] : "Inconnue"), n ? `${all[beast][1].replace(/^./, (c) => c.toUpperCase())}. ` : "Tu ne l'as pas encore vaincue. ", n ? `${n} victoire${n > 1 ? "s" : ""}.` : ""));
   $("betes").replaceChildren(...Object.keys(all).map((k) => { const known = !!bilan.tues[k], e = el("button", known ? "" : "cle", portrait(k), known ? all[k][0] : "?"); e.setAttribute("aria-pressed", k === beast); e.onclick = () => { beast = k; showBook(); }; return e; }));
 }
+/** Repartir de zéro : on demande une fois, puis on efface tout ce que le jeu retient sur ce téléphone. */
+$("effacer").onclick = () => { $("effacer").hidden = true; $("surtout").hidden = false; $("surtout").scrollIntoView({ block: "end" }); };
+$("nonrien").onclick = () => { $("effacer").hidden = false; $("surtout").hidden = true; };
+$("ouitout").onclick = () => { for (const k of Object.keys(localStorage)) if (k.startsWith("donjon:")) localStorage.removeItem(k); location.reload(); };
 $("pagebetes").onclick = () => { records = false; showBook(); }; $("pagerecords").onclick = () => { records = true; showBook(); };
 const openHero = () => { const n = news.at(-1); if (n) take(held[branch(n).fam]); showHero(); };
 for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: openHero, charmes: showCharms, forge: () => showForge(null), carnet: showBook })[b.dataset.page]();

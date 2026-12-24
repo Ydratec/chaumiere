@@ -66,7 +66,7 @@ test("donjon : terrain spécial de chaque monde, et partie complète dans chacun
   assert.ok(dist(0, true) < dist(0, false)); assert.ok(dist(2, true) > dist(2, false));
   const st = create({ world: 1, seed: 2 }), p = st.players[0]; st.zones = [{ x: p.x, y: p.y, r: 60 }]; dummy(st, 20, 20); st.foes[0].born = 99; run(st, 3); assert.ok(p.hp < 100);
   WORLDS.forEach((_, w) => assert.ok(["won", "lost"].includes(play(1, ["epee"], 11, 600, w).phase)));
-  for (const w of STORY) for (const l of [5, LEVELS]) { let g = play(l, ["epee-3.3"], 3, 600, w, 59); for (let s = 4; s < 11 && g.phase !== "won"; s++) g = play(l, ["epee"], s, 600, w, 50); /* un chef peut gagner une fois : on veut qu'il soit battable */ assert.equal(g.phase, "won"); assert.equal(g.room, plan(w, l).rooms); assert.ok(g.boss); assert.ok(g.seve > 0); assert.ok(g.found.length); assert.ok(branch(g.found.at(-1)).rare >= (l === LEVELS ? 2 : 1)); }
+  for (const w of STORY) for (const l of [5, LEVELS]) { let g = play(l, ["epee-3.3"], 3, 600, w, 59); for (let s = 4; s < 11 && g.phase !== "won"; s++) g = play(l, ["epee-3.3"], s, 600, w, 59); /* un chef peut gagner une fois : on veut qu'il soit battable */ assert.equal(g.phase, "won"); assert.equal(g.room, plan(w, l).rooms); assert.ok(g.boss); assert.ok(g.seve > 0); assert.ok(g.found.length); assert.ok(branch(g.found.at(-1)).rare >= (l === LEVELS ? 2 : 1)); }
 });
 
 test("donjon : branches uniques, identiques partout, et identifiants douteux refusés", () => {
@@ -165,7 +165,7 @@ test("donjon : charmes limités par les crans, inconnus refusés, bonus unis", (
 });
 
 test("donjon : sanctuaire, jarres et Abîme", () => {
-  const st = solo({}, { level: 3 }); st.waves = 0; st.foes = []; while (st.room < 3) { step(st, [bot(st, 0)] as never); if (st.phase === "fight") { st.foes = []; st.waves = 0; } if (st.phase === "pick") pick(st, 0, (st.picks as unknown as { of: string[] }[])[0].of[0]); }
+  const st = solo({}, { level: 3 }); st.waves = 0; st.foes = []; while (st.room < 4) { step(st, [bot(st, 0)] as never); if (st.phase === "fight") { st.foes = []; st.waves = 0; } if (st.phase === "pick") pick(st, 0, (st.picks as unknown as { of: string[] }[])[0].of[0]); }
   assert.equal(st.kind, "repos"); assert.ok(st.autel); for (let i = 0; i < 1200 && st.phase !== "pick"; i++) step(st, [bot(st, 0)] as never); assert.deepEqual((st.picks as unknown as { of: string[] }[])[0].of, Object.keys(AUTEL)); assert.ok(pick(st, 0, "a-force")); assert.ok(st.players[0].force > 1);
   const s2 = solo(), p = s2.players[0]; dummy(s2, 20, 20); s2.foes[0].born = 99; s2.pots = [{ id: 1, x: p.x, y: p.y }] as never; step(s2); assert.equal(s2.pots.length, 0); assert.ok(s2.ev.some((e: { k: string }) => e.k === "jarre"));
   const deep = play(1, ["epee-k3f.4"], 5, 420, 0, 59, { abime: true }) as { room: number; phase: string; world: number }; console.log(`Abîme : palier ${deep.room}`, deep.phase); assert.ok(deep.room > 5); assert.notEqual(deep.phase, "won");

@@ -67,9 +67,9 @@ export const STORY = [0, 4, 5, 1, 3, 2];
 /** Étape dans toute l'histoire, à partir de 1 : règle la difficulté et les gains. */
 export const stage = (world, level) => Math.max(0, STORY.indexOf(world) >= 0 ? STORY.indexOf(world) : 1) * LEVELS + level;
 /** Un niveau est une suite de salles ; `boss` attend dans la dernière. */
-export const plan = (world, level) => ({ rooms: [3, 3, 5, 5, 5, 6, 6, 6, 7, 7, 5][level - 1], repos: level < 3 ? 0 : level === 5 || level === LEVELS ? 4 : 3, boss: level === LEVELS ? WORLDS[world].boss ?? "roi" : level === 5 ? "brute" : "" });
+export const plan = (world, level) => ({ rooms: [4, 4, 6, 6, 6, 8, 8, 8, 9, 9, 5][level - 1], repos: level < 3 ? [] : level === LEVELS ? [4] : level === 5 ? [5] : level < 5 ? [4] : [3, 6], boss: level === LEVELS ? WORLDS[world].boss ?? "roi" : level === 5 ? "brute" : "" });
 /** XP pour passer du niveau `l` au suivant, dans une partie : chaque niveau donne un bonus au choix. */
-export const need = (l) => 2.5 + 2.5 * l;
+export const need = (l) => 2.5 + 2.9 * l;
 /** Sève : l'expérience du héros, gardée d'une partie à l'autre. Ici, ce que valent, par point de budget, les monstres d'une étape. */
 const at = (st) => (st.abime ? 4 + st.room * 1.3 : stage(st.world, st.level)); // où l'on en est, dans l'histoire ou au fond de l'Abîme
 const hard = (st) => difficulty(st.abime ? Math.min(10, 1 + st.room / 2) : st.level, st.abime ? 1 + ((st.room - 1) % 5) : st.room, here(st).length, st.world, at(st) - 1);
@@ -152,10 +152,10 @@ export const bossName = (world, k) => (FOES[k].boss ? WORLDS[world][k] : "");
 export const difficulty = (level, room, players = 1, world = 0, l = stage(world, level) - 1) => {
   const up = Math.min(1, l / 6); // les deux premiers niveaux restent doux, puis ça se corse
   return {
-    budget: (3.2 + room * 0.75 + Math.min(level, 10) * 0.22) * (1 + 0.012 * l) * (1 + 0.25 * up) * (players > 1 ? 1.6 : 1),
-    hp: (1 + 0.1 * l) * (1 + 0.05 * (room - 1)) * (1 + 0.35 * up),
+    budget: (3.2 + room * 0.62 + Math.min(level, 10) * 0.22) * (1 + 0.012 * l) * (1 + 0.25 * up) * (players > 1 ? 1.6 : 1),
+    hp: (1 + 0.1 * l) * (1 + 0.04 * (room - 1)) * (1 + 0.35 * up),
     dmg: (1 + 0.065 * l) * (1 + 0.55 * up),
-    boss: (1 + 0.25 * up) * (players > 1 ? 1.8 : 1),
+    boss: (1 + 0.12 * up) * (players > 1 ? 1.8 : 1),
     waves: level > 6 && room > 2 ? 3 : 2,
   };
 };
@@ -204,7 +204,7 @@ function enterRoom(st) {
   st.phase = st.room > 1 ? "enter" : "fight"; st.gateT = 0; st.picks = null; st.shots = []; st.foes = []; st.pools = [];
   if (st.abime) st.world = STORY[Math.floor((st.room - 1) / 5) % STORY.length]; // tous les cinq paliers, un autre monde et un chef
   const P = plan(st.world, st.level), boss = (st.boss = st.abime ? (st.room % 10 === 0 ? WORLDS[st.world].boss ?? "roi" : st.room % 5 === 0 ? "brute" : "") : st.room === st.rooms ? P.boss : ""), D = hard(st);
-  st.kind = !boss && (st.abime ? st.room % 5 === 4 : st.room === P.repos) ? "repos" : ""; st.autel = st.kind ? { x: W / 2, y: 262, used: false } : null; st.marks = [];
+  st.kind = !boss && (st.abime ? st.room % 5 === 4 : P.repos.includes(st.room)) ? "repos" : ""; st.autel = st.kind ? { x: W / 2, y: 262, used: false } : null; st.marks = [];
   st.walls = (boss ? LAYOUTS[boss === "brute" || boss === "reine" ? 0 : 6] : st.kind ? [[1, 7, 1, 1], [8, 7, 1, 1], [2, 4.5, 1, 1], [7, 4.5, 1, 1]] : LAYOUTS[st.room === 1 ? 0 : 1 + Math.floor(rnd(st) * (LAYOUTS.length - 1))]).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T }));
   st.zones = [];
   if (st.room >= 2 && !boss && !st.kind) for (let k = 0; k < 3; k++) {
