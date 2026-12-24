@@ -8,7 +8,8 @@ import { drawHero, drawStick, ell, leafCount, ROBES, setMood, shape, STAGES, sta
 import { icon } from "./icones.js";
 import { sign } from "./lettres.js";
 import { lit, tidy } from "./lumiere.js";
-import { BEASTS, drawAltar, drawBlock, drawFoe, drawGate, drawLitter, drawPot, SCENES } from "./mondes.js";
+import { drawFoe } from "./betes.js";
+import { BEASTS, drawAltar, drawBlock, drawGate, drawLitter, drawPot, dice, SCENES } from "./mondes.js";
 
 const $ = (id) => document.getElementById(id), R = Math.random;
 let bare = null, dive = 0, aim = null, finger = null; // bare : la branche qu'on casse ; dive : où en est la plongée de la caméra (0 à 1)
@@ -36,12 +37,16 @@ let stick = held[fam], demo = 0;
 const LAST = STORY.length * LEVELS, whole = (v, a, b) => (Number.isInteger(v) ? Math.max(a, Math.min(b, v)) : a);
 let far = whole(load("etape", load("ouverts", {})[0]), 1, LAST), seve = whole(load("seve"), 0, 1e6), tree = whole(load("arbre"), 0, MAX_TREE), told = load("recits", []), world = 0, level = 1, began = 0;
 [seve, tree] = climb(seve, tree); save("seve", seve); save("arbre", tree); // la sève gardée compte tout de suite
-const go = (s) => { world = STORY[Math.floor((s - 1) / LEVELS)]; level = ((s - 1) % LEVELS) + 1; save("ici", s); };
-go(whole(load("ici", far), 1, far));
+const go = (s) => { world = STORY[Math.floor((s - 1) / LEVELS)]; level = ((s - 1) % LEVELS) + 1; };
+go(far);
 const TALES = {
-  0: "On raconte qu'un ver dort sous les dunes, et que tout le sable coule vers lui. Tu pars le trouver avec un bout de bois.", 4: "La Reine est tombée. Sous son trône de sable, un escalier descend vers un temple oublié.", 5: "Le Masque gardait une porte. Derrière, la terre est tiède, et quelque chose respire.",
-  1: "Le Ver s'est tu, et l'eau remonte par sa galerie. Elle mène à une ville que la mer a gardée pour elle.", 3: "La Méduse a rendu la lumière qu'elle retenait. Elle flotte jusqu'à un jardin où il fait toujours nuit.", 2: "Les lanternes montrent la montagne. Là-haut, le Grand Cerf porte sur sa tête le premier arbre du monde.",
-  fin: "Le Grand Cerf s'incline. Il pose une graine dans ta main : la forêt peut recommencer.",
+  0: "Un ver dort sous les dunes. Tu pars le réveiller avec un bout de bois. C'est une mauvaise idée, mais personne n'en a eu de meilleure.",
+  4: "Sous le trône de la Reine, il y a un escalier. Ça descend longtemps, et ça sent la poussière.",
+  5: "Le Masque était assis sur une trappe. Dessous, la terre est chaude. Quelque chose respire.",
+  1: "Le trou du Ver s'est rempli d'eau. Tu plonges. Au fond, il y a des rues.",
+  3: "Derrière la Méduse, un jardin. Il fait nuit, mais quelqu'un vient encore allumer les lanternes.",
+  2: "Les lanternes s'arrêtent au pied de la montagne. Le Cerf est tout en haut. Couvre-toi.",
+  fin: "Le Cerf baisse la tête et te donne une graine. C'est tout ce qu'il gardait. À toi de la planter.",
 };
 // Ce qu'on a fait depuis le début. Les charmes s'en déduisent : rien d'autre à retenir que ceux qu'on porte.
 const bilan = { tues: {}, abime: 0, intact: 0, gagnees: 0, branches: 0, ...load("bilan", {}) }, killed = () => Object.values(bilan.tues).reduce((a, b) => a + b, 0);
@@ -79,25 +84,50 @@ function input() {
 
 // ---------- menus ----------
 const panel = (id) => { if (id !== "taille") bare = finger = null; for (const s of document.querySelectorAll(".voile")) s.hidden = s.id !== id; $("menu").hidden = !!st || !!id; $("pause").hidden = $("ruee").hidden = !!id || !st; $("tete").hidden = !st;
-  const page = id === "seve" ? "tas" : id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`); $("onglets").hidden = !tab; for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  const page = id === "seve" ? "tas" : id === "plan" ? "menu" : id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`); $("onglets").hidden = !tab; for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   if (tab) { badge(tab.parentNode.children[1], news.length + raws.length); badge(tab.parentNode.children[2], owned().filter((k) => !seenCharms.includes(k)).length); badge(tab.parentNode.children[3], ready() ? "!" : 0); } };
 const badge = (e, n) => { if (n) e.dataset.n = n; else delete e.dataset.n; };
 const el = (tag, cls = "", ...inside) => { const e = document.createElement(tag); e.className = cls; e.append(...inside); return e; };
 const line = (k, name, desc) => el("div", "ligne", icon(k), el("div", "", el("b", "", name), el("span", "", desc)));
 let noteT; const note = (t, ms = 3000) => { clearTimeout(noteT); $("avis").textContent = t; $("avis").className = st ? "bas" : ""; if (ms) noteT = setTimeout(() => ($("avis").textContent = ""), ms); };
-function dress(k) { setMood(SCENES[k].ink); }
+function dress(k) { const { ink, mask } = SCENES[k], S = document.documentElement.style; setMood(ink); S.setProperty("--encre", ink); S.setProperty("--clair", mask); }
+const about = () => { const { boss, rooms } = plan(world, level); return `Niveau ${level}, ${boss ? WORLDS[world][boss] : `${rooms} salles`}`; };
+// ---------- carte des niveaux ----------
+const MAPH = 860, lands = new Map(), way = (l) => [195 + Math.sin(((l - 1) / (LEVELS - 1)) * Math.PI * 3) * 112 + Math.sin(l * 2.3) * 11 * Math.sin(((l - 1) / (LEVELS - 1)) * Math.PI), l === LEVELS ? 74 : 720 - (l - 1) * 64];
+/** Le paysage d'un monde vu de haut : son sol, ses obstacles, et le chemin (doré jusqu'où on est allé). */
+function land(w, done) {
+  const key = `${w}|${done}`; if (lands.has(key)) return lands.get(key);
+  const c = el("canvas"), g = c.getContext("2d"), S = SCENES[w], r = dice(w * 977 + 5); c.width = 780; c.height = MAPH * 2; g.scale(2, 2); dress(w);
+  g.fillStyle = S.sky[3]; g.fillRect(0, 0, 390, MAPH); // un aplat, creusé à la gouge
+  g.fillStyle = S.sky[4]; for (let i = 0; i < 420; i++) { const y = r() * MAPH, x = r() * 390, n = 14 + r() * 46, w = 0.8 + r() * 2.2, d = Math.sin(x / 70 + y / 110) * 7; g.globalAlpha = 0.25 + r() * 0.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + n / 2, y - w + d * 0.6, x + n, y + d); g.quadraticCurveTo(x + n / 2, y + w + d * 0.6, x, y); g.fill(); } g.globalAlpha = 1;
+  const road = Array.from({ length: 121 }, (_, i) => { const a = i / 12 + 1, l = Math.min(LEVELS - 1, Math.floor(a)), p = way(l), q = way(l + 1); return [way(a)[0], p[1] + (q[1] - p[1]) * (a - l)]; });
+  const trace = (pts, color, width, dash = []) => { g.beginPath(); pts.forEach(([x, y]) => g.lineTo(x, y)); g.strokeStyle = color; g.lineWidth = width; g.lineCap = g.lineJoin = "round"; g.setLineDash(dash); g.stroke(); g.setLineDash([]); };
+  const all = [[195, MAPH], ...road, [195, 0]]; trace(all, S.ink, 15); trace(all.map(([x, y], i) => [x + Math.sin(i * 1.7) * 0.9, y]), S.stone[2], 9);
+  if (done > 0) trace(done >= LEVELS ? all : [[195, MAPH], ...road.slice(0, done * 12 + 1)], S.mask, 9);
+  const free = (x, y) => all.every(([a, b]) => Math.hypot(a - x, b - y) > 58) && Math.hypot(195 - x, 74 - y) > 100 && y < 770, put = [];
+  for (let i = 0; i < 400 && put.length < 22; i++) { const x = 8 + r() * 374, y = 50 + r() * 730, big = put.length < 9; if (free(x, y) && put.every((o) => Math.hypot(o.x - x, o.y - y) > (big ? 74 : 40))) put.push({ x, y, big, n: Math.floor(r() * 90) }); }
+  for (const o of put.sort((a, b) => a.y - b.y)) if (o.big) drawBlock(g, { x: o.x - 22, y: o.y - 14, w: 44, h: 28 }, S, w, 1.3); else drawLitter(g, S, w, o.x, o.y, o.n);
+  dress(world); lands.set(key, c); return c;
+}
+function showMap(fresh = true) {
+  if (fresh) panel("plan");
+  $("regions").replaceChildren(...STORY.map((w) => {
+    const first = stage(w, 1), done = Math.max(0, Math.min(LEVELS, far - first)), e = el("div", first > far ? "region close" : "region", land(w, done), el("h3", "", WORLDS[w].name, el("small", "", first > far ? "Fermé" : `${done} sur ${LEVELS}`)));
+    for (let l = 1; l <= LEVELS; l++) {
+      const s = first + l - 1, boss = plan(w, l).boss, [x, y] = way(l), b = el("button", `${l === LEVELS ? "chef " : ""}${s < far ? "fait" : s === far ? "suivant" : ""}`, l === LEVELS ? portrait(boss + w) : boss ? sign("masque") : l);
+      b.style.left = `${x / 3.9}%`; b.style.top = `${(y / MAPH) * 100}%`; b.disabled = s > far; b.setAttribute("aria-label", `${WORLDS[w].name}, niveau ${l}`); b.setAttribute("aria-pressed", w === world && l === level); b.onclick = () => { go(s); showMap(false); }; e.append(b);
+    }
+    return e;
+  }).reverse());
+  $("plannom").replaceChildren(WORLDS[world].name, el("small", "", about())); $("planjouer").textContent = stage(world, level) < far ? "Refaire" : "Jouer"; $("planadeux").hidden = query.has("app");
+  if (fresh) $("regions").querySelector(".suivant").scrollIntoView({ block: "center" });
+}
 function menu() {
   if (st) { veil = 1; decor.parts.length = 0; motion.clear(); }
-  st = null; shown = ""; paused = false; texts = []; slashes = []; bolts = []; dress(world);
-  if (stage(world, level) > far) go(far);
-  const chapter = STORY.indexOf(world); $("mondenom").replaceChildren(WORLDS[world].name, el("small", "", `Chapitre ${chapter + 1} sur ${STORY.length}`)); $("mondeavant").disabled = !chapter; $("mondeapres").disabled = chapter === STORY.length - 1 || stage(world, LEVELS) >= far; $("adeux").hidden = query.has("app");
-  { const boss = plan(world, level).boss; $("niveaunom").textContent = boss ? `${level === LEVELS ? "Boss" : "Gardien"} : ${WORLDS[world][boss]}` : `Niveau ${level}, ${plan(world, level).rooms} salles`; }
-  $("abime").disabled = far <= LEVELS; $("abime").replaceChildren("L'Abîme", el("small", "", far <= LEVELS ? "Finis le Désert pour l'ouvrir" : bilan.abime ? `Record : palier ${bilan.abime}` : "Sans fin"));
-  $("niveaux").replaceChildren(...Array.from({ length: LEVELS }, (_, i) => {
-    const l = i + 1, s = stage(world, l), boss = plan(world, l).boss, b = el("button", s < far ? "fait" : "", ...(boss ? [sign("masque")] : [l])); if (l === LEVELS) b.append(" Boss"); b.disabled = s > far; b.setAttribute("aria-label", `Niveau ${l}${boss ? `, ${WORLDS[world][boss]}` : ""}`); b.setAttribute("aria-pressed", l === level);
-    b.onclick = () => { go(s); menu(); };
-    return b;
-  }));
+  st = null; shown = ""; paused = false; texts = []; slashes = []; bolts = []; go(far); dress(world); // l'accueil propose toujours le niveau suivant ; les autres se choisissent sur la carte
+  $("mondenom").replaceChildren(WORLDS[world].name, el("small", "", about())); $("adeux").hidden = query.has("app");
+  $("seul").replaceChildren(far > 1 ? "Niveau suivant" : "Jouer");
+  $("abime").disabled = far <= LEVELS; $("abime").replaceChildren("L'Abîme", el("small", "", far <= LEVELS ? "après le Désert" : bilan.abime ? `palier ${bilan.abime}` : ""));
   panel();
 }
 /** Un seul nombre pour comparer deux branches : dégâts par seconde, et 15 % par niveau de pouvoir. */
@@ -184,7 +214,7 @@ function showCharms() {
   panel("charmes"); const all = crans(tree), mine = owned(), fresh_ = mine.filter((k) => !seenCharms.includes(k)); look ||= fresh_[0] ?? mine[0] ?? "coeur"; const c = CHARMES[look], own = mine.includes(look), on = worn.includes(look), room_ = all - weight();
   $("crans").replaceChildren(...Array.from({ length: all }, (_, i) => el("i", `cran ${i < weight() ? "pris" : ""}`))); $("crans").setAttribute("aria-label", `${weight()} crans pris sur ${all}`); $("porte").replaceChildren(...(worn.length ? worn.map(icon) : ["Aucun charme porté"]));
   const b = el("button", on ? "" : "fort", on ? "Retirer" : "Porter"); b.disabled = !on && room_ < c.cost; b.onclick = () => { worn = on ? worn.filter((k) => k !== look) : [...worn, look]; save("portes", worn); showCharms(); };
-  const info = el("div", "", el("b", "", own ? c.name : "Charme caché"), own ? c.desc : `${HOW[c.gain[0]](c.gain[1])}.`, el("b", "", own ? `${c.cost} cran${c.cost > 1 ? "s" : ""}${!on && room_ < c.cost ? ", pas assez de place" : ""}` : "")); info.lastChild.style.cssText = "font-size:16px;color:var(--or)"; $("charmefiche").replaceChildren(info, ...(own ? [b] : []));
+  const info = el("div", "", el("b", "", own ? c.name : "Charme caché"), own ? c.desc : `${HOW[c.gain[0]](c.gain[1])}.`, el("b", "", own ? `${c.cost} cran${c.cost > 1 ? "s" : ""}${!on && room_ < c.cost ? ", pas assez de place" : ""}` : "")); info.lastChild.style.fontSize = "18px"; $("charmefiche").replaceChildren(info, ...(own ? [b] : []));
   $("charmeliste").replaceChildren(...Object.keys(CHARMES).map((k) => { const has = mine.includes(k), e = el("button", `${has ? "" : "cle"} ${worn.includes(k) ? "mis" : ""} ${fresh_.includes(k) ? "neuve" : ""}`, icon(k), has ? CHARMES[k].name : "?"); e.setAttribute("aria-pressed", k === look); e.onclick = () => { look = k; showCharms(); }; return e; }));
   seenCharms = mine; save("charmesvus", mine);
 }
@@ -192,8 +222,8 @@ function showCharms() {
 const HOME = Object.fromEntries(Object.keys(BEASTS).map((k) => [k, FOES[k].world ?? 0])), CHIEFS = Object.fromEntries([["brute", [WORLDS[0].brute, "chaque monde a le sien : il charge, puis éclate"]], ...STORY.map((w) => { const k = WORLDS[w].boss ?? "roi"; return [k + w, [WORLDS[w][k], `il règne sur ce monde : ${WORLDS[w].name}`]]; })]);
 let beast = "squelette", records = false; const portraits = new Map();
 function portrait(k) {
-  if (portraits.has(k)) return portraits.get(k); const boss = k in CHIEFS, w = boss ? Number(k.replace(/\D/g, "")) : HOME[k], kind = boss ? k.replace(/\d/g, "") : k, c = el("canvas"), g = c.getContext("2d"), z = boss ? (kind === "roi" ? 1.05 : 1.7) : 3.2; c.width = c.height = 200; c.style.width = c.style.height = "88px";
-  g.translate(100, boss ? 150 : 148); g.scale(z, z); drawFoe(g, { k: kind, x: 0, y: 0, r: FOES[kind].r, hp: 1, max: 1, born: 0, hit: 0, act: "", actT: 0, ph: 1, a: 1.2, n: 0, dx: 0, dy: 1, cd: 1, shield: 1, slow: 0 }, { dir: 1, vx: 1, vy: 0, age: 9, trail: Array.from({ length: 13 }, (_, i) => ({ x: -i * 9, y: Math.sin(i * 0.7) * 9 })) }, w, 1.3); portraits.set(k, c); return c;
+  if (portraits.has(k)) return portraits.get(k); const boss = k in CHIEFS, w = boss ? Number(k.replace(/\D/g, "")) : HOME[k], kind = boss ? k.replace(/\d/g, "") : k, c = el("canvas"), g = c.getContext("2d"), z = boss ? 1.22 : 2.75; c.width = c.height = 200; c.style.width = c.style.height = "88px";
+  g.translate(k === "roi5" ? 135 : 100, boss ? 158 : 150); g.scale(z, z); drawFoe(g, { k: kind, x: 0, y: 0, r: FOES[kind].r, hp: 1, max: 1, born: 0, hit: 0, act: "", actT: 0, ph: 1, a: 1.2, n: 0, dx: 0, dy: 1, cd: 1, shield: 1, slow: 0 }, { dir: 1, vx: 1, vy: 0, age: 9, trail: Array.from({ length: 13 }, (_, i) => ({ x: -i * 9, y: Math.sin(i * 0.7) * 9 })) }, w, 1.3); portraits.set(k, c); return c;
 }
 function showBook() {
   panel("carnet"); $("pagebetes").setAttribute("aria-pressed", !records); $("pagerecords").setAttribute("aria-pressed", records); $("betes").hidden = $("betefiche").hidden = records; $("records").hidden = !records; const all = { ...BEASTS, ...CHIEFS }, met_ = Object.keys(all).filter((k) => bilan.tues[k]);
@@ -205,8 +235,7 @@ $("pagebetes").onclick = () => { records = false; showBook(); }; $("pagerecords"
 const openHero = () => { const n = news.at(-1); if (n) take(held[branch(n).fam]); showHero(); };
 for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: openHero, charmes: showCharms, forge: () => showForge(null), carnet: showBook })[b.dataset.page]();
 function swap(d) { const l = Object.keys(PETS); pet = l[(l.indexOf(pet) + d + l.length) % l.length]; save("animal", pet); showHero(); note(`${PETS[pet][0]} : ${PET_POWERS[PETS[pet][1]].desc.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}`, 2200); }
-function travel(d) { const w = STORY.indexOf(world) + d; go(Math.min(far, d > 0 ? w * LEVELS + 1 : (w + 1) * LEVELS)); veil = 1; decor.parts.length = 0; menu(); }
-$("petavant").onclick = () => swap(-1); $("petapres").onclick = () => swap(1); $("mondeavant").onclick = () => travel(-1); $("mondeapres").onclick = () => travel(1);
+$("petavant").onclick = () => swap(-1); $("petapres").onclick = () => swap(1); $("voircarte").onclick = () => showMap(); $("planretour").onclick = menu; $("planjouer").onclick = () => solo(); $("planadeux").onclick = () => panel("deux");
 /** Nouvelle partie à l'écran : on repart d'un air propre. */
 function fresh() { texts = []; slashes = []; bolts = []; shown = ""; paused = false; decor.parts.length = 0; motion.clear(); veil = 1; dress(st.world); }
 let had = []; // charmes déjà gagnés au départ
@@ -372,7 +401,7 @@ let base = null; // le cadrage normal ; la plongée sur une branche part de là 
 function place(v, dt) {
   if (!v) { // menu : le héros tient entre le titre et les réglages, ou seul au-dessus de son fagot
     const own = !$("tas").hidden; if (own || !$("menu").hidden) {
-      const y0 = own ? 14 : document.querySelector(".haut").getBoundingClientRect().bottom, y1 = (own ? $("tasbas") : document.querySelector(".feuille")).getBoundingClientRect().top + (own ? -8 : 4), s = Math.max(0.9, Math.min(own ? 3.4 : 2.3, innerWidth / (own ? 120 : 185), (y1 - y0) / 96)), goal = [innerWidth / 2 - 162 * s, y1 - 84 * s, s];
+      const y0 = own ? 14 : document.querySelector("h1").getBoundingClientRect().bottom, y1 = (own ? $("tasbas") : document.querySelector(".feuille")).getBoundingClientRect().top + (own ? 2 : 6), s = Math.max(0.9, Math.min(own ? 3.4 : 3.6, innerWidth / (own ? 120 : 118), (y1 - y0) / 96)), goal = [innerWidth / 2 - 162 * s, y1 - 84 * s, s];
       base = base?.menu ? base.map((q, i) => q + (goal[i] - q) * (CALM ? 1 : soft(9, dt))) : goal; base.menu = true;
     }
   } else {
@@ -412,9 +441,10 @@ function movePlayer(p, dt, C) {
   m.sx += (-m.vx * 0.09 + Math.sin(clock * 1.3) * 1.2 + 1 - m.sx) * soft(6, dt); m.sy += (Math.max(-5, Math.min(3, -m.vy * 0.05)) - m.sy) * soft(6, dt);
   m.a += Math.atan2(Math.sin(p.a - m.a), Math.cos(p.a - m.a)) * soft(p.since < 0.2 || p.aim ? 30 : 14, dt); // se tourne sans à-coup
   // compagnon
-  const c = Math.cos(m.a), s = Math.sin(m.a), side = c > 0.2 ? -1 : c < -0.2 ? 1 : m.flip ? 1 : -1, gx = p.x + side * 23, gy = p.y + 5 - s * 5, ox = m.px;
+  const c = Math.cos(m.a), s = Math.sin(m.a), side = (m.side = c > 0.35 ? -1 : c < -0.35 ? 1 : m.side ?? -1), gx = p.x + side * 23, gy = p.y + 5 - s * 5, ox = m.px;
   m.far = Math.hypot(gx - m.px, gy - m.py); if (m.far > 3) { m.px += (gx - m.px) * soft(5, dt); m.py += (gy - m.py) * soft(5, dt); }
   if (Math.abs(m.px - ox) > 0.25) m.flip = m.px < ox;
+  { const d = m.py - p.y; m.front = d > 1 ? true : d < -9 ? false : m.front ?? true; } // devant ou derrière le héros : il faut un vrai écart pour changer
   m.hop += dt * (m.far > 6 ? 13 : 3); m.act += dt;
   // arbre de vie : une feuille tombe à chaque part de vie perdue, et repousse avec elle
   const all = leafCount(p.i === me ? tree : p.arbre ?? 0), left = Math.ceil(Math.max(0, p.hp / p.max) * all); while (m.leaves.length < all) m.leaves.push(0); m.leaves.length = all;
@@ -433,7 +463,7 @@ function movePlayer(p, dt, C) {
 }
 
 // ---------- dessin ----------
-function text(s, x, y, z, c, line) { g.font = `500 ${z}px Jost, sans-serif`; g.textAlign = "center"; g.lineWidth = 3.4; g.strokeStyle = line; g.lineJoin = "round"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
+function text(s, x, y, z, c, line) { g.font = `800 ${z * 1.12}px Alegreya, serif`; g.textAlign = "center"; g.lineWidth = 3.4; g.strokeStyle = line; g.lineJoin = "round"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
 /** Le geste du bras, selon le temps depuis la dernière attaque ou avant la prochaine. */
 function gesture(p) {
   if (p.since < 0.24) return { arm: "hit", k: p.since / 0.24 };
@@ -554,16 +584,16 @@ function draw(v, dt) {
       const m = moveFoe(f, dt); foeAir(f, m, C, dt);
       if (f.k === "idole" && f.act === "vise") { let l = 20; while (l < 620 && !blocked(v, f.x + f.dx * l, f.y + f.dy * l, 3)) l += 6; const q = 1 - Math.max(0, f.actT) / 0.95; g.strokeStyle = C.accent; g.lineCap = "round"; for (const [w, a] of [[17, 0.2], [2 + q * 4, 0.35 + q * 0.5]]) { g.lineWidth = w; g.globalAlpha = a; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + f.dx * l, f.y + f.dy * l); g.stroke(); } g.globalAlpha = 1; } // le rayon va passer là
       if (f.act === "prepare" || (["archer", "poulpe", "cracheuse", "givreur"].includes(f.k) && f.act === "vise")) { // trajectoire annoncée
-        const far = f.act === "vise", l = f.k === "poulpe" || f.k === "cracheuse" ? f.n : far ? 200 : f.k === "scorpion" ? 113 : 255, w = far ? 5 : f.r * 1.9, q = g.createLinearGradient(f.x, f.y, f.x + f.dx * l, f.y + f.dy * l); q.addColorStop(0, `${C.accent}88`); q.addColorStop(1, `${C.accent}00`);
+        const far = f.act === "vise", l = f.k === "poulpe" || f.k === "cracheuse" ? f.n : far ? 200 : FOES[f.k].boss ? 255 : f.k === "squelette" || f.k === "fantome" ? 81 : 113, w = far ? 5 : f.r * 1.9, q = g.createLinearGradient(f.x, f.y, f.x + f.dx * l, f.y + f.dy * l); q.addColorStop(0, `${C.accent}88`); q.addColorStop(1, `${C.accent}00`);
         g.strokeStyle = q; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + f.dx * l, f.y + f.dy * l); g.stroke();
       }
       if (f.el && f.born <= 0) { const c = { vif: "#7fd0f0", dur: "#e8b84e", epineux: "#9ed65a", givre: "#cfe6ff" }[f.el]; g.strokeStyle = c; g.lineWidth = 2.2; g.globalAlpha = 0.6 + 0.3 * Math.sin(t * 5); g.stroke(ell(f.x, f.y + 5, f.r * 1.7, f.r * 0.85)); g.globalAlpha = 0.16; g.fillStyle = c; g.fill(ell(f.x, f.y + 5, f.r * 1.7, f.r * 0.85)); g.globalAlpha = 1; if (R() < dt * 12) decor.emit({ x: f.x + (R() - 0.5) * f.r * 2, y: f.y - R() * 24, vy: -30, life: 0.9, size: 5, color: c, glow: 0.7 }); } // un champion
       if (f.psnT > 0 && R() < dt * 10) decor.emit({ x: f.x + (R() - 0.5) * f.r * 1.6, y: f.y - 6 - R() * 20, vy: -26, life: 0.7, size: 3.6, color: "#9ed65a", shape: SHAPE.bubble });
-      all.push([f.y + (f.born > 0 ? -400 : 7), () => { if (f.born > 0 || f.act === "dessous") drawFoe(g, f, m, k, t); else lit(g, C, f.x, f.y + 7, bossName(k, f.k) ? (k === 5 && f.k === "roi" ? 230 : 110) : 46, sharp(), glScale > 0.5, (g) => drawFoe(g, f, m, k, t), f.id, clock, pace(30)); if (!bossName(k, f.k) && f.act !== "dessous" && f.act !== "tas" && f.born <= 0 && (f.hp < f.max || f.el)) bar(f.x, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48), 24, f.hp / f.max, C.accent, C); }]);
+      all.push([f.y + (f.born > 0 ? -400 : 7), () => { if (f.born > 0 || f.act === "dessous") drawFoe(g, f, m, k, t); else lit(g, C, f.x, f.y + 7, bossName(k, f.k) ? (k === 5 && f.k === "roi" ? 230 : 110) : 46, sharp(), glScale > 0.5, (g) => drawFoe(g, f, m, k, t), f.id, clock, (glScale > 0.6 ? 0.066 : 0.08) * (0.9 + (f.id % 5) * 0.05)); if (!bossName(k, f.k) && f.act !== "dessous" && f.act !== "tas" && f.born <= 0 && (f.hp < f.max || f.el)) bar(f.x, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48), 24, f.hp / f.max, C.accent, C); }]);
     }
     for (const p of v.players) if (!p.gone) { const m = movePlayer(p, dt, C); if (p.dashT > 0) spray(2, { x: p.x, y: p.y - 14, wide: 16, v: 14, life: 0.45, size: 9, color: [ROBES[p.i % 2].cape, ROBES[p.i % 2].fold], shape: SHAPE.petal, spin: 3 });
       if (p.powers.epines && !p.down) { const c = 2 * p.powers.epines + (p.powers.elan ? 2 : 0); for (let i = 0; i < c; i++) { const [x, y] = thorn(p, i, c, v.t); all.push([y + 8, () => { g.save(); g.translate(x, y - 6); g.rotate(v.t * 6 + i); shape(g, "M0 -9L2.600 -2.600L9 0L2.600 2.600L0 9L-2.600 2.600L-9 0L-2.600 -2.600Z", "#a9d26a", 1.2); g.restore(); }]); } }
-      all.push([p.y + (p.down ? -20 : 10), () => drawPlayer(p, v, m, C)], [m.py + 9, () => drawPet(p, m, t, C)]); }
+      all.push([p.y + (p.down ? -20 : 10), () => drawPlayer(p, v, m, C)], [m.front ? Math.max(m.py + 9, p.y + 10.5) : Math.min(m.py + 9, p.y + 9.5), () => drawPet(p, m, t, C)]); }
   } else { // menu : le héros devant le paysage
     demo += dt; const q = (demo % 2.6) / 0.24, p = { i: 0, x: 150, y: 60, a: 1.05, hp: 100, max: 100, mv: false, stick, pet, color, since: q >= 1 && q < 2 ? (q - 1) * 0.24 : 9, aim: q < 1, cd: 0.24 * (1 - q), inv: 0, hurt: 0, down: false, up: 9 };
     const m = movePlayer(p, dt, C); m.px += (199 - m.px) * soft(6, dt); m.py += (70 - m.py) * soft(6, dt); m.flip = true; m.far = 0;
@@ -625,6 +655,6 @@ function frame(now) {
   }
   draw(net ? smooth() : st, paused && !net ? 0 : dt); windows();
 }
-await Promise.all(["500 16px Jost", "600 16px Cinzel"].map((f) => document.fonts.load(f))).catch(() => {});
+await Promise.all(["500 16px Alegreya", "800 16px Alegreya", "16px Fell"].map((f) => document.fonts.load(f))).catch(() => {});
 menu(); requestAnimationFrame(frame);
 if (location.hash === "#test") window.donjon = { get st() { return st; }, get net() { return net; }, me: () => me, keys, set: (f) => f(st), perf: () => ({ slow, glScale, parts: decor.parts.length }) }; // pour les essais automatiques

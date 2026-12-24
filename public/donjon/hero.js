@@ -1,7 +1,7 @@
 // Le héros : une petite sentinelle masquée, cape sombre doublée d'or, dessiné et animé par le code (aucune image, net à toutes les tailles).
 // Repère : pieds en (0, 0), environ 54 de haut. Il regarde vers l'angle `a`, dans toutes les directions.
 import { carveWood, drawGrip, drawLeaf, drawWood } from "./bois.js";
-import { branch, TINT } from "./branches.js";
+import { branch } from "./branches.js";
 export let LINE = "#4a2f2a"; // couleur des creux, reprise du monde
 export const ROBES = [
   { cape: "#2d3560", capeD: "#191d3d", fold: "#46528a", lining: "#dfa045", mask: "#f6efdf", maskD: "#cdbfae", limb: "#1a1828", mark: "#c4452f", leaf: ["#7fae4e", "#a8cb62"] },
@@ -13,9 +13,9 @@ const edges = new Map(), rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i
 /** Accorde les traits au monde. */
 export function setMood(ink) { if (ink !== LINE) { LINE = ink; edges.clear(); } }
 /** Le bord d'une forme : sa propre couleur, plus sombre. Pas de contour noir. */
-function edge(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return LINE; let e = edges.get(c); if (!e) { const a = rgb(c), l = rgb(LINE); edges.set(c, (e = `rgb(${a.map((v, i) => Math.round(v * 0.62 + l[i] * 0.38)).join(" ")})`)); } return e; }
+function edge(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return LINE; let e = edges.get(c); if (!e) { const a = rgb(c), l = rgb(LINE); edges.set(c, (e = `rgb(${a.map((v, i) => Math.round(v * 0.26 + l[i] * 0.5)).join(" ")})`)); } return e; }
 /** Forme pleine, au bord adouci. */
-export function shape(g, d, fill, w = 1.5) { const p = typeof d === "string" ? new Path2D(d) : d; g.fillStyle = fill; g.fill(p); if (w) { g.strokeStyle = edge(fill); g.lineWidth = w * 0.7; g.lineJoin = g.lineCap = "round"; g.stroke(p); } }
+export function shape(g, d, fill, w = 1.5) { const p = typeof d === "string" ? new Path2D(d) : d; g.fillStyle = fill; g.fill(p); if (w) { g.strokeStyle = edge(fill); g.lineJoin = g.lineCap = "round"; g.lineWidth = w * 0.8; g.stroke(p); if (w > 0.95) { g.save(); g.translate(-0.4, 0.4); g.lineWidth = w * 0.55; g.stroke(p); g.restore(); } } } // le second passage grossit le trait d'un côté, comme une plume
 export function stroke(g, d, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.stroke(new Path2D(d)); }
 export const ell = (x, y, rx, ry, r = 0) => { const p = new Path2D(); p.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), r, 0, 7); return p; };
 
@@ -46,8 +46,7 @@ export function drawStick(g, id, dream = 0, pull = 0, raw = false) {
   g.drawImage(p.c, X, Y, p.c.width / p.q, p.c.height / p.q); if (dream > 0.02) drawDream(g, branch(id), dream, pull);
 }
 function drawBranch(g, id, dream, pull, raw) {
-  const b = branch(id), all = b.main + b.twigs; let o = carved.get(id); if (!o) { if (carved.size > 300) carved.clear(); carved.set(id, (o = carveWood(b.limbs, b.tree, { burl: b.burl }))); }
-  if (b.rare) { g.save(); g.globalAlpha *= 0.08 + b.rare * 0.045; for (const w of [1.5, 3, 4.5]) stroke(g, all, TINT[b.rare], b.w + w + b.rare * w * 0.3); g.restore(); } // sa rareté luit autour
+  const b = branch(id); let o = carved.get(id); if (!o) { if (carved.size > 300) carved.clear(); carved.set(id, (o = carveWood(b.limbs, b.tree, { burl: b.burl }))); }
   drawWood(g, o, { wood: b.wood, light: b.light, ink: LINE }); if (!raw) drawGrip(g, o.trunk, b.ribbon ?? "#d8bd8a", LINE);
   for (const [x, y, u, v] of b.marks ?? []) { stroke(g, `M${x} ${y}L${u} ${v}`, LINE, 2.2); stroke(g, `M${x} ${y}L${u} ${v}`, "#f6e2bd", 1.1); } // les entailles
   for (const [x, y, r, l] of b.leaves) { drawLeaf(g, x, y, r + 1.1, l * 0.72, b.green); drawLeaf(g, x, y, r, l, b.green); }
@@ -58,7 +57,6 @@ function drawBranch(g, id, dream, pull, raw) {
   else if (b.extra === "champignon") { stroke(g, `M${x + 3} ${y - 1}V${y - 4}`, "#f4efe2", 1.6); shape(g, `M${x - 0.5} ${y - 4}Q${x + 3} ${y - 9} ${x + 6.5} ${y - 4}Z`, "#d9503c", 0.9); }
   else if (b.extra === "baies") for (const [q, r] of [[0, 2], [2.6, 3.4], [-1.6, 4.4]]) shape(g, ell(ex + q, ey + r, 1.5, 1.5), "#d23c4b", 0.8);
   else if (b.extra === "plume") { g.save(); g.translate(x, y + 2); g.rotate(2.2); shape(g, "M0 0Q5 -4 12 0Q5 2.5 0 0Z", "#f4efe2", 0.9); stroke(g, "M0 0L9 -.5", b.ribbon, 0.9); g.restore(); }
-  if (b.rare > 1) for (const q of [b.at, b.end, b.tip].slice(0, b.rare - 1)) { g.fillStyle = b.rare > 3 ? "#ffe39a" : "#ffffff"; g.save(); g.translate(q[0] + 5, q[1]); g.fill(new Path2D(star(2.6, 0.9, 4))); g.restore(); } // étincelles dans le bois
   if (dream > 0.02) drawDream(g, b, dream, pull);
 }
 function drawDream(g, b, dream, pull) {

@@ -2,9 +2,8 @@
 // Chacun garde son image d'une fois sur l'autre : on ne la refait que `every` secondes plus tard, mais on la déplace à chaque affichage (c'est ce qui rend le jeu fluide sur téléphone).
 import { ell } from "./hero.js";
 const pad = () => { const c = document.createElement("canvas"); c.width = c.height = 8; return c; };
-const B = pad(), b = B.getContext("2d");
 const grain = pad(); { grain.width = grain.height = 96; const n = grain.getContext("2d"), d = n.createImageData(96, 96); for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() < 0.5 ? 0 : 255; d.data.set([v, v, v, Math.random() * 17], i); } n.putImageData(d, 0, 0); }
-const rough = b.createPattern(grain, "repeat");
+const rough = pad().getContext("2d").createPattern(grain, "repeat");
 const SHADE = 0.5; // l'ombre portée est floue de loin : deux fois moins de points
 const cast = new Map(), spare = []; // clé : { A, a, O, o (ombre), at, seen… }
 
@@ -15,14 +14,11 @@ function render(s, W, x, y, R, q, rich, draw) {
   a.save(); a.setTransform(q, 0, 0, q, (R - x) * q, (foot - y) * q); draw(a); a.restore();
   a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1; a.globalCompositeOperation = "source-atop";
   const h = Math.min(R, 62) * q, l = a.createLinearGradient(R * q + h * 0.35, foot * q - h, R * q - h * 0.2, foot * q + 4 * q);
-  l.addColorStop(0, `${sun}59`); l.addColorStop(0.45, `${ground}1c`); l.addColorStop(1, `${shade}78`); a.fillStyle = l; a.fillRect(0, 0, px, px); // soleil en haut, couleur du sol en bas
+  l.addColorStop(0, `${sun}24`); l.addColorStop(0.45, `${ground}1c`); l.addColorStop(1, `${shade}40`); a.fillStyle = l; a.fillRect(0, 0, px, px); // soleil en haut, couleur du sol en bas
   a.fillStyle = rough; a.fillRect(0, 0, px, px);
   if (!rich) return;
   const n = (s.on = Math.ceil(px * SHADE)); if (O.width < n || O.width > n * 1.6) O.width = O.height = n; else clear(o, O.width); // ombre longue
   o.drawImage(A, 0, 0, px, px, 0, 0, n, n); o.globalCompositeOperation = "source-in"; o.fillStyle = shade; o.fillRect(0, 0, n, n);
-  if (B.width < px) B.width = B.height = px; clear(b, px); // liseré de soleil
-  b.drawImage(A, 0, 0, px, px, 0, 0, px, px); b.globalCompositeOperation = "destination-out"; b.drawImage(A, 0, 0, px, px, -1.1 * q, 1.1 * q, px, px); b.globalCompositeOperation = "source-in"; b.fillStyle = sun; b.fillRect(0, 0, px, px);
-  a.globalAlpha = 0.8; a.drawImage(B, 0, 0, px, px, 0, 0, px, px);
 }
 
 /** Dessine `draw(ctx)` (dans le repère du jeu) éclairé par le monde W. (x, y) : le point posé au sol ; R : demi-largeur réservée ; q : pixels par unité ; rich : ombre portée et liseré ; key : à qui est cette image ; now : l'heure ; every : secondes entre deux dessins. */

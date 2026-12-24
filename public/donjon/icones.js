@@ -1,5 +1,5 @@
-// Les logos des bonus et des charmes : un médaillon sombre cerclé d'or, du bois, et une seule couleur pour ce qu'on imagine.
-const wood = (d) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#0c0a14" stroke-width="6.4"/><path d="${d}" stroke="#b07c4a" stroke-width="4"/><path d="${d}" stroke="#f0cf98" stroke-width="1.2" transform="translate(-.5 -.8)"/></g>`;
+// Les logos des bonus et des charmes : du bois à l'encre, et une seule couleur pour ce qu'on imagine.
+const wood = (d) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${d}" stroke="#0c0a14" stroke-width="6.4"/><path d="${d}" stroke="#b07c4a" stroke-width="4"/></g>`;
 const fill = (d, c) => `<path d="${d}" fill="${c}" stroke="#0c0a14" stroke-width="1.6" stroke-linejoin="round"/>`;
 const line = (d, c, w = 3.4, dash = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="${dash}"/>`;
 const leaf = (x, y, r) => `<g transform="translate(${x} ${y}) rotate(${r})">${fill("M0 0Q5 -6 12 0Q5 6 0 0Z", "#7fae4e")}</g>`;
@@ -58,4 +58,4 @@ const ICONS = {
   masque: ["", fill("M24 44C12 38 8 28 9 17Q10 6 24 6T39 17C40 28 36 38 24 44Z", "#f4ead6") + fill("M15 18Q22 19 21 27Q15 28 15 18Z", "#0c0a14") + fill("M33 18Q26 19 27 27Q33 28 33 18Z", "#0c0a14") + line("M25 6L22 13L26 18L23 24", "#c4452f", 2.4)],
   graine: ["", fill("M24 44Q9 38 11 24Q13 13 24 12Q35 13 37 24Q39 38 24 44Z", "#a8703f") + line("M17 24Q18 34 24 38", "#e8c090", 2.4) + leaf(24, 13, -120) + leaf(24, 13, -50)],
 };
-export const icon = (k) => { const [, d] = ICONS[k], e = document.createElement("span"); e.className = "logo"; e.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#1c1830"/><circle cx="24" cy="24" r="22" fill="none" stroke="#c99a52" stroke-width="1.600"/><circle cx="24" cy="24" r="19.600" fill="#2a2444"/><g transform="translate(7.4 7.4) scale(.69)">${d}</g></svg>`; return e; }; // innerHTML : uniquement les dessins ci-dessus
+export const icon = (k) => { const [, d] = ICONS[k], e = document.createElement("span"); e.className = "logo"; e.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`; return e; }; // innerHTML : uniquement les dessins ci-dessus

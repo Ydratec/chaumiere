@@ -283,7 +283,7 @@ export function sees(st, a, b) {
   return true;
 }
 /** Prochaine case (grille de 16 px) sur le chemin le plus court de `p` vers `f`. */
-export function path(st, p, f) {
+export function path(st, p, f, r = 11) {
   const G = 16, cx = W / G, cy = H / G, at = (o) => Math.min(cy - 1, Math.floor(o.y / G)) * cx + Math.min(cx - 1, Math.floor(o.x / G));
   const mid = (i) => ({ x: (i % cx) * G + 8, y: Math.floor(i / cx) * G + 8 }), from = Array(cx * cy).fill(-1), goal = at(p), q = [at(f)];
   from[q[0]] = q[0];
@@ -291,10 +291,10 @@ export function path(st, p, f) {
     const i = q[k];
     for (const [d, ok] of [[1, i % cx < cx - 1], [-1, i % cx > 0], [cx, i + cx < cx * cy], [-cx, i >= cx]]) {
       const j = i + d;
-      if (ok && from[j] < 0 && (j === goal || !blocked(st, mid(j).x, mid(j).y, 11))) { from[j] = i; q.push(j); }
+      if (ok && from[j] < 0 && (j === goal || !blocked(st, mid(j).x, mid(j).y, r))) { from[j] = i; q.push(j); }
     }
   }
-  return from[goal] < 0 ? f : mid(from[goal]);
+  return from[goal] >= 0 ? mid(from[goal]) : r > 8 ? path(st, p, f, 8) : f; // rien ? on se serre : les couloirs d'une case comptent aussi
 }
 /** Les geysers jaillissent-ils ? */
 export const geyserOn = (t) => t % 3 > 1.9;
@@ -440,8 +440,9 @@ function foeStep(st, f) {
   let vx = (p.x - f.x) / d, vy = (p.y - f.y) / d, v = F.speed * (f.el === "vif" ? 1.4 : 1);
   f.cd -= k; f.actT -= k;
   if (f.k === "fantome") { const w = Math.sin(st.t * 2.2 + f.ph) * 0.9; [vx, vy] = [vx - vy * w, vy + vx * w]; }
+  const wise = at(st) > LEVELS; // passé le premier monde, les bêtes communes ont un second coup
   if (f.k === "archer") {
-    if (f.act === "vise") { v = 0; if (f.actT <= 0) { foeShot(st, f, Math.atan2(f.dy, f.dx), 175); f.act = ""; f.cd = 1.9; } }
+    if (f.act === "vise") { v = 0; if (f.actT <= 0) { const a = Math.atan2(f.dy, f.dx); for (const q of wise && ++f.n % 3 === 0 ? [-0.26, 0, 0.26] : [0]) foeShot(st, f, a + q, 175); f.act = ""; f.cd = 1.9; } }
     else if (f.cd <= 0 && sees(st, f, p)) { f.act = "vise"; f.actT = 0.55; f.dx = vx; f.dy = vy; v = 0; }
     else if (d < 130) { vx = -vx; vy = -vy; } else if (d < 210 && sees(st, f, p)) v = 0;
   }
@@ -452,7 +453,7 @@ function foeStep(st, f) {
     case "gonfleur": // s'approche, enfle, et explose : aussi sur les siens
       if (f.act === "enfle") { v = 0; if (f.actT <= 0) { st.ev.push({ k: "boom", x: f.x, y: f.y, r: 60 }); near(60).forEach((q) => hurtHero(st, q, f.dmg)); for (const o of st.foes) if (o !== f && reachable(o) && dist(o, f) < 60 + o.r) { o.hp -= 30; o.hit = 0.12; } f.hp = 0; } }
       else if (d < 62) { f.act = "enfle"; f.actT = 0.8; v = 0; } break;
-    case "cuirasse": { const t = Math.atan2(Math.sin(aim - f.a), Math.cos(aim - f.a)); f.a += clamp(t, -1.5 * k, 1.5 * k); if (Math.abs(t) > 1.2) v *= 0.3; break; } // se tourne lentement : on le prend à revers
+    case "cuirasse": { const t = Math.atan2(Math.sin(aim - f.a), Math.cos(aim - f.a)); f.a += clamp(t, -1.5 * k, 1.5 * k); if (Math.abs(t) > 1.2) v *= 0.3; if (wise && f.n > 4) v = F.speed * 1.7; break; } // se tourne lentement : on le prend à revers
     case "soigneur": // fuit et soigne les autres
       if (st.foes.some((o) => o.k !== "soigneur")) { if (d < 150) { vx = -vx; vy = -vy; v *= 0.8; } else if (d < 230) v = 0; } // seul, il vient au contact
       if (f.cd <= 0) { const sick = st.foes.filter((o) => o !== f && o.born <= 0 && o.hp < o.max && dist(o, f) < 150); f.cd = sick.length ? 2.4 : 0.4; for (const o of sick) { o.hp = Math.min(o.max, o.hp + (FOES[o.k].boss ? 10 : 14)); st.ev.push({ k: "soin", x: o.x, y: o.y, fx: f.x, fy: f.y }); } } break;
@@ -462,11 +463,12 @@ function foeStep(st, f) {
       else if (f.cd <= 0) { f.act = "dessous"; f.actT = 3; } break;
     case "meduse": // dérive, puis se décharge autour d'elle
       if (f.act === "decharge") { v = 0; if (f.actT <= 0) { st.ev.push({ k: "decharge", x: f.x, y: f.y, r: 58 }); near(58).forEach((q) => hurtHero(st, q, f.dmg)); f.act = ""; f.cd = 2; } } else if (f.cd <= 0 && d < 95) { f.act = "decharge"; f.actT = 0.8; v = 0; } break;
+    case "squelette": case "fantome": if (!wise) break; // et sinon, comme les suivants
     case "scorpion": case "loup": case "mante": // vise, bondit (la mante, deux fois de suite)
-      if (f.act === "prepare") { v = 0; if (f.actT <= 0) { f.act = "charge"; f.actT = 0.42; } } else if (f.act === "charge") { vx = f.dx; vy = f.dy; v = 270; if (f.actT <= 0) { f.act = ""; f.cd = f.k === "mante" && f.n++ % 2 === 0 ? 0.05 : 1.8; } }
-      else if (f.cd <= 0 && d < 130 && sees(st, f, p)) { f.act = "prepare"; f.actT = f.k === "mante" ? 0.42 : 0.55; f.dx = vx; f.dy = vy; v = 0; } break;
+      if (f.act === "prepare") { v = 0; if (f.actT <= 0) { f.act = "charge"; f.actT = f.k === "squelette" || f.k === "fantome" ? 0.3 : 0.42; } } else if (f.act === "charge") { vx = f.dx; vy = f.dy; v = 270; if (f.actT <= 0) { f.act = ""; f.cd = f.k === "mante" && f.n++ % 2 === 0 ? 0.05 : f.k === "squelette" || f.k === "fantome" ? 2.6 : 1.8; } }
+      else if (f.cd <= 0 && d < (f.k === "squelette" || f.k === "fantome" ? 95 : 130) && (F.fly || sees(st, f, p))) { f.act = "prepare"; f.actT = f.k === "mante" ? 0.42 : 0.55; f.dx = vx; f.dy = vy; v = 0; } break;
     case "tourbillon": near(125).forEach((q) => { const e = dist(f, q) || 1; if (q.rac <= 0) slide(st, q, ((f.x - q.x) / e) * 36 * DT, ((f.y - q.y) / e) * 36 * DT, HERO_R); }); break; // aspire
-    case "momie": if (f.act === "tas") { v = 0; under = true; if (f.actT <= 0) f.act = ""; } break; // se relève une fois
+    case "momie": if (f.act === "tas") { v = 0; under = true; if (f.actT <= 0) f.act = ""; } else if (wise && f.n) v *= 1.5; break; // se relève une fois, enragée
     case "idole": // un rayon droit, annoncé, qui s'arrête aux murs
       if (f.act === "vise") { if (f.actT <= 0) { let l = 20; while (l < 620 && !blocked(st, f.x + f.dx * l, f.y + f.dy * l, 3)) l += 6; const u = f.x + f.dx * l, w = f.y + f.dy * l; st.ev.push({ k: "rayon", x: f.x, y: f.y, u, v: w }); for (const q of T_) { const a = clamp((q.x - f.x) * f.dx + (q.y - f.y) * f.dy, 0, l); if (hyp(q.x - f.x - f.dx * a, q.y - f.y - f.dy * a) < HERO_R + 5) hurtHero(st, q, f.dmg); } f.act = ""; f.cd = 2.4; } }
       else if (f.cd <= 0 && sees(st, f, p)) { f.act = "vise"; f.actT = 0.95; f.dx = vx; f.dy = vy; } break;
@@ -482,7 +484,7 @@ function foeStep(st, f) {
       if (f.act === "racine") { if (f.actT <= 0) { st.ev.push({ k: "terre", x: f.dx, y: f.dy }); near(22, f.dx, f.dy).forEach((q) => hurtHero(st, q, f.dmg, ["rac", 1.1])); f.act = ""; f.cd = 2.1; } }
       else if (f.cd <= 0 && d < 330) { f.act = "racine"; f.actT = 0.85; f.dx = p.x; f.dy = p.y; } break;
     case "follet": // se téléporte, puis tire trois lueurs
-      if (f.act === "vise") { v = 0; if (f.actT <= 0) { for (let i = -1; i < 2; i++) foeShot(st, f, aim + i * 0.3, 150); f.act = ""; f.cd = 2.2; } }
+      if (f.act === "vise") { v = 0; if (f.actT <= 0) { for (let i = -1; i < 2; i++) foeShot(st, f, aim + i * 0.3, 150); if (wise) for (const q of [-0.9, 0.9]) foeShot(st, f, aim + q, 120); f.act = ""; f.cd = 2.2; } }
       else if (f.cd <= 0) { for (let i = 0; i < 12; i++) { const a = rnd(st) * 6.28, r = 115 + rnd(st) * 50, x = p.x + Math.cos(a) * r, y = p.y + Math.sin(a) * r; if (!blocked(st, x, y, 14)) { st.ev.push({ k: "tele", x: f.x, y: f.y, u: x, v: y }); f.x = x; f.y = y; break; } } f.act = "vise"; f.actT = 0.65; v = 0; } break;
   }
   if (F.boss) {
@@ -510,7 +512,7 @@ function foeStep(st, f) {
     if (!f.way || (f.wayT -= DT) <= 0 || dist(f, f.way) < 3) { f.way = path(st, f, p); f.wayT = 0.5; }
     const e = dist(f, f.way) || 1; vx = (f.way.x - f.x) / e; vy = (f.way.y - f.y) / e;
   } else f.way = null;
-  if (v && !slide(st, f, vx * v * k, vy * v * k, f.way ? Math.min(body, 9.5) : body, fly) && f.act === "charge") f.actT = 0;
+  if (v && !slide(st, f, vx * v * k, vy * v * k, f.way ? Math.min(body, 7.9) : body, fly) && f.act === "charge") f.actT = 0;
   for (const g of st.foes) if (g !== f && g.born <= 0) { const e = dist(f, g), m = (f.r + g.r) * 0.85; if (e < m && e > 0.01 && !F.boss && F.speed && !under) slide(st, f, ((f.x - g.x) / e) * 40 * DT, ((f.y - g.y) / e) * 40 * DT, body, F.fly); }
   if (!under && f.act !== "sort" && f.hp > 0) for (const q of T_) if (dist(f, q) < f.r + HERO_R - 3) { if (fx(q) === "epineux" && q.inv <= 0) hitFoe(st, q, f, 14, false); hurtHero(st, q, f.dmg, F.fx); }
 }
