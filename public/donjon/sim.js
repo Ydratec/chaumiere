@@ -150,11 +150,12 @@ export const bossName = (world, k) => (FOES[k].boss ? WORLDS[world][k] : "");
 
 // ---------- difficulté : tout se règle ici ----------
 export const difficulty = (level, room, players = 1, world = 0, l = stage(world, level) - 1) => {
+  const up = Math.min(1, l / 6); // les deux premiers niveaux restent doux, puis ça se corse
   return {
-    budget: (3.2 + room * 0.75 + Math.min(level, 10) * 0.22) * (1 + 0.012 * l) * (players > 1 ? 1.6 : 1),
-    hp: (1 + 0.075 * l) * (1 + 0.05 * (room - 1)),
-    dmg: 1 + 0.05 * l,
-    boss: players > 1 ? 1.8 : 1,
+    budget: (3.2 + room * 0.75 + Math.min(level, 10) * 0.22) * (1 + 0.012 * l) * (1 + 0.25 * up) * (players > 1 ? 1.6 : 1),
+    hp: (1 + 0.1 * l) * (1 + 0.05 * (room - 1)) * (1 + 0.35 * up),
+    dmg: (1 + 0.065 * l) * (1 + 0.55 * up),
+    boss: (1 + 0.25 * up) * (players > 1 ? 1.8 : 1),
     waves: level > 6 && room > 2 ? 3 : 2,
   };
 };
@@ -579,13 +580,13 @@ function openPicks(st, altar = false) {
 /** La salle est vide : tout ce qui traîne vient au héros. */
 const calm = (st) => !st.foes.length && st.waves < 1;
 function put(st, k, x, y, v, id = "") { const a = rnd(st) * 6.283, q = 30 + rnd(st) * 60; st.loot.push({ id: st.id++, k, x: clamp(x, 14, W - 14), y: clamp(y, 14, H - 14), v, vx: Math.cos(a) * q, vy: Math.sin(a) * q, t: 0, go: 0, ...(id && { b: id }) }); }
-/** Un monstre laisse de l'XP, un peu de sève, parfois un cœur ou une branche ; le dernier du niveau, toujours une branche. */
+/** Un monstre laisse de l'XP, un peu de sève, parfois un cœur, très rarement une branche ; les chefs en donnent toujours une, la fin d'un niveau ordinaire une fois sur trois. */
 function spill(st, f, last) {
   const s = at(st), big = FOES[f.k].boss, c = Math.ceil(f.lot * 1.6); for (let i = 0; i < c; i++) put(st, "xp", f.x, f.y, f.lot / c);
   st.owed += (big ? (st.level === LEVELS && !st.abime ? 2 : 0.5) * (12 + 2 * s) : f.lot * sapRate(st)); const piece = Math.max(2, Math.round((12 + 2 * s) / 8)); while (st.owed >= piece) { st.owed -= piece; put(st, "seve", f.x, f.y, piece); }
   if (rnd(st) < 0.05) put(st, "coeur", f.x, f.y, 0.15);
-  if (last && st.players.some((p) => has(p, "boussole"))) put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (s - 1) / 32), 0, () => rnd(st)));
-  if (last || rnd(st) < 0.02 || f.el && rnd(st) < 0.12) put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (s - 1) / 32), last ? (st.level === LEVELS ? 2 : st.boss ? 1 : 0) : 0, () => rnd(st)));
+  if (last && st.players.some((p) => has(p, "boussole"))) put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (s - 1) / (STORY.length * LEVELS - 1)), 0, () => rnd(st)));
+  if (last ? st.boss || s === 1 || rnd(st) < 0.35 : rnd(st) < (f.el ? 0.04 : 0.003)) put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (s - 1) / (STORY.length * LEVELS - 1)), last ? (st.level === LEVELS ? 2 : st.boss ? 1 : 0) : 0, () => rnd(st)));
 }
 function take(st, l, p) {
   l.v ||= 0; if (l.k === "xp") { st.xp += l.v * (1 + 0.2 * n(p, "aimant")); while (st.xp >= need(st.lvl) - 1e-6) { st.xp -= need(st.lvl++); st.due++; } } else if (l.k === "seve") st.seve += l.v = Math.round(l.v * (has(p, "abeille") ? 1.25 : 1)); else if (l.k === "coeur") p.hp = Math.min(p.max, p.hp + p.max * l.v); else st.found.push(l.b);

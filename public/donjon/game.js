@@ -250,12 +250,14 @@ function showPowers(p) {
   const f = Object.entries(FUSIONS).filter(([, F]) => F.of.every((o) => p.powers[o]));
   $("mespouvoirs").replaceChildren(...f.map(([k, F]) => line(k, F.name, F.desc)), ...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => line(k, POWERS[k].name + (v > 1 ? ` ×${v}` : ""), POWERS[k].desc.split(" À l'épée : ")[0])));
 }
-const quit = () => { if (net) { const n = net; net = null; n.ws?.close(); } note("", 0); st ??= {}; save("bilan", bilan); menu(); };
+/** Garde le carnet, et le palier atteint même si on s'arrête en route. */
+const logbook = () => { if (st?.abime) bilan.abime = Math.max(bilan.abime, st.room); save("bilan", bilan); };
+const quit = () => { logbook(); if (net) { const n = net; net = null; n.ws?.close(); } note("", 0); st ??= {}; menu(); };
 document.querySelectorAll("[data-quitter]").forEach((b) => (b.onclick = quit));
 $("seul").onclick = () => solo(); $("abime").onclick = () => solo(true); $("pause").onclick = () => pause(true); $("reprendre").onclick = () => pause(false);
 $("adeux").onclick = () => panel("deux"); $("creer").onclick = () => connect({ t: "create", charmes: worn, arbre: tree, stick, pet, color, level, world });
 $("rejoindre").onsubmit = (e) => { e.preventDefault(); const code = $("code").value.trim(); if (code.length === 4) { $("code").blur(); connect({ t: "join", code, charmes: worn, arbre: tree, stick, pet, color }); } else note("Le code a 4 lettres."); };
-document.addEventListener("visibilitychange", () => document.hidden && !net && pause(true));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (st) logbook(); if (!net) pause(true); });
 
 /** Fenêtres de choix et de fin, selon l'état de la partie. */
 function windows() {

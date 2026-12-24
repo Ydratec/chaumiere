@@ -189,7 +189,8 @@ export function find(fam, luck = 0, rnd = Math.random) {
 }
 /** Ce qu'on ramasse : une branche brute, à casser pour en faire une arme. luck : 0 au début, 1 à la fin de l'histoire ; min : rareté garantie (boss). */
 export function drop(luck = 0, min = 0, rnd = Math.random) {
-  const odds = [74 - 52 * luck, 24 + 4 * luck, 2 + 24 * luck, 17 * luck, 7 * luck]; let q = rnd() * 100, rare = 0; while (rare < 4 && (q -= odds[rare]) > 0) rare++;
+  const far = (from) => Math.max(0, luck - from) / (1 - from), epic = 9 * far(0.3), gold = 1.5 * far(0.65), rich = 1 + 19 * luck, fine = 17 + 17 * luck, odds = [100 - fine - rich - epic - gold, fine, rich, epic, gold]; // les épiques n'apparaissent qu'au troisième monde, les légendaires au cinquième
+  let q = rnd() * 100, rare = 0; while (rare < 4 && (q -= odds[rare]) > 0) rare++;
   return `${wildId(Math.floor(rnd() * 36 ** 6))}.${Math.max(rare, min)}`;
 }
 /** Une arme s'éveille avec celui qui la tient : au début elle ne fait que frapper. WAKE : niveau du héros (0 = le premier) où chaque niveau de pouvoir se réveille ; WAKE_WOOD : où son bois montre ce qu'il sait faire. */

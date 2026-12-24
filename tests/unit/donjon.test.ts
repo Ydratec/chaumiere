@@ -66,7 +66,7 @@ test("donjon : terrain spécial de chaque monde, et partie complète dans chacun
   assert.ok(dist(0, true) < dist(0, false)); assert.ok(dist(2, true) > dist(2, false));
   const st = create({ world: 1, seed: 2 }), p = st.players[0]; st.zones = [{ x: p.x, y: p.y, r: 60 }]; dummy(st, 20, 20); st.foes[0].born = 99; run(st, 3); assert.ok(p.hp < 100);
   WORLDS.forEach((_, w) => assert.ok(["won", "lost"].includes(play(1, ["epee"], 11, 600, w).phase)));
-  for (const w of STORY) for (const l of [5, LEVELS]) { let g = play(l, ["epee"], 3, 600, w, 50); for (let s = 4; s < 11 && g.phase !== "won"; s++) g = play(l, ["epee"], s, 600, w, 50); /* un chef peut gagner une fois : on veut qu'il soit battable */ assert.equal(g.phase, "won"); assert.equal(g.room, plan(w, l).rooms); assert.ok(g.boss); assert.ok(g.seve > 0); assert.ok(g.found.length); assert.ok(branch(g.found.at(-1)).rare >= (l === LEVELS ? 2 : 1)); }
+  for (const w of STORY) for (const l of [5, LEVELS]) { let g = play(l, ["epee-3.3"], 3, 600, w, 59); for (let s = 4; s < 11 && g.phase !== "won"; s++) g = play(l, ["epee"], s, 600, w, 50); /* un chef peut gagner une fois : on veut qu'il soit battable */ assert.equal(g.phase, "won"); assert.equal(g.room, plan(w, l).rooms); assert.ok(g.boss); assert.ok(g.seve > 0); assert.ok(g.found.length); assert.ok(branch(g.found.at(-1)).rare >= (l === LEVELS ? 2 : 1)); }
 });
 
 test("donjon : branches uniques, identiques partout, et identifiants douteux refusés", () => {
@@ -174,4 +174,10 @@ test("donjon : sanctuaire, jarres et Abîme", () => {
 test("donjon : un monstre rejoint le héros caché dans un couloir d'une case", () => {
   const st = create({ world: 3, seed: 2 }), p = st.players[0]; st.phase = "fight"; st.walls = [{ x: 32, y: 160, w: 32, h: 96 }]; st.zones = []; st.pots = []; p.x = 11; p.y = 212; dummy(st, 74, 214); const f = st.foes[0]; Object.assign(f, { k: "squelette", id: 1, born: 0, hp: 1e6, max: 1e6, cd: 1, act: "", actT: 0, ph: 1, n: 0, a: 0, hit: 0, dx: 0, dy: 0 }); p.hp = p.max = 1e6;
   let near = 999; for (let i = 0; i < 600; i++) { step(st, [{ x: 0, y: 0 }] as never); near = Math.min(near, Math.hypot(f.x - p.x, f.y - p.y)); } assert.ok(near < 26, `${near}`);
+});
+
+test("donjon : les bâtons restent rares, et les légendaires pour la fin", () => {
+  const share = (luck: number, r: number) => { let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; let k = 0; for (let i = 0; i < 6000; i++) if (branch(drop(luck, 0, rnd)).rare >= r) k++; return k / 6000; };
+  assert.equal(share(0.25, 3), 0); assert.equal(share(0.6, 4), 0); assert.ok(share(1, 4) > 0 && share(1, 4) < 0.03); assert.ok(share(1, 3) < 0.15);
+  const l = Array.from({ length: 12 }, (_, s) => play(3, ["epee-3.1"], s, 600, 0, 12)); assert.ok(l.reduce((a, g) => a + g.found.length, 0) / 12 < 1);
 });

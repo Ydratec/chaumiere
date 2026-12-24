@@ -52,7 +52,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const row = [];
     for (let l = 1; l <= LEVELS; l++) {
       // un joueur « normal » à cette étape : son arbre a bu toute la sève d'un passage, et sa branche a suivi
-      const e = stage(world, l), arbre = Math.min(59, Math.floor((-10 + Math.sqrt(100 + 12 * (12 * (e - 1) + (e - 1) ** 2))) / 6)), rare = e < 6 ? 0 : e < 14 ? 1 : e < 25 ? 2 : e < 45 ? 3 : 4;
+      const e = stage(world, l), arbre = Math.min(59, Math.floor((-10 + Math.sqrt(100 + 12 * (12 * (e - 1) + (e - 1) ** 2))) / 6)), rare = e < 5 ? 0 : e < 12 ? 1 : e < 35 ? 2 : 3;
       const g = Array.from({ length: N }, (_, s) => play(l, only.split("+").map((k) => `${k}-${(s * 977 + 5).toString(36)}.${rare}`), s * 97 + 1, 400, world, arbre)), won = g.filter((s) => s.phase === "won"), stuck = g.filter((s) => s.phase === "fight" || s.phase === "pick").length;
       row.push(`${Math.round((won.length / N) * 100)}% s${(g.reduce((a, s) => a + s.room, 0) / N).toFixed(1)} ${won.length ? Math.round(won.reduce((a, s) => a + s.t, 0) / won.length) + "s" : "-"}${stuck ? ` BLOQUÉ×${stuck}` : ""}`);
     }
