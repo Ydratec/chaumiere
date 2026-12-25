@@ -5,6 +5,7 @@ const trait = (d) => ["0 0 32 32", `<path d="${d}" fill="none" stroke="currentCo
 const plein = (d) => ["0 0 32 32", `<path d="${d}" fill="currentColor"/>`];
 const SIGN = {
   avant: plein("M23 4L8 15.500L22 28L19 16Z"),
+  croix: plein("M8 5L16 13L24 5L27 8L19 16L27 24L24 27L16 19L8 27L5 24L13 16L5 8Z"),
   apres: plein("M9 4L24 15.500L10 28L13 16Z"),
   pause: plein("M8 6L13 5L12.500 27L8.500 26ZM19 5.500L24 6.500L23.500 26L19.500 27Z"),
   son2: plein("M4 12H10L18 5V27L10 20H4ZM21.500 10.500Q26 16 21.500 21.500L23 23Q29.500 16 23 9Z"), son1: plein("M4 12H10L18 5V27L10 20H4ZM22 14H28V18H22Z"), son0: plein("M4 12H10L18 5V27L10 20H4ZM21 11L23 9L30 21L28 23Z"),

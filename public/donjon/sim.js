@@ -1,5 +1,6 @@
 // Combat du donjon : règles pures, sans affichage. Le même fichier tourne dans le navigateur (seul) et sur le serveur (à deux).
 // Une partie = create(...) puis step(st, entrées) à pas fixe. Même graine + mêmes entrées = même partie.
+import { boost, deckOf, FUSIONS, levelsOf, MAX_STACK, POWERS } from "./cartes.js";
 import { awake, branch, drop, SUBS, WAKE_WOOD } from "./branches.js";
 import { gesture, late, spentOn, STYLE, VITE, voiesOf } from "./voies.js";
 export const W = 320, H = 576, T = 32, DT = 1 / 60, LEVELS = 11;
@@ -7,47 +8,17 @@ export const W = 320, H = 576, T = 32, DT = 1 / 60, LEVELS = 11;
 export const GATE = 36, GAP = 80, NEXT = H + GAP;
 export const SPEED = 128, HERO_R = 11;
 
-/** Pouvoirs, cumulables jusqu'à 3 fois. */
-export const POWERS = {
-  double: { name: "Double attaque", desc: "Un tir de plus. À l'épée : +50 % de dégâts." },
-  rebond: { name: "Rebond", desc: "Tes tirs rebondissent sur les murs. À l'épée : portée +25 %." },
-  feu: { name: "Feu", desc: "Brûle les monstres pendant 3 secondes." },
-  glace: { name: "Glace", desc: "Ralentit les monstres touchés." },
-  vol: { name: "Vol de vie", desc: "Chaque monstre vaincu te rend de la vie." },
-  vitesse: { name: "Vitesse", desc: "Attaque 25 % plus vite." },
-  epines: { name: "Épines", desc: "Deux épines tournent autour de toi et blessent les monstres." },
-  foudre: { name: "Foudre", desc: "Régulièrement, ton attaque appelle un éclair." },
-  venin: { name: "Venin", desc: "Chaque coup empoisonne un peu plus le monstre." },
-  critique: { name: "Coup critique", desc: "Un coup sur six fait le double de dégâts." },
-  armure: { name: "Armure", desc: "Tu encaisses 12 % de moins." },
-  vigueur: { name: "Vigueur", desc: "+25 points de vie, tout de suite." },
-  aimant: { name: "Aimant", desc: "Le butin vient de loin et l'expérience compte 20 % de plus." },
-  perce: { name: "Perce", desc: "Tes tirs traversent un monstre de plus. À l'épée : +15 % de dégâts." },
-  dos: { name: "Dans le dos", desc: "Tu tires aussi derrière toi. À l'épée : tu frappes tout autour.", max: 1 },
-  second: { name: "Second souffle", desc: "Une fois, tu te relèves au lieu de tomber.", max: 1 },
-  rage: { name: "Rage", desc: "Plus tu es blessé, plus tu frappes fort." },
-  elan: { name: "Élan", desc: "Ta ruée blesse et se recharge plus vite." },
-  floraison: { name: "Floraison", desc: "Les monstres vaincus éclatent et blessent leurs voisins." },
-  garde: { name: "Garde", desc: "Bloque un coup toutes les 14 secondes.", max: 1 },
-};
-/** Deux bonus qui vont ensemble en font un troisième, gratuit. */
-export const FUSIONS = {
-  brasier: { of: ["feu", "floraison"], name: "Feu de forêt", desc: "Les monstres qui éclatent mettent le feu." },
-  grele: { of: ["foudre", "glace"], name: "Grêle", desc: "Tes éclairs gèlent." },
-  sangsue: { of: ["venin", "vol"], name: "Sangsue", desc: "Un monstre empoisonné rend trois fois plus de vie." },
-  roncier: { of: ["epines", "elan"], name: "Roncier", desc: "Deux épines de plus." },
-};
 /** Ce que propose un sanctuaire, au milieu du chemin. */
 export const AUTEL = {
-  "a-soin": { name: "Boire à la source", desc: "Rend 60 % de ta vie." }, "a-force": { name: "Aiguiser ton arme", desc: "+12 % de dégâts jusqu'à la fin." }, "a-don": { name: "Prier l'arbre", desc: "Un bonus au choix, tout de suite." },
+  "a-soin": { name: "Boire à la source", desc: "Rend 60 % de ta vie." }, "a-force": { name: "Aiguiser ton arme", desc: "+12 % de dégâts jusqu'à la fin." }, "a-don": { name: "Prier l'arbre", desc: "Une carte de ton deck au choix, tout de suite." }, "a-carte": { name: "Arroser tes cartes", desc: "Les cartes que tu as déjà prises gagnent 3 niveaux jusqu'à la fin." },
 };
 /** Le marchand, payé avec la sève ramassée dans la partie (cost : part de ce que rapporte un niveau), et la table des paris. */
 export const SHOP = {
   "m-vie": { name: "Soupe de racines", desc: "Rend 40 % de ta vie.", cost: 0.12 }, "m-force": { name: "Pierre à aiguiser", desc: "+12 % de dégâts jusqu'à la fin.", cost: 0.18 },
-  "m-bonus": { name: "Sachet de graines", desc: "Un bonus au choix.", cost: 0.22 },
+  "m-bonus": { name: "Sachet de graines", desc: "Une carte de ton deck au choix.", cost: 0.22 }, "m-tri": { name: "Sécateur", desc: "Retire une carte de ton deck jusqu'à la fin : les autres viendront plus souvent.", cost: 0.08 },
 };
 export const BETS = {
-  "b-sang": { name: "Donner ton sang", desc: "Tu perds 30 % de ta vie. Tu choisis deux bonus." }, "b-union": { name: "Manger le fruit noir", desc: "Tu perds la moitié de ta vie. Tu reçois deux bonus qui vont ensemble." },
+  "b-sang": { name: "Donner ton sang", desc: "Tu perds 30 % de ta vie. Tu prends deux cartes de ton deck." }, "b-union": { name: "Manger le fruit noir", desc: "Tu perds la moitié de ta vie. Tu reçois deux cartes qui vont ensemble." },
   "b-os": { name: "Lancer l'os", desc: "Une chance sur deux : +35 % de dégâts jusqu'à la fin, ou la moitié de ta vie en moins." },
 };
 export const RIEN = { rien: { name: "Passer ton chemin", desc: "" } };
@@ -72,10 +43,11 @@ export const isRune = (k) => typeof k === "string" && Object.hasOwn(RUNES, k);
 /** Le pacte : une salle finie sans être touché, et quelqu'un attend. Un grand don contre une perte, jusqu'à la fin de la partie. On peut refuser. */
 export const PACTES = {
   "p-lame": { name: "Lame noire", desc: "+30 % de dégâts.", prix: "20 % de vie maximale en moins" },
-  "p-sang": { name: "Serment de sang", desc: "Deux bonus au hasard, tout de suite.", prix: "15 % de vie maximale en moins" },
+  "p-sang": { name: "Serment de sang", desc: "Deux cartes de ton deck au hasard, tout de suite.", prix: "15 % de vie maximale en moins" },
   "p-fievre": { name: "Fièvre", desc: "Attaque 25 % plus vite, deux fois.", prix: "Tu encaisses 25 % de plus" },
   "p-ombre": { name: "Ombre gardienne", desc: "Une fois, tu te relèves au lieu de tomber.", prix: "10 % de dégâts en moins" },
   "p-faim": { name: "Racine avide", desc: "+60 % de sève jusqu'à la fin.", prix: "15 % de vie maximale en moins" },
+  "p-main": { name: "Main avide", desc: "Trois cartes de ton deck au hasard, tout de suite.", prix: "Trois ronces glissées dans ton deck" },
   "p-non": { name: "Refuser", desc: "Tu passes ton chemin, sans rien perdre." },
 };
 /** Les charmes : on en porte selon ses crans. gain : comment l'obtenir ([compteur, valeur]) ; give : bonus offert dès le départ. */
@@ -92,7 +64,7 @@ export const CHARMES = {
   orage: { name: "Dent d'orage", desc: "Tes attaques appellent la foudre.", cost: 2, gain: ["etape", 17], give: "foudre" },
   boussole: { name: "Boussole", desc: "Une branche de plus à la fin du niveau.", cost: 1, gain: ["niveau", 20] },
   miroir: { name: "Miroir terni", desc: "+25 % de dégâts tant que ta vie est pleine.", cost: 2, gain: ["abime", 20] },
-  couronne: { name: "Couronne creuse", desc: "Quatre bonus au choix au lieu de trois.", cost: 3, gain: ["etape", 23] },
+  couronne: { name: "Couronne creuse", desc: "Quatre cartes au choix au lieu de trois.", cost: 3, gain: ["etape", 23] },
   masque: { name: "Masque fendu", desc: "+30 % de dégâts, mais 30 % de vie en moins.", cost: 3, gain: ["morts", 1000] },
   graine: { name: "Graine patiente", desc: "Une fois par partie, tu te relèves.", cost: 3, gain: ["etape", 34], give: "second" },
 };
@@ -149,10 +121,9 @@ export const PETS = {
 export const price = (st, k) => Math.max(2, Math.round(SHOP[k].cost * (12 + 2 * at(st)))), purse = (st, p) => st.seve - p.spent;
 /** Le défi du jour : même monde de départ, même arme, même rune et même niveau de héros pour tout le monde. */
 export const DEFI_TREE = 18, DEFI_VOIES = { racines: 8, bois: 7, feuilles: 3 };
-export function epreuve(seed) { const o = { rng: seed | 0 }, one = (l) => l[Math.floor(rnd(o) * l.length)]; return { world: one(STORY), stick: `${one(Object.keys(SUBS))}-${Math.floor(rnd(o) * 36 ** 5).toString(36)}.2`, rune: one(Object.keys(RUNES)) }; }
+export function epreuve(seed) { const o = { rng: seed | 0 }, one = (l) => l[Math.floor(rnd(o) * l.length)]; return { world: one(STORY), stick: `${one(Object.keys(SUBS))}-${Math.floor(rnd(o) * 36 ** 5).toString(36)}.2`, rune: one(Object.keys(RUNES)), deck: (() => { const l = Object.keys(POWERS), d = []; while (d.length < 12) d.push(l.splice(Math.floor(rnd(o) * l.length), 1)[0]); return d; })() }; }
 export const isPet = (k) => typeof k === "string" && Object.hasOwn(PETS, k);
 const petPower = (p) => (p.pet && !p.mute ? PETS[p.pet][1] : "");
-export const MAX_STACK = 3;
 /** Les monstres. cost : prix dans le budget d'une salle ; from : première salle ; world : propre à ce monde ; pack : arrivent en bande ; fx : [effet, durée] au contact.
  *  Effets sur le héros : psn (poison), gel (ralenti), rac (cloué au sol). */
 export const FOES = {
@@ -228,6 +199,8 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const here = (st) => st.players.filter((p) => !p.gone);
 const targets = (st) => st.players.filter((p) => !p.gone && !p.off && !p.down);
 const n = (p, k) => p.powers[k] ?? 0;
+/** La force d'une carte : son niveau, gagné hors de la partie (`cartes`) et pendant (`nv`). */
+const b = (p, k) => boost(k, (p.cartes[k] ?? 0) + (p.nv[k] ?? 0));
 /** La porte reste fermée tant qu'on n'a pas choisi son chemin. */
 export const shut = (st) => !!st.fork && !st.next;
 /** Ce que sait faire le bois de son bâton (WOODS dans branches.js). */
@@ -235,12 +208,13 @@ const fx = (p) => (p.arbre >= WAKE_WOOD && branch(p.stick)?.fx) || "";
 
 /** defi : l'Abîme du défi du jour, sans rien d'autre que ce que donne epreuve().
  * Phases : fight (vagues), pick (pouvoir), exit (porte ouverte), enter (on traverse), won, lost.
+ * @param {{ world?: number, level?: number, players?: any[], seed?: number, abime?: boolean, defi?: boolean }} o
  * @returns {any} l'état de la partie */
 export function create({ world = 0, level = 1, players = [{ stick: "arc" }], seed = 1, abime = false, defi = false }) {
   const st = { rng: seed | 0, t: 0, world, level, abime: abime || defi, defi, first: Math.max(0, STORY.indexOf(world)), fork: null, next: "", fires: [], room: 0, rooms: abime || defi ? 999 : plan(world, level).rooms, kind: "", autel: null, marks: [], pots: [], pacte: 0, trou: null, secrets: 0, duel: Math.max(0, ...players.map((p) => (Number.isSafeInteger(p.duel) ? Math.min(p.duel, 999) : 0))), boss: "", xp: 0, lvl: 1, due: 0, owed: 0, seve: 0, found: [], loot: [], phase: "fight", id: 1, waves: 0, pickT: 0,
     walls: [], zones: [], pools: [], foes: [], shots: [], ev: [], picks: null,
     players: players.map((p, i) => ({ i, name: p.name ?? "", stick: branch(p.stick) ? p.stick : "arc", pet: isPet(p.pet) ? p.pet : null, color: Number.isInteger(p.color) && p.color >= 0 && p.color < 8 ? p.color : 0, arbre: Number.isInteger(p.arbre) ? clamp(p.arbre, 0, 9999) : 0, voies: grown(p, defi), mait: !defi && Number.isInteger(p.mait) ? clamp(p.mait, 0, 999) : 0, gn: 0, bk: 0, res: 1, resCd: 0, bite: 1, vent: false, again: true, petCd: 2, mute: defi, rune: isRune(p.rune) ? p.rune : "", spent: 0, nth: 0, echo: false, reap: 0, twin: false, charmes: wear(p.charmes, Number.isInteger(p.arbre) ? p.arbre : 0), dashT: 0, dashCd: 0, dx: 0, dy: 0, dash: [], atk: 0, force: 1, garde: 0, shell: true, touched: 0, t0: 0, relance: 1, frag: 1, faim: 1, x: W / 2, y: H - 60, a: -Math.PI / 2, hp: 100, max: 100, powers: {},
-      cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, off: false, offT: 0, gone: false, kills: 0 })) };
+      cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, jeu: defi ? epreuve(seed).deck : deckOf(p.deck), joue: [], cartes: defi ? {} : levelsOf(p.cartes), nv: {}, tri: 0, chasse: 0, sil: false, off: false, offT: 0, gone: false, kills: 0 })) };
   st.players.forEach((p) => { p.powers = awake(p.stick, p.arbre); for (const c of p.charmes) { const g = CHARMES[c].give; if (g) p.powers[g] = Math.min(POWERS[g].max ?? MAX_STACK, n(p, g) + 1); }
     p.hp = p.max = Math.round((sturdy(p) + (fx(p) === "solide" ? 20 : 0) + (has(p, "coeur") ? 25 : 0)) * (has(p, "masque") ? 0.7 : 1)); });
   st.due = Math.max(...st.players.map((p) => (p.voies.bois >= 8 ? 1 : 0) + Object.values(p.voies).reduce((a, q) => a + late(q), 0)));
@@ -284,7 +258,7 @@ function enterRoom(st) {
     if (!inWall(st, z.x, z.y, r * 0.8) && st.zones.every((o) => dist(o, z) > o.r + r)) st.zones.push(z);
   }
   st.pots = []; if (!boss) for (let k = 0; k < 40 && st.pots.length < (hidden ? 6 : 2 + (st.room % 3)); k++) { const o = { id: st.id++, x: 24 + rnd(st) * (W - 48), y: 70 + rnd(st) * (H - 230) }; if (!blocked(st, o.x, o.y, 16) && Math.abs(o.x - W / 2) > 30 && (!st.autel || dist(o, st.autel) > 62) && st.pots.every((q) => dist(q, o) > 34)) st.pots.push(o); }
-  here(st).forEach((p, k, all) => { if (st.room > 1 && !hidden && p.voies.racines >= 3 && !p.down) p.hp = Math.min(p.max, p.hp + p.max * 0.04); p.shell = true; p.t0 = p.touched; if (st.room > 1 && has(p, "racine") && !p.down) p.hp = Math.min(p.max, p.hp + 8); p.gx = W / 2 + (all.length > 1 ? (k ? 40 : -40) : 0); if (st.room > 1) { if (p.y > -20) { p.x = W / 2; p.y = -20; } p.y += NEXT; } else { p.x = p.gx; p.y = H - 60; } p.inv = 1; p.a = -Math.PI / 2; p.psn = p.gel = p.rac = 0; if (st.room > 1 && fx(p) === "tendre" && !p.down) p.hp = Math.min(p.max, p.hp + 7); });
+  here(st).forEach((p, k, all) => { if (st.room > 1 && !hidden && p.voies.racines >= 3 && !p.down) p.hp = Math.min(p.max, p.hp + p.max * 0.04); p.shell = true; p.t0 = p.touched; if (!fusion(p, "hallali")) p.chasse = 0; if (st.room > 1 && n(p, "rosee") && !p.down) p.hp = Math.min(p.max, p.hp + p.max * Math.min(0.5, 0.06 * n(p, "rosee") * b(p, "rosee") * (fusion(p, "source") ? 2 : 1))); if (st.room > 1 && has(p, "racine") && !p.down) p.hp = Math.min(p.max, p.hp + 8); p.gx = W / 2 + (all.length > 1 ? (k ? 40 : -40) : 0); if (st.room > 1) { if (p.y > -20) { p.x = W / 2; p.y = -20; } p.y += NEXT; } else { p.x = p.gx; p.y = H - 60; } p.inv = 1; p.a = -Math.PI / 2; p.psn = p.gel = p.rac = 0; if (st.room > 1 && fx(p) === "tendre" && !p.down) p.hp = Math.min(p.max, p.hp + 7); });
   st.waves = boss || calm_ || st.kind === "rival" ? 0 : D.waves;
   if (st.phase === "fight") begin(st);
 }
@@ -376,22 +350,27 @@ export function path(st, p, f, r = 11) {
 export const geyserOn = (t) => t % 3 > 1.9;
 
 // ---------- dégâts ----------
-function hitFoe(st, p, f, dmg, boost, from) {
-  if (f.act === "souffle") { dmg *= 1.5; boost = true; } // essoufflé, il encaisse plus
-  const wood = fx(p); dmg *= might(p) * p.force * (1 + 0.5 * n(p, "rage") * (1 - p.hp / p.max)) * (has(p, "masque") ? 1.3 : 1) * (has(p, "miroir") && p.hp >= p.max ? 1.25 : 1) * (1 + 0.02 * p.mait) * (p.voies.bois >= 3 && f.hp >= f.max ? 1.5 : 1) * (p.mait >= STYLE && branch(p.stick).fam === "arc" && dist(p, f) > 150 ? 1.25 : 1) * (p.rune === "meute" ? 1 + 0.08 * Math.min(8, st.foes.length) : 1);
-  if (n(p, "critique") && rnd(st) < 0.16 * n(p, "critique")) { dmg *= 2; boost = true; }
-  if (n(p, "venin")) { f.psn = Math.min(5 * n(p, "venin"), (f.psnT > 0 ? f.psn : 0) + 1); f.psnT = 4; f.psnD = 1.5 * might(p); }
+function hitFoe(st, p, f, dmg, cross, from) {
+  if (f.act === "souffle") { dmg *= 1.5; cross = true; } // essoufflé, il encaisse plus
+  const wood = fx(p); dmg *= might(p) * p.force * (1 + 0.5 * n(p, "rage") * b(p, "rage") * (1 - p.hp / p.max)) * (has(p, "masque") ? 1.3 : 1) * (has(p, "miroir") && p.hp >= p.max ? 1.25 : 1) * (1 + 0.02 * p.mait) * (p.voies.bois >= 3 && f.hp >= f.max ? 1.5 : 1) * (p.mait >= STYLE && branch(p.stick).fam === "arc" && dist(p, f) > 150 ? 1.25 : 1) * (p.rune === "meute" ? 1 + 0.08 * Math.min(8, st.foes.length) : 1);
+  if (n(p, "achever") && f.hp < f.max / 3) dmg *= 1 + 0.5 * n(p, "achever") * b(p, "achever");
+  if (n(p, "verre")) dmg *= 1 + 0.4 * n(p, "verre") * b(p, "verre");
+  if (n(p, "chasse")) dmg *= 1 + 0.04 * n(p, "chasse") * b(p, "chasse") * Math.min(10, p.chasse);
+  if (n(p, "malice")) dmg *= 1 + 0.12 * n(p, "malice") * b(p, "malice") * ((f.burn > 0 ? 1 : 0) + (f.psnT > 0 ? 1 : 0) + (f.slow > 0 ? 1 : 0));
+  if (n(p, "acharne")) { dmg *= 1 + 0.05 * n(p, "acharne") * b(p, "acharne") * Math.min(12, f.ach ?? 0); f.ach = (f.ach ?? 0) + 1; }
+  let axe = false; if (n(p, "critique") && rnd(st) < 0.16 * n(p, "critique")) { dmg *= 1 + b(p, "critique"); cross = true; axe = fusion(p, "couperet") && !FOES[f.k].boss; }
+  if (n(p, "venin")) { f.psn = Math.min(5 * n(p, "venin"), (f.psnT > 0 ? f.psn : 0) + 1); f.psnT = 4; f.psnD = 1.5 * b(p, "venin") * might(p); }
   if (from && f.n < SHIELD[f.k] && Math.cos(Math.atan2(from.y - f.y, from.x - f.x) - f.a) > 0.45) { dmg *= 0.12; f.n++; st.ev.push({ k: f.n >= SHIELD[f.k] ? "brise" : "bloc", x: f.x + Math.cos(f.a) * 14, y: f.y + Math.sin(f.a) * 10 }); }
   if (wood === "dense" && FOES[f.k].boss) dmg *= 1.25;
-  if (wood === "eclat" && rnd(st) < 0.125) { dmg *= 2; boost = true; }
+  if (wood === "eclat" && rnd(st) < 0.125) { dmg *= 2; cross = true; }
   if (wood === "braise" && rnd(st) < 0.2) { f.burnD = Math.max(f.burn > 0 ? f.burnD : 0, 4); f.burn = 2.5; }
   if (wood === "resine" && rnd(st) < 0.25) f.slow = Math.max(f.slow, 1.5);
   if (f.k === "oursin" && f.cd <= 0) { f.cd = 1.3; for (let i = 0; i < 6; i++) foeShot(st, f, (i / 6) * Math.PI * 2 + f.ph, 130); }
   if (p.mait >= STYLE && branch(p.stick).fam === "baton") f.slow = Math.max(f.slow, 0.9);
-  f.hp -= dmg; f.hit = 0.12; if (p.voies.bois >= 25 && !FOES[f.k].boss && f.hp < f.max * 0.15) f.hp = 0;
-  if (n(p, "feu")) { f.burn = 3; f.burnD = 4 * n(p, "feu") * might(p); }
-  if (n(p, "glace")) f.slow = Math.max(f.slow, 1 + 0.5 * n(p, "glace"));
-  st.ev.push({ k: "hit", x: f.x, y: f.y - f.r, n: Math.round(dmg), b: boost ? 1 : 0 });
+  f.hp -= dmg; f.hit = 0.12; if (p.voies.bois >= 25 && !FOES[f.k].boss && f.hp < f.max * 0.15 || axe && f.hp < f.max * 0.25) f.hp = 0;
+  if (n(p, "feu")) { f.burn = 3; f.burnD = 4 * n(p, "feu") * b(p, "feu") * might(p); }
+  if (n(p, "glace")) f.slow = Math.max(f.slow, 1 + 0.5 * n(p, "glace") * b(p, "glace"));
+  st.ev.push({ k: "hit", x: f.x, y: f.y - f.r, n: Math.round(dmg), b: cross ? 1 : 0 });
   f.by = p.i;
   if (p.rune === "sceau" && (f.mk = (f.mk ?? 0) + 1) > 4) { f.mk = 0; st.ev.push({ k: "sceau", x: f.x, y: f.y }); for (const o of st.foes) if (reachable(o) && dist(o, f) < 56 + o.r) { const d = 18 * might(p); o.hp -= d; o.hit = 0.12; o.by = p.i; st.ev.push({ k: "hit", x: o.x, y: o.y - o.r, n: Math.round(d), b: 1 }); } } // sans passer par hitFoe : un éclat n'en déclenche pas un autre
 }
@@ -402,12 +381,13 @@ function hurtHero(st, p, dmg, effect) {
     if (power === "bouclier") p.petCd = PET_POWERS.bouclier.cd;
     p.inv = 0.7; st.ev.push({ k: "pet", i: p.i, p: power, x: p.x, y: p.y }); return;
   }
-  if (n(p, "garde") && p.garde <= 0 || has(p, "carapace") && p.shell) { if (n(p, "garde") && p.garde <= 0) p.garde = 14; else p.shell = false; p.inv = 0.7; st.ev.push({ k: "pet", i: p.i, p: "bouclier", x: p.x, y: p.y }); return; }
-  if (fx(p) === "paisible") dmg *= 0.88; dmg *= (1 - 0.12 * n(p, "armure")) * p.frag * (p.voies.racines >= 8 ? 0.88 : 1) * (p.mait >= STYLE && branch(p.stick).fam === "epee" ? 0.85 : 1); p.touched++;
+  if (n(p, "garde") && p.garde <= 0 || has(p, "carapace") && p.shell) { if (n(p, "garde") && p.garde <= 0) p.garde = 14 / b(p, "garde"); else p.shell = false; p.inv = 0.7; st.ev.push({ k: "pet", i: p.i, p: "bouclier", x: p.x, y: p.y }); return; }
+  if (fx(p) === "paisible") dmg *= 0.88; dmg *= Math.max(0.3, 1 - 0.12 * n(p, "armure") * b(p, "armure")) * (1 + 0.3 * n(p, "verre")) * p.frag * (p.voies.racines >= 8 ? 0.88 : 1) * (p.mait >= STYLE && branch(p.stick).fam === "epee" ? 0.85 : 1); p.touched++;
   if (effect) { p[effect[0]] = Math.max(p[effect[0]], effect[1] * (p.voies.racines >= 15 ? 0.5 : 1)); st.ev.push({ k: "mal", i: p.i, e: effect[0], x: p.x, y: p.y }); }
   p.hp -= dmg; p.inv = 0.7; p.hurt = 0.3;
   st.ev.push({ k: "ouch", i: p.i, x: p.x, y: p.y - 30, n: Math.round(dmg) });
-  if (p.hp <= 0 && n(p, "second")) { delete p.powers.second; p.hp = p.max * 0.45; p.inv = 2.5; p.up = 0; st.ev.push({ k: "up", x: p.x, y: p.y }); return; }
+  if (n(p, "riposte")) { st.ev.push({ k: "fleur", x: p.x, y: p.y }); for (const f of st.foes) if (reachable(f) && dist(f, p) < 95 + f.r) hitFoe(st, p, f, 20 * n(p, "riposte") * b(p, "riposte") * (fusion(p, "tessons") ? 3 : 1)); }
+  if (p.hp <= 0 && n(p, "second")) { delete p.powers.second; p.hp = p.max * 0.45 * b(p, "second"); p.inv = 2.5; p.up = 0; st.ev.push({ k: "up", x: p.x, y: p.y }); return; }
   if (p.hp <= 0 && p.again && p.voies.racines >= 25) { p.again = false; p.hp = p.max * 0.4; p.inv = 2.5; p.up = 0; st.ev.push({ k: "up", x: p.x, y: p.y }); for (const f of st.foes) if (reachable(f) && dist(f, p) < 150 && FOES[f.k].speed) { const d = dist(f, p) || 1, m = FOES[f.k].boss ? 20 : 80; f.slow = Math.max(f.slow, 2); slide(st, f, ((f.x - p.x) / d) * m, ((f.y - p.y) / d) * m, Math.min(f.r * 0.8, 9.5), FOES[f.k].fly); } return; }
   if (p.hp <= 0) { p.hp = 0; p.down = true; p.downT = 0; p.rev = 0; }
 }
@@ -439,11 +419,11 @@ export const dashWait = (p) => (p.rune === "jumelle" ? 2.3 : 1.7) * 0.78 ** (p.p
 /** Où est la i-ième épine sur c. */
 export const thorn = (p, i, c, t) => { const a = t * 2.7 + (i / c) * Math.PI * 2; return [p.x + Math.cos(a) * 44, p.y - 6 + Math.sin(a) * 34]; };
 function attack(st, p, S, foe) {
-  const G = gesture(p.mait), move = G > 0 && ++p.gn % (p.mait >= VITE ? 3 : 4) === 0, big = p.voies.bois >= 40 && ++p.bk % 5 === 0, slow = tempo(p.arbre), third = p.rune === "retour" && ++p.nth % 3 === 0, dmg = S.dmg * slow * (p.rune === "patience" && p.since >= 2 ? 3 : 1) * (p.rune === "marche" ? (S.move ? 1.15 : p.mv ? 0.6 : 1) : 1) * (third && !S.speed ? 2 : 1) * (big ? 3 : 1) * (p.vent ? 1.6 : 1); p.vent = false; if (move) st.ev.push({ k: "geste", i: p.i, x: p.x, y: p.y, s: S.sub }); p.since = 0; st.ev.push({ k: "tir", s: S.sub, x: p.x, y: p.y, i: p.i }); p.cd = (S.cd * slow) / (1 + 0.25 * n(p, "vitesse")) / (fx(p) === "souple" ? 1.1 : 1);
+  const G = gesture(p.mait), move = G > 0 && ++p.gn % (p.mait >= VITE ? 3 : 4) === 0, big = p.voies.bois >= 40 && ++p.bk % 5 === 0, slow = tempo(p.arbre), third = p.rune === "retour" && ++p.nth % 3 === 0, dmg = S.dmg * slow * (p.rune === "patience" && p.since >= 2 ? 3 : 1) * (p.rune === "marche" ? (S.move ? 1.15 : p.mv ? 0.6 : 1) : 1) * (third && !S.speed ? 2 : 1) * (big ? 3 : 1) * (p.vent ? 1.6 : 1) * (p.sil ? 1 + 0.8 * n(p, "lancee") * b(p, "lancee") : 1); p.vent = p.sil = false; if (move) st.ev.push({ k: "geste", i: p.i, x: p.x, y: p.y, s: S.sub }); p.since = 0; st.ev.push({ k: "tir", s: S.sub, x: p.x, y: p.y, i: p.i }); p.cd = (S.cd * slow) / (1 + 0.25 * n(p, "vitesse") * b(p, "vitesse")) / (fx(p) === "souple" ? 1.1 : 1);
   if (p.echo) { p.echo = false; p.cd = 0.1; }
   const mates = targets(st).filter((q) => q !== p), shot = (a, v, o) => st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5, dmg: dmg * 0.5 * G, life: 0.8, bounce: 0, pass: 0, hit: [], boost: false, ret: false, ...o });
   if (p.voies.bois >= 15 && (p.ech = (p.ech ?? 0) + 1) % 4 === 0) for (let i = 0; i < 6; i++) shot(i * 1.047 + p.a, 330, { k: "arc", dmg: 9, life: 0.45, leaf: 1 });
-  if (n(p, "foudre") && ++p.atk % (6 - n(p, "foudre")) === 0) { const l = st.foes.filter((f) => reachable(f) && dist(f, p) < 300).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, 1 + n(p, "foudre")); for (const f of l) { hitFoe(st, p, f, 15); if (fusion(p, "grele")) f.slow = Math.max(f.slow, 2.5); } if (l.length) st.ev.push({ k: "bolt", x: p.x, y: p.y, l: [[p.x, p.y - 20], ...l.map((f) => [f.x, f.y])] }); }
+  if (n(p, "foudre") && ++p.atk % (6 - n(p, "foudre")) === 0) { const l = st.foes.filter((f) => reachable(f) && dist(f, p) < 300).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, 1 + n(p, "foudre")); for (const f of l) { hitFoe(st, p, f, 15 * b(p, "foudre")); if (fusion(p, "grele")) f.slow = Math.max(f.slow, 2.5); } if (l.length) st.ev.push({ k: "bolt", x: p.x, y: p.y, l: [[p.x, p.y - 20], ...l.map((f) => [f.x, f.y])] }); }
   if (!S.speed) { // épée : balayage devant soi, casse les tirs ennemis ; dos à dos avec l'ami, +50 %
     const R = S.range * (1 + 0.25 * n(p, "rebond")), boost = mates.some((q) => dist(p, q) < 60), spin = move && S.sub === "dague", wide = n(p, "dos") || spin ? 3.2 : S.wide;
     if (spin) p.inv = Math.max(p.inv, 0.35);
@@ -451,7 +431,7 @@ function attack(st, p, S, foe) {
     if (move && S.sub === "hache") for (let i = 1; i < 6; i++) { const x = p.x + Math.cos(p.a) * (40 + i * 34), y = p.y + Math.sin(p.a) * (40 + i * 34); if (x < 0 || y < 0 || x > W || y > H) break; st.ev.push({ k: "terre", x, y }); for (const f of st.foes) if (reachable(f) && f.fen !== p.gn && onGround({ x, y }, f, 30 + f.r)) { f.fen = p.gn; hitFoe(st, p, f, dmg * 0.8 * G); } }
     const front = (o, r) => dist(p, o) < R + r && Math.cos(Math.atan2(o.y - p.y, o.x - p.x) - p.a) > (wide > 3 ? -2 : Math.cos(wide));
     for (const f of st.foes) if (reachable(f) && front(f, f.r)) {
-      hitFoe(st, p, f, dmg * (spin ? 2 * G : 1) * (1 + 0.5 * n(p, "double") + 0.15 * n(p, "perce")) * (boost ? 1.5 : 1), boost, p);
+      hitFoe(st, p, f, dmg * (spin ? 2 * G : 1) * (1 + 0.5 * n(p, "double") * b(p, "double") + 0.15 * n(p, "perce") * b(p, "perce")) * (boost ? 1.5 : 1), boost, p);
       if (S.push) { const d = dist(f, p) || 1, m = FOES[f.k].boss ? 4 : S.push; slide(st, f, ((f.x - p.x) / d) * m, ((f.y - p.y) / d) * m, f.r * 0.8, FOES[f.k].fly); }
     }
     st.shots = st.shots.filter((s) => s.by >= 0 || !front(s, 4));
@@ -467,7 +447,7 @@ function attack(st, p, S, foe) {
   const heavy = move && S.sub === "arc" ? 2 * G : 1, extra = move && S.sub === "arbalete" ? { boom: 60, bG: G } : {};
   for (let i = 0; i < front + n(p, "dos"); i++) {
     const back = i >= front, c = front, k = back ? 0 : i - (c - 1) / 2, a = a0 + (back ? Math.PI : 0), off = k * (S.r * 2 + 4);
-    st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x - Math.sin(a) * off, y: p.y + Math.cos(a) * off, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: heavy > 1 ? 9 : S.r, dmg: dmg * heavy * (i ? 0.75 : 1), life: Math.min(3, (S.range + 30) / S.speed), bounce: n(p, "rebond") + (S.bounce ?? 0), pass: third || heavy > 1 ? 99 : n(p, "perce"), hit: [], boost: false, ret: third, ...extra });
+    st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x - Math.sin(a) * off, y: p.y + Math.cos(a) * off, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: heavy > 1 ? 9 : S.r, dmg: dmg * heavy * (back ? 0.75 * b(p, "dos") : i ? 0.75 * b(p, "double") : 1), life: Math.min(3, (S.range + 30) / S.speed), bounce: n(p, "rebond") + (S.bounce ?? 0), pass: third || heavy > 1 ? 99 : n(p, "perce"), hit: [], boost: false, ret: third, ...extra });
   }
 }
 function heroStep(st, p, inp) {
@@ -484,10 +464,10 @@ function heroStep(st, p, inp) {
   petStep(st, p);
   p.garde = Math.max(0, p.garde - DT); p.dashCd = Math.max(0, p.dashCd - DT); if (!p.res && (p.resCd -= DT) <= 0) p.res = 1;
   if (p.voies.racines >= 40 && p.hp < p.max / 3 && st.phase === "fight") p.hp += p.max * 0.015 * DT;
-  if (n(p, "epines") && st.phase === "fight") { const c = 2 * n(p, "epines") + (fusion(p, "roncier") ? 2 : 0); for (let i = 0; i < c; i++) { const [x, y] = thorn(p, i, c, st.t); for (const f of st.foes) if (reachable(f) && !(f.orb > st.t) && hyp(f.x - x, f.y - y) < f.r + 8) { f.orb = st.t + 0.5; hitFoe(st, p, f, 7); } } }
+  if (n(p, "epines") && st.phase === "fight") { const c = 2 * n(p, "epines") + (fusion(p, "roncier") ? 2 : 0); for (let i = 0; i < c; i++) { const [x, y] = thorn(p, i, c, st.t); for (const f of st.foes) if (reachable(f) && !(f.orb > st.t) && hyp(f.x - x, f.y - y) < f.r + 8) { f.orb = st.t + 0.5; hitFoe(st, p, f, 7 * b(p, "epines")); } } }
   const second = p.dashCd > 0 && p.voies.feuilles >= 8 && p.res > 0;
   if (inp?.d && (p.dashCd <= 0 || second) && p.dashT <= 0 && p.rac <= 0) { // la ruée : courte, rapide, et rien ne touche
-    const l = hyp(inp.x || 0, inp.y || 0), a = l > 0.15 ? Math.atan2(inp.y, inp.x) : p.a; p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = DASH; p.dash = []; p.inv = Math.max(p.inv, DASH + 0.1); if (second) { p.res = 0; p.resCd = dashWait(p) * 2; } else { p.twin = p.rune === "jumelle" && !p.twin; p.dashCd = p.twin ? 0.05 : dashWait(p); } p.vent = p.voies.feuilles >= 15;
+    const l = hyp(inp.x || 0, inp.y || 0), a = l > 0.15 ? Math.atan2(inp.y, inp.x) : p.a; p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = DASH; p.dash = []; p.inv = Math.max(p.inv, DASH + 0.1); if (second) { p.res = 0; p.resCd = dashWait(p) * 2; } else { p.twin = p.rune === "jumelle" && !p.twin; p.dashCd = p.twin ? 0.05 : dashWait(p); } p.vent = p.voies.feuilles >= 15; p.sil = n(p, "lancee") > 0;
     if (p.voies.feuilles >= 40) for (let i = 0; i < 8; i++) st.shots.push({ id: st.id++, by: p.i, k: "arc", x: p.x, y: p.y, vx: Math.cos(i * 0.785) * 300, vy: Math.sin(i * 0.785) * 300, r: 5, dmg: 12, life: 0.5, bounce: 0, pass: 1, hit: [], boost: false, leaf: 1 }); p.echo = p.rune === "echo"; st.ev.push({ k: "dash", i: p.i, x: p.x, y: p.y });
     if (p.rune === "ancre") { for (const f of st.foes) { const e = dist(f, p); if (reachable(f) && !FOES[f.k].boss && FOES[f.k].speed && e < 150 && e > 8) { const m = Math.min(e - 6, 55); f.slow = Math.max(f.slow, 0.8); slide(st, f, ((p.x - f.x) / e) * m, ((p.y - f.y) / e) * m, Math.min(f.r * 0.8, 9.5), FOES[f.k].fly); } } st.ev.push({ k: "ancre", x: p.x, y: p.y }); }
   }
@@ -495,7 +475,7 @@ function heroStep(st, p, inp) {
     p.dashT -= DT; p.a = Math.atan2(p.dy, p.dx); p.mv = true; p.aim = false; for (let i = 0; i < 2; i++) slide(st, p, p.dx * 215 * DT, p.dy * 215 * DT, HERO_R);
     if (p.rune === "sillage" && !st.fires.some((o) => o.t > 1.5 && dist(o, p) < 18)) burn(st, p, "feu", p.x, p.y, 17, 1.8);
     if (p.rune === "renvoi") for (const s of st.shots) if (s.by < 0 && dist(s, p) < s.r + 30) { Object.assign(s, { by: p.i, k: "arc", vx: -s.vx * 1.5, vy: -s.vy * 1.5, dmg: 22, life: 2, bounce: 0, pass: 1, hit: [], boost: false, fx: undefined }); st.ev.push({ k: "renvoi", x: s.x, y: s.y }); }
-    if (n(p, "elan")) for (const f of st.foes) if (reachable(f) && !p.dash.includes(f.id) && dist(f, p) < f.r + 16) { p.dash.push(f.id); hitFoe(st, p, f, 16 * n(p, "elan")); }
+    if (n(p, "elan")) for (const f of st.foes) if (reachable(f) && !p.dash.includes(f.id) && dist(f, p) < f.r + 16) { p.dash.push(f.id); hitFoe(st, p, f, 16 * n(p, "elan") * b(p, "elan")); }
     return;
   }
   for (const k of ["psn", "gel", "rac"]) if (p[k] > 0) { p[k] = Math.max(0, p[k] - DT); if (k === "psn") p.hp = Math.max(Math.min(1, p.hp), p.hp - 3.5 * DT); } // le poison n'achève pas
@@ -675,7 +655,7 @@ function shotStep(st, s) {
     if ((s.k === "encre" || s.k === "acide")) return splash(st, s);
     const w = s.by >= 0 && st.walls.find((o) => o.fente && nx > o.x - 7 && nx < o.x + o.w + 7 && ny > o.y - 7 && ny < o.y + o.h + 7); if (w) chip(st, w);
     if (s.bounce <= 0) { if (!turn(s)) { s.life = 0; } return; }
-    s.bounce--; s.hit = [];
+    s.bounce--; s.hit = []; if (s.by >= 0 && !s.rz && n(st.players[s.by], "rebond")) { s.rz = 1; s.dmg *= b(st.players[s.by], "rebond"); }
     if (hx || !hy) s.vx = -s.vx;
     if (hy || !hx) s.vy = -s.vy;
     return;
@@ -691,6 +671,7 @@ function shotStep(st, s) {
     hitFoe(st, p, f, s.dmg, s.boost, { x: f.x - s.vx, y: f.y - s.vy });
     const wide = s.boom; if (wide) { st.ev.push({ k: "boom", x: s.x, y: s.y, r: wide }); for (const o of st.foes) if (o !== f && reachable(o) && dist(o, s) < wide + o.r) hitFoe(st, p, o, s.dmg * 0.6 * (s.bG ?? 1), s.boost); }
     if (!S.pierce && s.pass-- <= 0) { s.life = 0; return; }
+    if (n(p, "perce") && !s.pz) { s.pz = 1; s.dmg *= b(p, "perce"); }
     s.hit.push(f.id);
   }
 }
@@ -701,8 +682,9 @@ export function pick(st, i, k) {
   if (st.phase !== "pick" || !c || c.done || !c.of.includes(k)) return false;
   if (SHOP[k]) { const cost = price(st, k); if (purse(st, p) < cost) return false; p.spent += cost; st.ev.push({ k: "paye", i, v: cost }); st.autel.left = st.autel.left.filter((o) => o !== k); st.autel.used = false; } // il a peut-être encore de quoi
   c.done = k;
+  if (c.tri) { p.jeu.splice(p.jeu.indexOf(k), 1); return true; }
   if (k === "rien") return true;
-  if (SHOP[k]) { if (k === "m-vie") p.hp = Math.min(p.max, p.hp + p.max * 0.4); else if (k === "m-force") p.force += 0.12; else st.due++; return true; }
+  if (SHOP[k]) { if (k === "m-vie") p.hp = Math.min(p.max, p.hp + p.max * 0.4); else if (k === "m-force") p.force += 0.12; else { if (k === "m-tri") p.tri++; st.due++; } return true; }
   if (BETS[k]) {
     const lose = (q) => { p.hp = Math.max(1, p.hp * (1 - q)); }; let ok = 1; if (k === "b-sang") { lose(0.3); st.due += 2; } else if (k === "b-os") { ok = rnd(st) < 0.5 ? 1 : 0; if (ok) p.force += 0.35; else lose(0.5); }
     else { lose(0.5); const l = Object.keys(FUSIONS).filter((q) => !fusion(p, q)), q = l[Math.floor(rnd(st) * l.length)]; if (q) { for (const o of FUSIONS[q].of) p.powers[o] = Math.max(1, n(p, o)); st.ev.push({ k: "fusion", i, f: q }); } else st.due += 2; }
@@ -713,25 +695,29 @@ export function pick(st, i, k) {
     const cut = { "p-lame": 0.8, "p-sang": 0.85, "p-faim": 0.85 }[k] ?? 1; p.max = Math.round(p.max * cut); p.hp = Math.min(p.max, p.hp);
     if (k === "p-lame") p.force += 0.3; else if (k === "p-ombre") { p.powers.second = 1; p.force = Math.max(0.5, p.force - 0.1); } else if (k === "p-faim") p.faim = 1.6;
     else if (k === "p-fievre") { p.frag *= 1.25; for (let q = 0; q < 2; q++) if (n(p, "vitesse") < MAX_STACK) gain(st, p, "vitesse"); }
-    else { const l = choices(st, p, 2); l.forEach((q) => gain(st, p, q)); st.ev.push({ k: "don", i, l }); }
+    else { const l = choices(st, p, k === "p-main" ? 3 : 2); l.forEach((q) => play(st, p, q)); if (k === "p-main") p.jeu.push("ronce", "ronce", "ronce"); st.ev.push({ k: "don", i, l }); }
     return true;
   }
-  if (AUTEL[k]) { if (k === "a-soin") p.hp = Math.min(p.max, p.hp + p.max * 0.6); else if (k === "a-force") p.force += 0.12; else st.due++; return true; }
-  gain(st, p, k); return true;
+  if (AUTEL[k]) { if (k === "a-soin") p.hp = Math.min(p.max, p.hp + p.max * 0.6); else if (k === "a-force") p.force += 0.12; else if (k === "a-carte") { for (const q in p.powers) if (n(p, q) && !POWERS[q].flat) p.nv[q] = (p.nv[q] ?? 0) + 3; } else st.due++; return true; }
+  play(st, p, k); return true;
 }
 function gain(st, p, k) {
-  const before = Object.keys(FUSIONS).filter((q) => fusion(p, q)); p.powers[k] = n(p, k) + 1; if (k === "vigueur") { p.max += 25; p.hp += 25; }
+  if (k === "ronce") return; const twice = k !== "reflet" && n(p, "reflet"); if (twice) delete p.powers.reflet;
+  const before = Object.keys(FUSIONS).filter((q) => fusion(p, q)); for (let i = twice ? 2 : 1; i; i--) { if (n(p, k) < (POWERS[k].max ?? MAX_STACK)) p.powers[k] = n(p, k) + 1; else p.nv[k] = (p.nv[k] ?? 0) + 3; if (k === "vigueur") { const v = Math.round(25 * b(p, k)); p.max += v; p.hp += v; } } // déjà au bout : elle devient plus forte
   for (const q in FUSIONS) if (!before.includes(q) && fusion(p, q)) st.ev.push({ k: "fusion", i: p.i, f: q });
 }
-/** Des bonus au hasard, sans ceux de `not` tant qu'il en reste d'autres. */
+/** Jouer une carte du deck : elle n'y revient que lorsqu'il est épuisé. */
+function play(st, p, k) { const i = p.jeu.indexOf(k); if (i >= 0) { p.jeu.splice(i, 1); if (k !== "ronce") p.joue.push(k); } gain(st, p, k); }
+/** Des cartes tirées du deck, toutes différentes, sans celles de `not` tant qu'il en reste d'autres. Deux exemplaires : deux fois plus de chances. */
 function choices(st, p, many, not = []) {
-  const all = Object.keys(POWERS).filter((k) => n(p, k) < (POWERS[k].max ?? MAX_STACK)), left = all.filter((k) => !not.includes(k)), of = []; if (left.length < many) left.push(...all.filter((k) => not.includes(k)).slice(0, many - left.length));
-  while (of.length < many && left.length) of.push(left.splice(Math.floor(rnd(st) * left.length), 1)[0]); return of;
+  const can = () => p.jeu.filter((k) => !(POWERS[k]?.flat && n(p, k))); let l = can(); if (new Set(l).size < many && p.joue.length) { p.jeu.push(...p.joue); p.joue = []; l = can(); }
+  const of = [], draw = (left) => { while (of.length < many && left.length) { const k = left[Math.floor(rnd(st) * left.length)]; of.push(k); left = left.filter((o) => o !== k); } }; draw(l.filter((k) => !not.includes(k))); draw(l.filter((k) => !of.includes(k))); return of;
 }
+const hand = (p) => (has(p, "couronne") ? 4 : 3) + n(p, "eventail");
 /** Une fois par partie, on peut changer les bonus proposés. */
 export function reroll(st, i) {
-  const c = st.picks?.[i], p = st.players[i]; if (st.phase !== "pick" || st.altar || !c || c.done || !(p.relance > 0)) return false;
-  p.relance--; c.of = choices(st, p, has(p, "couronne") ? 4 : 3, c.of); return true;
+  const c = st.picks?.[i], p = st.players[i]; if (st.phase !== "pick" || st.altar || !c || c.done || c.tri || !(p.relance > 0)) return false;
+  p.relance--; c.of = choices(st, p, hand(p), c.of); return true;
 }
 function openPicks(st, altar = "") {
   st.back = st.phase; st.phase = "pick"; st.pickT = 15; st.altar = altar; if (!altar) st.due--;
@@ -739,7 +725,8 @@ function openPicks(st, altar = "") {
     p.mv = p.aim = false; if (!p.down && (!altar || altar === "repos")) { p.hp = Math.min(p.max, p.hp + p.max * 0.12); p.inv = Math.max(p.inv, 1); }
     if (altar === "pacte") { const l = Object.keys(PACTES).filter((k) => k !== "p-non" && !(k === "p-ombre" && n(p, "second")) && !(k === "p-faim" && p.faim > 1)), of = []; while (of.length < 2) of.push(l.splice(Math.floor(rnd(st) * l.length), 1)[0]); return { of: [...of, "p-non"], done: p.gone ? "-" : "" }; }
     if (altar) return { of: altar === "marchand" ? [...st.autel.left, "rien"] : altar === "pari" ? [...Object.keys(BETS), "rien"] : Object.keys(AUTEL), done: p.gone ? "-" : "" };
-    const of = choices(st, p, has(p, "couronne") ? 4 : 3);
+    if (p.tri > 0) { p.tri--; const l = [...new Set(p.jeu)], of = l.filter((k) => k === "ronce"); while (of.length < 6 && of.length < l.length) { const k = l[Math.floor(rnd(st) * l.length)]; if (!of.includes(k)) of.push(k); } return { of, tri: true, done: p.gone || !of.length ? "-" : "" }; }
+    const of = choices(st, p, hand(p));
     return { of, done: p.gone || !of.length ? "-" : "" };
   });
 }
@@ -758,7 +745,7 @@ function spill(st, f, last, prize) {
   if (last ? st.boss || s === 1 || rnd(st) < 0.35 : rnd(st) < (f.el ? 0.04 : 0.003)) put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (s - 1) / (STORY.length * LEVELS - 1)), last ? (st.level === LEVELS ? 2 : st.boss ? 1 : 0) : 0, () => rnd(st)));
 }
 function take(st, l, p) {
-  l.v ||= 0; if (l.k === "xp") { st.xp += l.v * (1 + 0.2 * n(p, "aimant")); while (st.xp >= need(st.lvl) - 1e-6) { st.xp -= need(st.lvl++); st.due++; } } else if (l.k === "seve") st.seve += l.v = Math.round(l.v * (has(p, "abeille") ? 1.25 : 1) * p.faim); else if (l.k === "coeur") p.hp = Math.min(p.max, p.hp + p.max * l.v); else st.found.push(l.b);
+  l.v ||= 0; if (l.k === "xp") { st.xp += l.v * (1 + 0.2 * n(p, "aimant") * b(p, "aimant")); while (st.xp >= need(st.lvl) - 1e-6) { st.xp -= need(st.lvl++); st.due++; } } else if (l.k === "seve") st.seve += l.v = Math.round(l.v * (has(p, "abeille") ? 1.25 : 1) * p.faim); else if (l.k === "coeur") p.hp = Math.min(p.max, p.hp + p.max * l.v); else st.found.push(l.b);
   st.ev.push({ k: "loot", l: l.k, x: l.x, y: l.y, i: p.i, v: l.v, ...(l.b && { b: l.b }) }); l.gone = true;
 }
 function lootStep(st, all = false) {
@@ -766,7 +753,7 @@ function lootStep(st, all = false) {
   for (const l of st.loot) {
     l.t += DT; l.x = clamp(l.x + l.vx * DT, 12, W - 12); l.y = l.go ? l.y : clamp(l.y + l.vy * DT, 12, H - 12); l.vx *= 0.93; l.vy *= 0.93;
     const p = who.reduce((a, b) => (dist(a, l) < dist(b, l) ? a : b)), d = dist(p, l); if (all) { take(st, l, p); continue; }
-    if (l.t > 0.35 && d < (l.k === "xp" ? 66 : 44) * (1 + 0.6 * n(p, "aimant")) || over && l.t > (l.k === "bois" ? 2.2 : 0.6)) l.go ||= 60; // tout près, ou une fois la salle calmée
+    if (l.t > 0.35 && d < (l.k === "xp" ? 66 : 44) * (1 + 0.6 * n(p, "aimant") * b(p, "aimant")) || over && l.t > (l.k === "bois" ? 2.2 : 0.6)) l.go ||= 60; // tout près, ou une fois la salle calmée
     if (l.go) { l.go = Math.min(560, l.go + 900 * DT); const m = Math.min(d, l.go * DT); if (d > 1) { l.x += ((p.x - l.x) / d) * m; l.y += ((p.y - l.y) / d) * m; } if (d - m < 13) take(st, l, p); }
   }
   st.loot = st.loot.filter((l) => !l.gone);
@@ -841,8 +828,8 @@ export function step(st, inputs = []) {
     if (f.k === "cavalier") { spawn(st, "lancier", f.x, f.y, hard(st)).born = 0.35; } // sa monture tombe, il continue à pied
     if (f.el === "epineux") for (let i = 0; i < 8; i++) foeShot(st, f, (i / 8) * Math.PI * 2, 125);
     const p = st.players[f.by];
-    if (p) { p.kills++; if (p.rune === "germe") burn(st, p, "ronce", f.x, f.y, 26, 3); if (p.rune === "moisson" && ++p.reap % 10 === 0 && !p.down) { p.hp = Math.min(p.max, p.hp + p.max * 0.1); st.ev.push({ k: "moisson", x: p.x, y: p.y }); } if (n(p, "vol") && !p.down) p.hp = Math.min(p.max, p.hp + 3 * n(p, "vol") * (fusion(p, "sangsue") && f.psnT > 0 ? 3 : 1)); }
-    const q = st.players[f.by ?? 0]; if (n(q, "floraison")) { st.ev.push({ k: "fleur", x: f.x, y: f.y }); for (const o of st.foes) if (o !== f && o.hp > 0 && reachable(o) && dist(o, f) < 58 + o.r) { hitFoe(st, q, o, 11 * n(q, "floraison")); if (fusion(q, "brasier")) { o.burn = 3; o.burnD = Math.max(o.burnD, 5); } } }
+    if (p) { p.kills++; p.chasse++; if (p.rune === "germe") burn(st, p, "ronce", f.x, f.y, 26, 3); if (p.rune === "moisson" && ++p.reap % 10 === 0 && !p.down) { p.hp = Math.min(p.max, p.hp + p.max * 0.1); st.ev.push({ k: "moisson", x: p.x, y: p.y }); } if (n(p, "vol") && !p.down) p.hp = Math.min(p.max, p.hp + 3 * n(p, "vol") * b(p, "vol") * (fusion(p, "sangsue") && f.psnT > 0 ? 3 : 1)); }
+    const q = st.players[f.by ?? 0]; if (n(q, "floraison")) { st.ev.push({ k: "fleur", x: f.x, y: f.y }); for (const o of st.foes) if (o !== f && o.hp > 0 && reachable(o) && dist(o, f) < 58 + o.r) { hitFoe(st, q, o, 11 * n(q, "floraison") * b(q, "floraison")); if (fusion(q, "brasier")) { o.burn = 3; o.burnD = Math.max(o.burnD, 5); } } }
   }
   if (st.foes.some((f) => f.hp <= 0 && FOES[f.k].boss)) st.foes.forEach((f) => (f.hp = 0)); // le chef tombe, sa troupe aussi
   st.foes = st.foes.filter((f) => f.hp > 0);

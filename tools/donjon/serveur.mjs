@@ -28,7 +28,7 @@ const http = createServer(async (req, res) => {
 });
 
 // ponytail: l'état complet part en JSON 20 fois par seconde (environ 3 Ko) ; passer en binaire si la 4G peine.
-const pack = (o) => JSON.stringify(o, (k, v) => (k === "rng" || k === "hit" && Array.isArray(v) || k === "way" ? undefined : typeof v === "number" ? Math.round(v * 100) / 100 : v));
+const pack = (o) => JSON.stringify(o, (k, v) => (k === "rng" || k === "hit" && Array.isArray(v) || k === "way" || k === "jeu" || k === "joue" || k === "cartes" ? undefined : typeof v === "number" ? Math.round(v * 100) / 100 : v));
 const later = (f) => (LAG ? setTimeout(f, LAG) : f());
 const send = (ws, o) => { const s = typeof o === "string" ? o : pack(o); later(() => ws?.readyState === 1 && ws.bufferedAmount < 200_000 && ws.send(s)); };
 const rooms = new Map(); // code -> { level, seats: [{ ws, token, stick, inp, seq }], st, ev, empty }
@@ -37,11 +37,11 @@ const begin = (r) => {
   r.st = create({ world: r.world, level: r.level, players: r.seats, seed: randomInt(2 ** 31) }); r.ev = [];
   r.seats.forEach((s, i) => { s.inp = null; if (!s.ws) r.st.players[i].off = true; });
 };
-const seat = (ws, { stick, pet, color, arbre, charmes, rune, voies, graines, mait, duel }) => ({ ws, rune, voies, graines, mait, duel, // create() vérifie tout ça
+const seat = (ws, { stick, pet, color, arbre, charmes, rune, voies, graines, mait, duel, deck, cartes }) => ({ ws, rune, voies, graines, mait, duel, deck, cartes, // create() vérifie tout ça
   token: randomBytes(12).toString("hex"), stick: branch(stick) ? stick : "arc", pet: isPet(pet) ? pet : "cat", color: Number(color) || 0, arbre: Math.trunc(Number(arbre)) || 0, charmes, inp: null, seq: 0 });
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
-const wss = new WebSocketServer({ server: http, path: "/donjon-ws", maxPayload: 1024 });
+const wss = new WebSocketServer({ server: http, path: "/donjon-ws", maxPayload: 4096 });
 wss.on("connection", (ws) => {
   let code = null, me = -1;
   ws.alive = true;
@@ -74,7 +74,7 @@ wss.on("connection", (ws) => {
     if (m.t === "i") { s.inp = { x: num(m.x), y: num(m.y), d: !!m.d }; s.seq = Number.isSafeInteger(m.n) ? m.n : s.seq; }
     else if (m.t === "pick" && r.st && typeof m.k === "string") pick(r.st, me, m.k);
     else if (m.t === "relance" && r.st) reroll(r.st, me);
-    else if (m.t === "stick" && branch(m.stick)) { s.stick = m.stick; s.rune = m.rune; s.arbre = Math.trunc(Number(m.arbre)) || s.arbre; for (const k of ["voies", "graines", "mait", "duel"]) if (k in m) s[k] = m[k]; } // nouvelle branche en main : comptera à la prochaine partie
+    else if (m.t === "stick" && branch(m.stick)) { s.stick = m.stick; s.rune = m.rune; s.arbre = Math.trunc(Number(m.arbre)) || s.arbre; for (const k of ["voies", "graines", "mait", "duel", "deck", "cartes"]) if (k in m) s[k] = m[k]; } // nouvelle branche en main : comptera à la prochaine partie
     else if (m.t === "again" && r.st && (r.st.phase === "won" || r.st.phase === "lost") && r.seats.every((x) => x.ws)) {
       if (m.next && r.st.phase === "won") { if (r.level < LEVELS) r.level++; else if (STORY.includes(r.world) && r.world !== STORY.at(-1)) { r.world = STORY[STORY.indexOf(r.world) + 1]; r.level = 1; } }
       begin(r); tell(r, code);

@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { onGround, PACTES, reroll, W, AUTEL, CHARMES, climb, crans, create, FUSIONS, POWERS, grow, tempo, treeCost, BETS, epreuve, isRune, PATHS, price, purse, RUNES, SHOP, shut, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
+import { onGround, PACTES, reroll, W, AUTEL, CHARMES, climb, crans, create, grow, tempo, treeCost, BETS, epreuve, isRune, PATHS, price, purse, RUNES, SHOP, shut, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
 import { awake, branch, drop, WAKE, WAKE_WOOD, find, FAMILIES, forge, graft, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
+import { boost, booster, deckOf, FIRST, FUSIONS, levelsOf, POWERS } from "../../public/donjon/cartes.js";
 import { DEFI_TREE, DEFI_VOIES } from "../../public/donjon/sim.js";
 import { GESTES, gesture, lesson, mastery, spentOn, VOIES } from "../../public/donjon/voies.js";
 import { packScore, readScore, unpackScore } from "../../src/modules/challenges/sylve.ts";
@@ -290,7 +291,7 @@ test("donjon : les trois voies de l'arbre", () => {
 test("donjon : la maîtrise n'a pas de fin et chaque arme apprend son geste", () => {
   assert.deepEqual(mastery(0), [0, 0]); assert.deepEqual(mastery(lesson(0) + lesson(1) + 4), [2, 4]); assert.ok(mastery(1e6)[0] > 100); assert.deepEqual(Object.keys(GESTES), Object.keys(SUBS)); assert.equal(gesture(2), 0); assert.equal(gesture(3), 1); assert.ok(gesture(30) > gesture(12));
   for (const sub of Object.keys(SUBS)) {
-    const dealt = (mait: number) => { const st = solo({ stick: sub, mait }), p = st.players[0]; dummy(st, p.x, p.y - 40); Object.assign(st.foes[0], { hp: 1e6, max: 1e6, cd: 1e9 }); st.foes.push({ ...st.foes[0], id: 77, x: p.x + 30, y: p.y - 60 }); let g = 0; for (let i = 0; i < 1100; i++) { step(st); g += st.ev.filter((e: { k: string }) => e.k === "geste").length; st.ev = []; st.foes.forEach((f, i) => Object.assign(f, { x: p.x + i * 30, y: p.y - 40 - i * 20 })); } return [2e6 - st.foes[0].hp - st.foes[1].hp, g]; };
+    const dealt = (mait: number) => { const st = solo({ stick: sub, mait }), p = st.players[0]; dummy(st, p.x, p.y - 40); Object.assign(st.foes[0], { hp: 1e6, max: 1e6, cd: 1e9 }); st.foes.push({ ...st.foes[0], id: 77, x: p.x + 30, y: p.y - 60 }); let g = 0; for (let i = 0; i < 1100; i++) { step(st); g += st.ev.filter((e: { k: string }) => e.k === "geste").length; st.ev = []; st.foes.forEach((f: object, i: number) => Object.assign(f, { x: p.x + i * 30, y: p.y - 40 - i * 20 })); } return [2e6 - st.foes[0].hp - st.foes[1].hp, g]; };
     const [a, x] = dealt(2), [b, y] = dealt(3), [c, z] = dealt(12); assert.equal(x, 0); assert.ok(y > 1 && z > y, sub); assert.ok(b > a * 1.04 && c > b, `${sub} ${a} ${b} ${c}`);
   }
 });
@@ -319,4 +320,37 @@ test("donjon : une pierre fendue s'ouvre sur une salle cachée, qui ne compte pa
     if (!st.due) { Object.assign(p, { x: W / 2, y: -40 }); step(st); assert.equal(st.room, 3); }
   }
   assert.equal(seen.size, 4);
+});
+
+test("le deck : ce qu'on propose en vient, une carte prise n'y revient que s'il est vide", () => {
+  const deck = ["feu", "feu", "glace", "vol", "vitesse", "epines", "critique", "armure"], st: any = create({ players: [{ deck }], level: 1, seed: 3 }), p = st.players[0]; let taken = 0;
+  assert.equal(p.jeu.length, 8);
+  while (taken < 8) { st.due = 1; st.phase = "exit"; step(st, [{}]); assert.equal(st.phase, "pick"); const c = st.picks[0]; assert.ok(c.of.every((k: string) => deck.includes(k)) && new Set(c.of).size === c.of.length); if (taken < 6) assert.equal(p.jeu.length, 8 - taken); pick(st, 0, c.of[0]); taken++; step(st, [{}]); }
+  assert.ok(Object.keys(p.powers).every((k) => deck.includes(k)));
+});
+test("un deck reçu du réseau n'est cru que s'il est permis, un niveau aussi", () => {
+  for (const bad of [null, "feu", [], Array(12).fill("feu"), Array(13).fill("feu"), ["__proto__", ...FIRST.slice(1)], [...FIRST.slice(2), "dos", "dos"]]) assert.deepEqual(deckOf(bad), FIRST);
+  assert.deepEqual(levelsOf({ feu: 4, glace: -2, vol: 1.5, reflet: 3, constructor: 9, armure: 1e6 }), { feu: 4, armure: 999 });
+  assert.ok(boost("feu", 200) > 20 && boost("armure", 999) <= 1.5);
+});
+test("reflet double la carte suivante ; une carte au complet se renforce ; la ronce ne fait rien et s'en va", () => {
+  const st: any = create({ players: [{}], level: 1, seed: 3 }), p = st.players[0], take = (k: string) => { p.jeu = [k, "feu", "glace"]; st.phase = "pick"; st.altar = ""; st.back = "exit"; st.picks = [{ of: [k], done: "" }]; pick(st, 0, k); };
+  p.powers = {}; take("reflet"); take("rage"); assert.equal(p.powers.rage, 2); assert.ok(!p.powers.reflet);
+  p.powers.rage = 3; take("rage"); assert.equal(p.powers.rage, 3); assert.equal(p.nv.rage, 3);
+  p.joue = []; take("ronce"); assert.ok(!p.jeu.includes("ronce") && !p.joue.includes("ronce") && !p.powers.ronce);
+});
+test("le sécateur retire une carte, la main avide en glisse trois mauvaises", () => {
+  const st: any = create({ players: [{}], level: 1, seed: 3 }), p = st.players[0]; p.tri = 1; st.due = 1; st.phase = "exit"; step(st, [{}]);
+  assert.ok(st.picks[0].tri); const k = st.picks[0].of[0], many = p.jeu.filter((o: string) => o === k).length; pick(st, 0, k); assert.equal(p.jeu.filter((o: string) => o === k).length, many - 1); assert.equal(p.joue.length, 0);
+  st.phase = "pick"; st.altar = "pacte"; st.back = "exit"; st.picks = [{ of: ["p-main"], done: "" }]; pick(st, 0, "p-main"); assert.equal(p.jeu.filter((o: string) => o === "ronce").length, 3); assert.equal(p.joue.length, 3);
+});
+test("le tirage : trois cartes différentes, une nouvelle tant qu'il en reste, et rien d'interdit à cette étape", () => {
+  let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647, all = Object.keys(POWERS) as (keyof typeof POWERS)[];
+  for (let i = 0; i < 300; i++) { const l = booster(3, ["feu"], rnd); assert.equal(new Set(l).size, 3); assert.notEqual(l[0], "feu"); assert.ok(l.every((k: any) => ((POWERS as any)[k].from ?? 0) <= 3)); }
+  assert.equal(booster(300, all, rnd).length, 3);
+  assert.ok(Object.values(FUSIONS).every((F) => F.of.every((k) => k in POWERS)));
+});
+test("le défi du jour donne le même deck à tous, sans niveaux", () => {
+  const a: any = create({ players: [{ deck: FIRST, cartes: { feu: 50 } }], seed: 99, defi: true, abime: true }), b: any = create({ players: [{}], seed: 99, defi: true, abime: true });
+  assert.deepEqual(a.players[0].jeu, b.players[0].jeu); assert.equal(a.players[0].jeu.length, 12); assert.deepEqual(a.players[0].cartes, {});
 });

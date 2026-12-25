@@ -38,7 +38,7 @@ export function bot(st, i) {
 /** Un arbre sans choix marqué : autant de points partout. */
 export const spread = (n) => ({ racines: Math.ceil(n / 3), bois: Math.round(n / 3), feuilles: Math.floor(n / 3) });
 export function play(level, sticks, seed, limit = 600, world = 0, arbre = 0, more = {}) {
-  const st = create({ world, level, players: sticks.map((stick) => ({ stick, arbre, voies: more.voies ?? spread(arbre), mait: more.mait ?? 0, duel: more.duel ?? 0, charmes: more.charmes, rune: more.rune })), seed, abime: !!more.abime, defi: !!more.defi });
+  const st = create({ world, level, players: sticks.map((stick) => ({ stick, arbre, voies: more.voies ?? spread(arbre), mait: more.mait ?? 0, duel: more.duel ?? 0, charmes: more.charmes, rune: more.rune, deck: more.deck, cartes: more.cartes })), seed, abime: !!more.abime, defi: !!more.defi });
   let inp = [], k = 0;
   while (st.phase !== "won" && st.phase !== "lost" && st.t < limit) {
     if (st.phase === "pick") st.picks.forEach((c, i) => { const p = st.players[i], hurt = p.hp < p.max * 0.6; if (!c.done) pick(st, i, c.of.includes("rien") ? (st.altar === "marchand" ? c.of.find((k) => k === "rien" || price(st, k) <= purse(st, p) && (k !== "m-vie" || hurt)) : hurt ? "rien" : c.of[st.room % 3]) : c.of[c.of[0] === "a-soin" && !hurt ? 1 : 0]); });

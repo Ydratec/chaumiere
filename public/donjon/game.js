@@ -1,5 +1,6 @@
 // Affichage, commandes et réseau. Les règles : sim.js. Le paysage et les particules : decor.js. Les mondes et créatures : mondes.js. Le héros : hero.js.
-import { AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, shut, climb, crans, create, dashWait, DT, FLAT, FOES, FUSIONS, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, POWERS, need, stage, step, STORY, PACTES, might, sturdy, RIVAL, reroll, treeCost, W, WORLDS } from "./sim.js";
+import { AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, shut, climb, crans, create, dashWait, DT, FLAT, FOES, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, need, stage, step, STORY, PACTES, might, sturdy, RIVAL, reroll, treeCost, W, WORLDS } from "./sim.js";
+import { boost, booster, DECK, deckOf, FIRST, FUSIONS, isCard, LEAST, levelsOf, most, POWERS, RONCE, START, tally, upgrade } from "./cartes.js";
 import { awake, BONUS, branch, drop, FAMILIES, find, forge, graft, raised, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
 import { GESTE, GESTES, gesture as punch, late, LATE, lesson, mastery, spentOn, STYLE, STYLES, VOIES, voiesOf, VITE } from "./voies.js";
 import { drawAnimal } from "./animaux.js";
@@ -8,6 +9,8 @@ import { meter, noise, play, setScene, tick, volume, wake } from "./son.js";
 import { createDecor, SHAPE } from "./decor.js";
 import { drawHero, drawStick, ell, leafCount, ROBES, setMood, shape, STAGES, stageOf, stickPicture, stroke, treePicture } from "./hero.js";
 import { icon } from "./icones.js";
+import { burst, card, finish, hidden, kindOf, pack, ring as wheel, tilt } from "./jeu-de-cartes.js";
+import { field, lair, rack, scene, stop } from "./tableaux.js";
 import { sign } from "./lettres.js";
 import { lit, tidy } from "./lumiere.js";
 import { drawFoe } from "./betes.js";
@@ -44,8 +47,13 @@ let graines = whole(load("graines"), 0, 9999), voies = voiesOf(load("voies", {})
 const learned = { ...load("maitrise", {}) }, duels = { g: 0, p: 0, ...load("rival", {}) }, skill = (sub) => mastery(whole(learned[sub], 0, 1e7));
 /** La couleur du feuillage dit la voie qu'on suit, dès qu'elle l'emporte. */
 const HUE = { racines: ["#3b8763", "#74bd8a"], bois: ["#c4502f", "#ea8d47"], feuilles: ["#2b9c94", "#8adbc0"] }, leafOf = (v) => { const [a, b] = Object.entries(v ?? {}).sort((x, y) => y[1] - x[1]); return a && a[1] >= 8 && a[1] > b[1] ? HUE[a[0]] : undefined; };
+// Les cartes. `cards` : { carte: [niveau, exemplaires en trop] } ; `deck` : celles qu'on emporte ; `offers` : les tirages gagnés, pas encore choisis ([carte, carte, carte, exemplaires]).
+const cards = Object.fromEntries([...START.map((k) => [k, [0, 0]]), ...Object.entries(load("cartes", {})).filter(([k, v]) => isCard(k) && Array.isArray(v)).map(([k, v]) => [k, [whole(v[0], 0, 999), whole(v[1], 0, 9999)]])]);
+let deck = deckOf(load("deck", FIRST)), offers = load("tirages", []).filter((o) => Array.isArray(o) && o.length === 4 && o.slice(0, 3).every(isCard)); if (!deck.every((k) => cards[k])) deck = [...FIRST];
+const keepCards = () => { save("cartes", cards); save("deck", deck); save("tirages", offers); }, levels = () => levelsOf(Object.fromEntries(Object.entries(cards).map(([k, [l]]) => [k, l]))), ripe = (k) => !POWERS[k].flat && cards[k]?.[1] >= upgrade(cards[k][0]);
+const promise = (many) => { const worth = 1 + Math.floor((far - 1) / 22); while (many-- > 0 && offers.length < 9) offers.push([...booster(far, Object.keys(cards)), worth]); keepCards(); };
 /** Tout ce que mon héros apporte dans une partie. */
-const mine_ = () => ({ stick, pet, color, arbre: tree, charmes: worn, rune: runeOf(stick), voies, graines, mait: skill(branch(stick).sub)[0], duel: duels.g });
+const mine_ = () => ({ stick, pet, color, arbre: tree, charmes: worn, rune: runeOf(stick), voies, graines, mait: skill(branch(stick).sub)[0], duel: duels.g, deck, cartes: levels() });
 const go = (s) => { world = STORY[Math.floor((s - 1) / LEVELS)]; level = ((s - 1) % LEVELS) + 1; };
 go(far);
 const TALES = {
@@ -101,9 +109,18 @@ function input() {
 }
 
 // ---------- menus ----------
+/** Chaque page : son titre, et où mène la flèche. */
+const PAGES = { tas: ["", null], seve: ["Arbre", () => showHero()], armes: ["Armes", () => showHero()], forge: ["Forge", () => showHero()], runes: ["Runes", () => showHero()], deck: ["Deck", null], charmes: ["Charmes", null], carnet: ["Carnet", null], defi: ["Défi", () => menu()], plan: ["", () => menu()] }, TAB = { seve: "tas", runes: "tas", armes: "tas", forge: "tas", plan: "menu", defi: "menu" };
 const panel = (id) => { if (id !== "taille") bare = finger = null; for (const s of document.querySelectorAll(".voile")) s.hidden = s.id !== id; $("menu").hidden = !!st || !!id; $("pause").hidden = $("ruee").hidden = !!id || !st; $("tete").hidden = !st;
-  const page = id === "seve" || id === "runes" || id === "armes" ? "tas" : id === "plan" || id === "defi" ? "menu" : id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`); $("onglets").hidden = !tab; for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
-  if (tab) { badge(tab.parentNode.children[1], news.length + raws.length + freshRunes().length + spare()); badge(tab.parentNode.children[2], owned().filter((k) => !seenCharms.includes(k)).length); badge(tab.parentNode.children[3], ready() ? "!" : 0); } };
+  const page = TAB[id] ?? id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`), [title, back] = PAGES[id] ?? []; $("entete").hidden = !title; $("titre").textContent = title ?? ""; $("retour").hidden = !back; $("retour").onclick = back ?? null;
+  $("onglets").hidden = !tab; for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  if (tab) { badge(tab.parentNode.children[1], news.length + raws.length + freshRunes().length + spare()); badge(tab.parentNode.children[2], offers.length + Object.keys(cards).filter(ripe).length); badge(tab.parentNode.children[3], owned().filter((k) => !seenCharms.includes(k)).length); } };
+/** Une carte ouverte en grand, par-dessus la page : on l'incline du doigt, et tout ce qu'on peut en faire est dessous. `shut_` : ce qu'on rafraîchit en la refermant. */
+function zoom(c, body, shut_ = () => {}) {
+  const fresh_ = $("fiche").hidden, close = () => { $("fiche").hidden = true; shut_(); }; $("fiche").hidden = false; $("ficheimage").replaceChildren(tilt(c)); c.classList.add("grande"); if (fresh_) c.classList.add("arrive"); $("fichecorps").replaceChildren(...body.filter(Boolean));
+  $("fichefin").onclick = close; $("fiche").onclick = (e) => { if (e.target === $("fiche")) close(); }; return close;
+}
+const act = (text, cls, f, off = false) => { const b = el("button", cls, text); b.disabled = off; b.onclick = f; return b; };
 const badge = (e, n) => { if (n) e.dataset.n = n; else delete e.dataset.n; };
 const el = (tag, cls = "", ...inside) => { const e = document.createElement(tag); e.className = cls; e.append(...inside); return e; };
 const line = (k, name, desc) => el("div", "ligne", icon(k), el("div", "", el("b", "", name), el("span", "", desc)));
@@ -143,11 +160,16 @@ function showMap(fresh = true) {
 function menu() {
   if (st) { veil = 1; decor.parts.length = 0; motion.clear(); }
   st = null; shown = ""; paused = false; texts = []; slashes = []; bolts = []; go(far); dress(world); // l'accueil propose toujours le niveau suivant ; les autres se choisissent sur la carte
-  $("mondenom").replaceChildren(WORLDS[world].name, el("small", "", about())); $("adeux").hidden = query.has("app"); document.querySelector(".feuille").style.setProperty("--col", query.has("app") ? 3 : 4); ears();
-  $("seul").replaceChildren(far > 1 ? "Niveau suivant" : "Jouer");
-  $("abime").disabled = far <= LEVELS; $("abime").replaceChildren("L'Abîme", el("small", "", far <= LEVELS ? "après le Désert" : bilan.abime ? `palier ${bilan.abime}` : ""));
-  panel();
+  ears(); const B = plan(world, level).boss, way_ = [
+    { e: card({ fam: "frappe", name: WORLDS[world].name, text: B ? WORLDS[world][B] : `Niveau ${level}`, art: () => stop(world, B, level) }), go: () => solo(), label: far > 1 ? "Niveau suivant" : "Jouer" },
+    { e: card({ fam: "nature", name: "Carte", text: `${far - 1} sur ${LAST}`, art: () => [land(world, Math.max(0, Math.min(LEVELS, far - stage(world, 1))))] }), go: () => showMap(), label: "Choisir un niveau" },
+    { e: card({ fam: "ombre", name: "L'Abîme", text: far <= LEVELS ? "Après le Désert" : bilan.abime ? `Palier ${bilan.abime}` : "Sans fond", art: () => scene("abime"), cls: far <= LEVELS ? "close" : "" }), go: () => solo(true), label: "Descendre", off: far <= LEVELS },
+    { e: card({ fam: "chance", name: "Défi du jour", text: "Un seul essai", art: () => scene("defi") }), go: showDefi, label: "Voir le défi" },
+    ...(query.has("app") ? [] : [{ e: card({ fam: "vie", name: "À deux", text: "Avec un ami", art: () => scene("duo") }), go: () => panel("deux"), label: "Jouer à deux" }])];
+  const say_ = (k) => { mode = k; const o = way_[k]; $("seul").textContent = o.label; $("seul").disabled = !!o.off; $("seul").onclick = o.go; }; if (mode >= way_.length) mode = 0;
+  wheel($("anneau"), way_.map((o) => o.e), { at: mode, change: say_, choose: (k) => { if (!way_[k].off) way_[k].go(); } }); panel();
 }
+let mode = 0; // la carte de devant sur l'accueil
 /** Un seul nombre pour comparer deux branches : dégâts par seconde, et 15 % par niveau de pouvoir. */
 const force = (id) => { const b = branch(id); return Math.round((b.dmg / b.cd) * (1 + 0.15 * Object.values(awake(id, tree)).reduce((a, n) => a + n, 0))); };
 /** Ce que l'arme ne sait pas encore faire : grisé, avec le niveau où ça viendra. */
@@ -173,20 +195,25 @@ const order = Object.keys(SUBS), ranked = (l) => l.sort((a, b) => branch(b).rare
 const ready = () => bundle.some((o) => graft(bundle, o, Object.values(held)));
 /** L'écran du héros : lui en grand, son compagnon, ses trois armes, et les branches de l'arme choisie. */
 function showHero() {
-  panel("tas"); describe($("tasdesc"), stick); $("petlogo").replaceChildren(icon(PETS[pet][1]));
-  $("greffer").hidden = branch(stick).rare > 3; $("greffer").onclick = () => showForge(stick);
+  panel("tas"); describe($("tasdesc"), stick); $("petlogo").replaceChildren(icon(PETS[pet][1])); $("tascarte").replaceChildren(tilt(armCard(stick), () => showArms(fam)));
+  $("greffer").onclick = () => showForge(stick); badge($("greffer"), ready() ? "!" : 0);
   badge($("changer"), news.length + raws.length); badge($("graver"), freshRunes().length); badge($("arbre"), spare());
 }
-/** Toutes les armes, sur un écran entier. `shelf` : le style regardé ; on ne change d'arme qu'en en touchant une. */
+/** Une arme en carte : le cadre dit sa rareté, le chiffre sa force. */
+const armCard = (id, o = {}) => { const b = branch(id); return card({ fam: `r${b.rare}`, name: b.dream, rank: force(id), art: () => rack(id, b.rare, stickPicture(id, 150)), label: `${b.name}, ${b.dream}, ${RARITY[b.rare]}, force ${force(id)}`, ...o }); };
+/** Toutes les armes, sur un écran entier. `shelf` : le style regardé. */
 let shelf = fam;
 function showArms(look = shelf) {
-  const same = look === shelf && !$("armes").hidden, y = $("tasliste").scrollTop; shelf = look; panel("armes"); $("armeimage").replaceChildren(stickPicture(stick, 96)); describe($("armedesc"), stick);
-  $("bois").replaceChildren(...Object.entries(FAMILIES).map(([f, label]) => { const b = el("button", "", label); b.setAttribute("aria-pressed", f === shelf); badge(b, news.filter((o) => branch(o).fam === f).length); b.onclick = () => showArms(f); return b; }));
-  $("tasliste").replaceChildren(...ranked(bundle.filter((o) => branch(o).fam === shelf)).map((id) => { const b = tile(id, 72, id === stick); if (news.includes(id)) b.classList.add("neuve"); b.onclick = () => { news = news.filter((o) => o !== id); take(id); showArms(); }; return b; }));
-  if (same) $("tasliste").scrollTop = y; else { $("tasliste").scrollTop = 0; $("tasliste").querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest" }); }
-  badge($("atelier"), raws.length); $("atelier").disabled = !raws.length;
+  shelf = look; panel("armes");
+  $("bois").replaceChildren(...Object.entries(FAMILIES).map(([f, label]) => { const b = el("button", "", label); b.setAttribute("aria-pressed", f === shelf); badge(b, news.filter((o) => branch(o).fam === f).length); b.onclick = () => { showArms(f); $("armes").scrollTop = 0; }; return b; }));
+  $("tasliste").replaceChildren(...ranked(bundle.filter((o) => branch(o).fam === shelf)).map((id) => { const b = armCard(id, { key: `arme${id}`, tag: id === stick ? "En main" : news.includes(id) ? "Nouvelle" : "", cls: id === stick ? "choisie" : "" }); b.onclick = () => openArm(id); return b; }));
+  $("atelier").hidden = !raws.length; $("atelier").textContent = raws.length > 1 ? `Casser une branche (${raws.length})` : "Casser une branche";
 }
-$("changer").onclick = () => showArms(news.length ? branch(news.at(-1)).fam : fam); $("armesfin").onclick = () => showHero();
+function openArm(id) {
+  news = news.filter((o) => o !== id); keep(); const text = el("p", "fiche"); describe(text, id);
+  const close = zoom(armCard(id), [text, id === stick ? null : act("Prendre en main", "fort", () => { take(id); close(); }), branch(id).rare < 4 && act("Améliorer à la forge", "", () => showForge(id))], () => showArms());
+}
+$("changer").onclick = () => showArms(news.length ? branch(news.at(-1)).fam : fam);
 /** La forge : une arme sur l'enclume, deux branches de même rareté au feu. On voit ce que ça donnera avant de frapper. */
 const MANY = ["communes", "belles", "rares", "épiques"];
 function showForge(first) {
@@ -230,9 +257,9 @@ $("atelier").onclick = () => carve(raws.at(-1), (id) => (id && raws.length ? $("
 /** Le niveau du héros : son arbre tel qu'il est, ce qu'il apporte, et toutes les étapes de sa pousse. */
 function showTree() {
   panel("seve"); const free = spare(), V = VOIES[path_], have = voies[path_];
-  $("sevetitre").textContent = `Niveau ${tree + 1}`; $("sevenom").textContent = STAGES[stageOf(tree)][1]; $("sevedessin").replaceChildren(treePicture(Math.min(59, tree), innerHeight < 700 ? 78 : 132, leafOf(voies))); $("sevejauge").style.width = `${Math.max(0, seve / treeCost(tree)) * 100}%`;
+  $("titre").replaceChildren("Niveau ", el("small", "", tree + 1)); $("sevenom").textContent = STAGES[stageOf(tree)][1]; $("sevedessin").replaceChildren(treePicture(Math.min(59, tree), innerHeight < 700 ? 96 : 122, leafOf(voies))); $("sevejauge").style.width = `${Math.max(0, seve / treeCost(tree)) * 100}%`;
   const p = { arbre: tree, voies }; $("sevegain").textContent = `Dégâts +${Math.round((might(p) - 1) * 100)} %, vie ${sturdy(p)}`; $("points").textContent = free ? `${free} point${free > 1 ? "s" : ""} à placer` : `Encore ${treeCost(tree) - Math.max(0, seve)} de sève pour un point`; $("points").className = free ? "" : "calme";
-  $("voies").replaceChildren(...Object.entries(VOIES).map(([k, v]) => { const e = el("button", "", icon(`v-${k}`), v.name, el("b", "", voies[k])); e.setAttribute("aria-pressed", k === path_); e.onclick = () => { path_ = k; showTree(); }; return e; }));
+  $("voies").replaceChildren(...Object.entries(VOIES).map(([k, v]) => { const e = card({ fam: { racines: "nature", bois: "frappe", feuilles: "vie" }[k], name: v.name, rank: voies[k], logo: icon(`v-${k}`), key: `voie${k}`, art: () => [field({ racines: 3, bois: 0, feuilles: 1 }[k], 40)], cls: k === path_ ? "choisie" : "" }); e.setAttribute("aria-pressed", k === path_); e.onclick = () => { path_ = k; showTree(); }; return e; }));
   $("voiefiche").replaceChildren(el("b", "", V.desc), V.each); $("planter").disabled = !free; const more = 40 + LATE * (late(have) + 1);
   $("paliers").replaceChildren(...V.steps.map(([at, name, what]) => el("p", have >= at ? "acquis" : "", el("i", "", at), el("span", "", el("b", "", name), what))), el("p", late(have) ? "acquis" : "", el("i", "", more), el("span", "", el("b", "", late(have) ? `Vieux bois ×${late(have)}` : "Vieux bois"), "Un bonus au choix de plus au départ, tous les vingt points.")));
   $("reprendre2").hidden = !spentOn(voies);
@@ -245,27 +272,64 @@ $("reprendre2").onclick = () => { voies = voiesOf(); save("voies", voies); showT
 $("arbre").onclick = showTree;
 /** Les charmes : ceux qu'on porte, ce qu'il reste de crans, et comment gagner les autres. */
 const HOW = { etape: (v) => `Termine le niveau ${((v - 1) % LEVELS) + 1} : ${WORLDS[STORY[Math.floor((v - 1) / LEVELS)]].name}`, niveau: (v) => `Atteins le niveau ${v} avec ton héros`, morts: (v) => `Vaincs ${v} monstres (${killed()} pour l'instant)`, abime: (v) => `Atteins le palier ${v} de l'Abîme`, intact: () => "Finis un niveau sans être touché" };
-let look = "";
+const rows = (d) => d.split(" À l'épée : "), told_ = (k) => { const [a, b] = rows((POWERS[k] ?? RONCE[k]).desc); return b && !branch(stick).speed ? cap(b) : a; }; // le texte qui vaut pour l'arme en main
+const cap = (t) => t.replace(/^./, (c) => c.toUpperCase()), fits = (F, l) => F.of.every((o) => l.includes(o));
+/** La carte d'un bonus. big : ses deux plans, pour l'incliner ; sinon la petite, aplatie. l : son niveau (0 = le premier). */
+const face = (k, { big = false, l = cards[k]?.[0] ?? 0, ...o } = {}) => card({ fam: kindOf(k), name: (POWERS[k] ?? RONCE[k]).name, rank: POWERS[k] && !POWERS[k].flat ? l + 1 : "", art: () => scene(k), key: big ? "" : k, ...o, cls: `${finish(l)} ${o.cls ?? ""}` });
+/** Le deck, les combinaisons qu'il permet, et toutes les cartes. */
+function showDeck() {
+  panel("deck"); const own = Object.keys(POWERS).filter((k) => cards[k]), c = tally(deck); $("titre").append(" ", el("small", "", `${deck.length}/${DECK}`));
+  $("decktirage").replaceChildren(...(offers.length ? [act(offers.length > 1 ? `Ouvrir un paquet (${offers.length})` : "Ouvrir un paquet", "fort", () => showPack(showDeck))] : []));
+  $("deckcases").replaceChildren(...own.filter((k) => c[k]).flatMap((k) => Array.from({ length: c[k] }, () => { const e = face(k, { name: "", rank: "", label: POWERS[k].name }); e.onclick = () => showCard(k); return e; })), ...Array.from({ length: DECK - deck.length }, () => el("i")));
+  const l = Object.keys(FUSIONS).filter((q) => fits(FUSIONS[q], deck)); $("deckcombos").replaceChildren(...l.map((q) => line(q, `${FUSIONS[q].name} (${FUSIONS[q].of.map((o) => POWERS[o].name).join(" et ")})`, FUSIONS[q].desc))); $("deckcombos").hidden = !l.length;
+  $("deckliste").replaceChildren(...own.map((k) => { const e = face(k, { pips: c[k] ?? 0, cls: c[k] ? "" : "dehors", tag: ripe(k) ? "Améliorer" : "" }); e.onclick = () => showCard(k); return e; }), ...Object.keys(POWERS).filter((k) => !cards[k]).map((k) => { const e = hidden(), at = POWERS[k].from ?? 0; e.onclick = () => note(at > far ? `Dans les paquets à partir du niveau ${((at - 1) % LEVELS) + 1} : ${WORLDS[STORY[Math.floor((at - 1) / LEVELS)]].name}` : "Tu peux la trouver dans un paquet, en gagnant un niveau.", 2800); return e; }));
+}
+/** Une carte en grand : ce qu'elle fait, avec qui elle va, l'ajouter, la retirer, l'améliorer. */
+function showCard(k, up = false) {
+  const P = POWERS[k], [l, spare_] = cards[k], n = deck.filter((o) => o === k).length, cost = upgrade(l), big = face(k, { big: true, text: rows(P.desc).map((t, i) => (i ? el("em", "", `Avec une lame : ${t}`) : t)) }), full = n < most(k) && deck.length >= DECK, few = n && deck.length <= LEAST;
+  const again = (up_) => { keepCards(); showCard(k, up_); }, bar = el("i"); bar.style.width = `${Math.min(1, spare_ / cost) * 100}%`; const less = act("−", "rond", () => { deck.splice(deck.indexOf(k), 1); again(); }, !n || few), more = act("+", "rond", () => { deck.push(k); again(); }, n >= most(k) || full); less.setAttribute("aria-label", "Retirer du deck"); more.setAttribute("aria-label", "Ajouter au deck");
+  zoom(big, [
+    ...Object.entries(FUSIONS).filter(([, F]) => F.of.includes(k)).map(([q, F]) => { const o = F.of.find((x) => x !== k), e = line(q, `Avec ${cards[o] ? POWERS[o].name : "une carte à découvrir"} : ${F.name}`, F.desc); if (!deck.includes(o)) e.classList.add("dort"); return e; }),
+    el("div", "compte", less, el("p", "", el("b", "", `${n} dans ton deck`), few ? `${LEAST} cartes au moins` : full ? "Ton deck est plein" : `${most(k)} au plus`), more),
+    P.flat ? null : el("div", "monte", el("div", "", el("b", "", l ? `Effet +${Math.round((boost(k, l) - 1) * 100)} %` : "Premier niveau"), el("span", "jauge", bar), `${spare_} copie${spare_ > 1 ? "s" : ""} sur ${cost}`), act("Améliorer", ripe(k) ? "fort" : "", () => { cards[k] = [l + 1, spare_ - cost]; play("niveau"); again(true); }, !ripe(k)))], showDeck);
+  if (up && !CALM) burst(big);
+}
+/** Le paquet gagné : on le déchire, trois cartes se retournent, on en garde une. */
+function showPack(after) {
+  panel("tirage"); const o = offers[0]; if (!o) return after(); const n = o[3], table = $("tirage"); $("tiragetitre").textContent = offers.length > 1 ? `${offers.length} paquets` : "Un paquet"; $("tiragemot").textContent = "Déchire-le, ou touche-le"; $("tiragefin").hidden = false; $("tiragefin").onclick = after;
+  const deal_ = () => { $("tiragefin").hidden = true; setTimeout(() => { if (table.hidden) return; $("tiragetitre").textContent = "Garde une carte"; $("tiragemot").textContent = "";
+    const l = o.slice(0, 3).map((k, i) => { const have = cards[k], e = face(k, { big: true, text: told_(k), tag: have ? `+${n} copie${n > 1 ? "s" : ""}` : "Nouvelle" }); e.style.setProperty("--i", i); return e; });
+    $("table").className = "main trois"; $("table").replaceChildren(...l); deal(l, (i) => { const k = o[i], have = cards[k]; cards[k] = have ? [have[0], have[1] + n] : [0, n - 1]; offers.shift(); keepCards(); offers.length ? showPack(after) : after(k); }); }, CALM ? 0 : 750); };
+  $("table").className = ""; $("table").replaceChildren(pack(() => scene("duo"), () => { play("bonus"); deal_(); }));
+}
+/** Distribue des cartes face cachée, qui se retournent ; celle qu'on touche est jouée, les autres tombent. */
+function deal(l, take_, lively_ = () => true) {
+  let gone = false; l.forEach((e, i) => { e.classList.add("donnee"); tilt(e, () => { if (gone || e.disabled) return; if (!lively_(i)) return take_(i); gone = true; play("touche"); l.forEach((o, q) => o.classList.add(q === i ? "prise" : "jetee")); setTimeout(() => take_(i), CALM ? 0 : 430); }); });
+}
 function showCharms() {
-  panel("charmes"); const all = crans(tree), mine = owned(), fresh_ = mine.filter((k) => !seenCharms.includes(k)); look ||= fresh_[0] ?? mine[0] ?? "coeur"; const c = CHARMES[look], own = mine.includes(look), on = worn.includes(look), room_ = all - weight();
-  $("crans").replaceChildren(...Array.from({ length: all }, (_, i) => el("i", `cran ${i < weight() ? "pris" : ""}`))); $("crans").setAttribute("aria-label", `${weight()} crans pris sur ${all}`); $("porte").replaceChildren(...(worn.length ? worn.map(icon) : ["Aucun charme porté"]));
-  const b = el("button", on ? "" : "fort", on ? "Retirer" : "Porter"); b.disabled = !on && room_ < c.cost; b.onclick = () => { worn = on ? worn.filter((k) => k !== look) : [...worn, look]; save("portes", worn); showCharms(); };
-  const info = el("div", "", el("b", "", own ? c.name : "Charme caché"), own ? c.desc : `${HOW[c.gain[0]](c.gain[1])}.`, el("b", "", own ? `${c.cost} cran${c.cost > 1 ? "s" : ""}${!on && room_ < c.cost ? ", pas assez de place" : ""}` : "")); info.lastChild.style.fontSize = "18px"; $("charmefiche").replaceChildren(info, ...(own ? [b] : []));
-  $("charmeliste").replaceChildren(...Object.keys(CHARMES).map((k) => { const has = mine.includes(k), e = el("button", `${has ? "" : "cle"} ${worn.includes(k) ? "mis" : ""} ${fresh_.includes(k) ? "neuve" : ""}`, icon(k), has ? CHARMES[k].name : "?"); e.setAttribute("aria-pressed", k === look); e.onclick = () => { look = k; showCharms(); }; return e; }));
+  panel("charmes"); const all = crans(tree), mine = owned(), fresh_ = mine.filter((k) => !seenCharms.includes(k)); $("titre").textContent = "Charmes";
+  $("crans").replaceChildren(...Array.from({ length: all }, (_, i) => el("i", `cran ${i < weight() ? "pris" : ""}`)), el("span", "", all - weight() ? `${all - weight()} cran${all - weight() > 1 ? "s" : ""} libre${all - weight() > 1 ? "s" : ""}` : "Plus de cran libre"));
+  $("charmeliste").replaceChildren(...Object.keys(CHARMES).map((k) => { const has_ = mine.includes(k), e = charmCard(k, has_, { key: `charme${k}${has_}`, tag: worn.includes(k) ? "Porté" : fresh_.includes(k) ? "Nouveau" : "", cls: worn.includes(k) ? "choisie" : has_ ? "" : "close" }); e.onclick = () => openCharm(k); return e; }));
   seenCharms = mine; save("charmesvus", mine);
 }
+const charmCard = (k, has_, o = {}) => card({ fam: "objet", name: has_ ? CHARMES[k].name : "?", rank: CHARMES[k].cost, logo: icon(k), art: () => [field(has_ ? 4 : 5, 50, has_ ? 0.05 : 0.6)], ...o });
+function openCharm(k) {
+  const c = CHARMES[k], own = owned().includes(k), on = worn.includes(k), room_ = crans(tree) - weight();
+  const close = zoom(charmCard(k, own, { text: own ? c.desc : `${HOW[c.gain[0]](c.gain[1])}.`, cls: own ? "" : "close" }), [own && el("p", "", `Il prend ${c.cost} cran${c.cost > 1 ? "s" : ""}${on ? "" : room_ < c.cost ? ` et il t'en reste ${room_}. Retire un autre charme, ou fais grandir ton arbre` : ` sur les ${room_} qui te restent`}.`), own && act(on ? "Retirer" : "Porter", on ? "" : "fort", () => { worn = on ? worn.filter((q) => q !== k) : [...worn, k]; save("portes", worn); close(); }, !on && room_ < c.cost)], showCharms);
+}
 /** Graver une rune sur l'arme en main. */
-let runeLook = "";
 const runeText = (k) => { const [far_, near] = RUNES[k].desc.split(" À l'épée : "); return near && !branch(stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far_; };
+const runeCard = (k, has_, o = {}) => card({ fam: "rune", name: has_ ? RUNES[k].name : "?", logo: icon(k), art: () => [field(has_ ? 2 : 5, 60, has_ ? 0.1 : 0.6)], ...o });
 function showRunes() {
-  panel("runes"); const fresh_ = freshRunes(), on = runeOf(stick), k = (runeLook ||= fresh_[0] ?? (on || "sillage")), own = ownsRune(k), at = RUNES[k].at, boss = at % LEVELS === 0 ? "roi" : "brute", w = STORY[Math.ceil(at / LEVELS) - 1];
-  $("runearme").textContent = `${branch(stick).name}, ${branch(stick).dream.toLowerCase()} : ${on ? `rune ${RUNES[on].name}` : "pas encore de rune"}`;
-  const b = el("button", on === k ? "" : "fort", on === k ? "Effacer" : "Graver"); b.onclick = () => { if (on === k) delete runes[stick]; else { runes[stick] = k; noise(0.09, 1800, 0.5); setTimeout(() => noise(0.07, 2300, 0.5), 130); } save("runes", runes); showRunes(); };
-  $("runefiche").replaceChildren(el("div", "", el("b", "", own ? RUNES[k].name : "Rune cachée"), own ? runeText(k) : `Bats ${(WORLDS[w][boss] ?? WORLDS[w][WORLDS[w].boss]).replace(/^L[ea] /, (c) => c.toLowerCase())}, au niveau ${((at - 1) % LEVELS) + 1} : ${WORLDS[w].name}.`), ...(own ? [b] : []));
-  $("runeliste").replaceChildren(...Object.keys(RUNES).map((q) => { const has = ownsRune(q), e = el("button", `${has ? "" : "cle"} ${q === on ? "mis" : ""} ${fresh_.includes(q) ? "neuve" : ""}`, icon(q), has ? RUNES[q].name : "?"); e.setAttribute("aria-pressed", q === k); e.onclick = () => { runeLook = q; showRunes(); }; return e; }));
+  panel("runes"); const fresh_ = freshRunes(), on = runeOf(stick); $("runearme").textContent = `${branch(stick).name} : ${on ? `rune ${RUNES[on].name}` : "pas encore de rune"}`;
+  $("runeliste").replaceChildren(...Object.keys(RUNES).map((q) => { const has_ = ownsRune(q), e = !has_ ? hidden("Rune cachée") : runeCard(q, has_, { key: `rune${q}${has_}`, tag: q === on ? "Gravée" : fresh_.includes(q) ? "Nouvelle" : "", cls: q === on ? "choisie" : has_ ? "" : "close" }); e.onclick = () => openRune(q); return e; }));
   seenRunes = Object.keys(RUNES).filter(ownsRune); save("runesvues", seenRunes);
 }
-$("graver").onclick = () => { runeLook = ""; showRunes(); }; $("runeretour").onclick = () => showHero();
+function openRune(k) {
+  const on = runeOf(stick) === k, own = ownsRune(k), at = RUNES[k].at, boss = at % LEVELS === 0 ? "roi" : "brute", w = STORY[Math.ceil(at / LEVELS) - 1];
+  const close = zoom(runeCard(k, own, { text: own ? runeText(k) : `Bats ${(WORLDS[w][boss] ?? WORLDS[w][WORLDS[w].boss]).replace(/^L[ea] /, (c) => c.toLowerCase())}, au niveau ${((at - 1) % LEVELS) + 1} : ${WORLDS[w].name}.`, cls: own ? "" : "close" }), [own && act(on ? "Effacer" : "Graver sur mon arme", on ? "" : "fort", () => { if (on) delete runes[stick]; else { runes[stick] = k; noise(0.09, 1800, 0.5); setTimeout(() => noise(0.07, 2300, 0.5), 130); } save("runes", runes); close(); })], showRunes);
+}
+$("graver").onclick = showRunes;
 // ---------- défi du jour ----------
 // Dans l'app (?salle=), le serveur donne la graine, retient l'essai et tient le classement de la salle. Ailleurs, on joue pour soi.
 const salle = /^[0-9a-f-]{36}$/i.test(query.get("salle") ?? "") ? query.get("salle") : "", today = () => new Date().toLocaleDateString("sv");
@@ -284,17 +348,16 @@ function report(over = false) {
   sending = sending.then(() => ask(o)).then(() => { if (JSON.stringify(load("defiattente", null)) === JSON.stringify(o)) save("defiattente", null); }).catch(() => {}); return sending;
 }
 async function showDefi() {
-  panel("defi"); $("defijouer").hidden = true; $("defiarme").replaceChildren(); $("defimot").textContent = "Je regarde le classement…"; for (const k of ["defirangs", "defiveille"]) $(k).replaceChildren(); $("defititre").hidden = $("defihier").hidden = true;
+  panel("defi"); $("defijouer").hidden = true; $("defiarme").replaceChildren(); $("defideck").replaceChildren(); $("defimot").textContent = "Je regarde le classement…"; for (const k of ["defirangs", "defiveille"]) $(k).replaceChildren(); $("defititre").hidden = $("defihier").hidden = true;
   try {
     await sending; const late = load("defiattente", null); if (late) { await ask(late).catch(() => {}); save("defiattente", null); }
     const d = await ask(); if ($("defi").hidden) return;
     const rows = (l) => l.map((r, i) => el("p", r.me ? "moi" : "", el("b", "", i + 1), el("span", "", r.name), el("span", "", `Palier ${r.room}`, el("small", "", kills(r.kills)))));
-    $("defimot").textContent = d.mine ? `Tu as atteint le palier ${d.mine.room}. Le prochain défi arrive à minuit.` : "Descends le plus loin possible. Tout le monde a la même arme, la même rune et le même départ. Un seul essai par jour : si tu quittes, ton palier compte quand même.";
-    if (d.seed !== undefined) { const e = epreuve(d.seed); $("defiarme").replaceChildren(el("b", "", `${branch(e.stick).dream}, rune ${RUNES[e.rune].name}`)); }
-    $("defijouer").hidden = !!d.mine; $("defititre").hidden = !d.board.length; $("defirangs").replaceChildren(...rows(d.board)); $("defihier").hidden = !d.before.length; $("defiveille").replaceChildren(...rows(d.before));
+    $("defimot").textContent = d.mine ? `Tu as atteint le palier ${d.mine.room}. Le prochain défi arrive à minuit.` : "Descends le plus loin possible. Tout le monde a la même arme, la même rune et le même deck. Un seul essai par jour : si tu quittes, ton palier compte quand même.";
+    if (d.seed !== undefined) { const e = epreuve(d.seed); const small_ = (k) => { const c = face(k, { l: 0, rank: "", name: "" }); c.onclick = () => zoom(face(k, { big: true, l: 0, rank: "", text: rows(POWERS[k].desc)[0] }), []); return c; }, arm = armCard(e.stick, { rank: "" }), rune = runeCard(e.rune, true), way_ = card({ fam: "frappe", name: WORLDS[e.world].name, art: () => stop(e.world, "", 3) }); arm.onclick = () => zoom(armCard(e.stick, { rank: "" }), []); rune.onclick = () => zoom(runeCard(e.rune, true, { text: RUNES[e.rune].desc }), []); $("defiarme").replaceChildren(way_, arm, rune); $("defideck").replaceChildren(...e.deck.map(small_)); }
+    else $("defiarme").replaceChildren(hidden("Monde du jour"), hidden("Arme du jour"), hidden("Rune du jour")); $("defijouer").hidden = !!d.mine; $("defititre").hidden = !d.board.length; $("defirangs").replaceChildren(...rows(d.board)); $("defihier").hidden = !d.before.length; $("defiveille").replaceChildren(...rows(d.before));
   } catch (e) { $("defimot").textContent = e.message || "Pas de connexion. Réessaie."; }
 }
-$("defijour").onclick = showDefi;
 $("defijouer").onclick = async () => {
   $("defijouer").disabled = true;
   try { const { day, seed } = await ask({ t: "start" }), e = epreuve(seed); me = 0; st = create({ world: e.world, level: 1, defi: true, players: [{ stick: e.stick, rune: e.rune, pet, color, arbre: DEFI_TREE }], seed }); st.day = day; fresh(); panel(); announce("Défi du jour", `${branch(e.stick).dream}, rune ${RUNES[e.rune].name}`); }
@@ -302,21 +365,18 @@ $("defijouer").onclick = async () => {
 };
 /** Le carnet : les créatures rencontrées, et les records. */
 const HOME = Object.fromEntries(Object.keys(BEASTS).map((k) => [k, FOES[k].world ?? 0])), CHIEFS = Object.fromEntries([["brute", [WORLDS[0].brute, "chaque monde a le sien : il charge, puis éclate"]], ...STORY.map((w) => { const k = WORLDS[w].boss ?? "roi"; return [k + w, [WORLDS[w][k], `il règne sur ce monde : ${WORLDS[w].name}`]]; })]);
-let beast = "squelette", records = false, arms = false, arm_ = "arc"; const portraits = new Map();
+let records = false, arms = false; const portraits = new Map();
 function portrait(k) {
   if (portraits.has(k)) return portraits.get(k); const boss = k in CHIEFS, w = boss ? Number(k.replace(/\D/g, "")) : HOME[k], kind = boss ? k.replace(/\d/g, "") : k, c = el("canvas"), g = c.getContext("2d"), z = boss ? 1.22 : 2.75; c.width = c.height = 200; c.style.width = c.style.height = "88px";
   g.translate(k === "roi5" ? 135 : 100, boss ? 158 : 150); g.scale(z, z); drawFoe(g, { k: kind, x: 0, y: 0, r: FOES[kind].r, hp: 1, max: 1, born: 0, hit: 0, act: "", actT: 0, ph: 1, a: 1.2, n: 0, dx: 0, dy: 1, cd: 1, shield: 1, slow: 0 }, { dir: 1, vx: 1, vy: 0, age: 9, trail: Array.from({ length: 13 }, (_, i) => ({ x: -i * 9, y: Math.sin(i * 0.7) * 9 })) }, w, 1.3); portraits.set(k, c); return c;
 }
 function showBook() {
-  panel("carnet"); $("pagearmes").setAttribute("aria-pressed", arms); $("pagebetes").setAttribute("aria-pressed", !records && !arms); $("pagerecords").setAttribute("aria-pressed", records); $("betes").hidden = $("betefiche").hidden = records; $("records").hidden = !records; $("zero").hidden = !records; $("nonrien").onclick(); const all = { ...BEASTS, ...CHIEFS }, met_ = Object.keys(all).filter((k) => bilan.tues[k]);
+  panel("carnet"); $("pagearmes").setAttribute("aria-pressed", arms); $("pagebetes").setAttribute("aria-pressed", !records && !arms); $("pagerecords").setAttribute("aria-pressed", records); $("betes").hidden = records; $("records").hidden = !records; $("zero").hidden = !records; $("nonrien").onclick(); const all = { ...BEASTS, ...CHIEFS }, met_ = Object.keys(all).filter((k) => bilan.tues[k]);
   if (records) return $("records").replaceChildren(...[["Monstres vaincus", killed()], ["Créatures connues", `${met_.length} / ${Object.keys(all).length}`], ["Niveaux gagnés", bilan.gagnees], ["Gagnés sans être touché", bilan.intact], ["Palier le plus loin dans l'Abîme", bilan.abime || "Aucun"], ["Branches ramassées", bilan.branches], ["Charmes trouvés", `${owned().length} / ${Object.keys(CHARMES).length}`], ["Niveau du héros", tree + 1], ["Graines anciennes", graines], [`Duels gagnés contre ${RIVAL}`, `${duels.g} / ${duels.g + duels.p}`]].map(([a, b]) => el("p", "", a, el("b", "", b))));
-  if (arms) {
-    const S = SUBS[arm_], [m, rest] = skill(arm_), rows = [[GESTE, ...GESTES[arm_]], [STYLE, ...STYLES[S.fam]], [VITE, "Main sûre", `${GESTES[arm_][0].toLowerCase()} une attaque sur trois`]];
-    $("betefiche").replaceChildren(el("div", "", el("b", "", `${S.dream}, maîtrise ${m}`), `Dégâts +${m * 2} %. Encore ${lesson(m) - rest} monstres à vaincre pour la suivante.`, ...rows.map(([at, a, d]) => el("p", m >= at ? "" : "dort", `${at}. ${a} : ${d}`))));
-    return $("betes").replaceChildren(...Object.keys(SUBS).map((k) => { const e = el("button", "", stickPicture(find_(k), 84), SUBS[k].dream, el("b", "", skill(k)[0])); e.setAttribute("aria-pressed", k === arm_); e.onclick = () => { arm_ = k; showBook(); }; return e; }));
-  }
-  const n = bilan.tues[beast] ?? 0; $("betefiche").replaceChildren(el("div", "", el("b", "", n ? all[beast][0] : "Inconnue"), n ? `${all[beast][1].replace(/^./, (c) => c.toUpperCase())}. ` : "Tu ne l'as pas encore vaincue. ", n ? `${n} victoire${n > 1 ? "s" : ""}.` : ""));
-  $("betes").replaceChildren(...Object.keys(all).map((k) => { const known = !!bilan.tues[k], e = el("button", known ? "" : "cle", portrait(k), known ? all[k][0] : "?"); e.setAttribute("aria-pressed", k === beast); e.onclick = () => { beast = k; showBook(); }; return e; }));
+  if (arms) return $("betes").replaceChildren(...Object.keys(SUBS).map((k) => { const id = find_(k), b = branch(id), pic = { fam: b.fam === "arc" ? "nature" : b.fam === "epee" ? "frappe" : "vie", name: SUBS[k].dream, rank: skill(k)[0], art: () => rack(id, 0, stickPicture(id, 150)) }, e = card({ ...pic, key: `maitre${id}` });
+    e.onclick = () => { const S = SUBS[k], [m, rest] = skill(k), rows_ = [[GESTE, ...GESTES[k]], [STYLE, ...STYLES[S.fam]], [VITE, "Main sûre", `${GESTES[k][0].toLowerCase()} une attaque sur trois`]]; zoom(card(pic), [el("p", "", el("b", "", `Maîtrise ${m} : dégâts +${m * 2} %`), `Encore ${lesson(m) - rest} monstres à vaincre avec elle pour la suivante.`), ...rows_.map(([at, a, d]) => el("div", `palier ${m >= at ? "" : "dort"}`, el("i", "", at), el("span", "", el("b", "", a), cap(d))))]); }; return e; }));
+  $("betes").replaceChildren(...Object.keys(all).map((k) => { const n = bilan.tues[k] ?? 0, boss = k in CHIEFS, w = boss ? (k === "brute" ? 0 : Number(k.replace(/\D/g, ""))) : HOME[k], kind = boss ? k.replace(/\d/g, "") : k, pic = { fam: boss ? "ombre" : "bete", name: n ? all[k][0] : "?", art: () => lair(k, kind, w, boss, !!n), cls: n ? "" : "close" }, e = card({ ...pic, key: `bete${k}${!!n}` });
+    e.onclick = () => zoom(card({ ...pic, text: n ? `${cap(all[k][1])}.` : `Tu ne l'as pas encore vaincue. ${boss ? "Elle garde" : "Elle vit dans"} ${WORLDS[w].name.replace(/^L/, "l")}.` }), n ? [el("p", "centre", el("b", "", `${n} victoire${n > 1 ? "s" : ""}`))] : []); return e; }));
 }
 /** Repartir de zéro : on demande une fois, puis on efface tout ce que le jeu retient sur ce téléphone. */
 $("effacer").onclick = () => { $("effacer").hidden = true; $("surtout").hidden = false; $("surtout").scrollIntoView({ block: "end" }); };
@@ -324,9 +384,10 @@ $("nonrien").onclick = () => { $("effacer").hidden = false; $("surtout").hidden 
 $("ouitout").onclick = () => { for (const k of Object.keys(localStorage)) if (k.startsWith("donjon:")) localStorage.removeItem(k); location.reload(); };
 const find_ = (k) => bundle.find((b) => branch(b).sub === k) ?? `${k}-7.0`;
 $("pagearmes").onclick = () => { records = false; arms = true; showBook(); }; $("pagebetes").onclick = () => { records = arms = false; showBook(); }; $("pagerecords").onclick = () => { arms = false; records = true; showBook(); };
-for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: showHero, charmes: showCharms, forge: () => showForge(null), carnet: showBook })[b.dataset.page]();
+for (const b of $("onglets").children) b.prepend(icon(`o-${b.dataset.page}`));
+for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: showHero, deck: showDeck, charmes: showCharms, carnet: showBook })[b.dataset.page]();
 function swap(d) { const l = Object.keys(PETS); pet = l[(l.indexOf(pet) + d + l.length) % l.length]; save("animal", pet); showHero(); note(`${PETS[pet][0]} : ${PET_POWERS[PETS[pet][1]].desc.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}`, 2200); }
-$("petavant").onclick = () => swap(-1); $("petapres").onclick = () => swap(1); $("voircarte").onclick = () => showMap(); $("planretour").onclick = menu; $("planjouer").onclick = () => solo(); $("planadeux").onclick = () => panel("deux");
+$("petavant").onclick = () => swap(-1); $("petapres").onclick = () => swap(1); $("planretour").onclick = menu; $("planjouer").onclick = () => solo(); $("planadeux").onclick = () => panel("deux");
 /** Nouvelle partie à l'écran : on repart d'un air propre. */
 function fresh() { texts = []; slashes = []; bolts = []; shown = ""; paused = false; decor.parts.length = 0; motion.clear(); veil = 1; dress(st.world); mark(); }
 let had = {}; // où j'en étais au départ, pour le récapitulatif de fin
@@ -339,16 +400,18 @@ function solo(abime = false) {
 }
 function pause(v) { if (!st || (st.phase !== "fight" && st.phase !== "exit")) return; paused = v; showPowers(st.players[me]); panel(v ? "arret" : undefined); ears(); }
 function showPowers(p) {
+  const lvl = (k) => (st.defi ? 0 : cards[k]?.[0] ?? 0) + (p.nv?.[k] ?? 0);
   const f = Object.entries(FUSIONS).filter(([, F]) => F.of.every((o) => p.powers[o]));
   const B = branch(p.stick), can = [[GESTE, GESTES[B.sub]], [STYLE, STYLES[B.fam]]].filter(([at]) => p.mait >= at).map(([, [n, d]]) => { const e = line("graine-or", n, d.replace(/^./, (c) => c.toUpperCase()) + "."); e.firstChild.replaceWith(el("span", "logo", stickPicture(p.stick, 54))); return e; });
-  $("mespouvoirs").replaceChildren(...can, ...(p.rune ? [line(p.rune, `Rune : ${RUNES[p.rune].name}`, RUNES[p.rune].desc.split(" À l'épée : ")[branch(p.stick).speed ? 0 : RUNES[p.rune].desc.includes(" À l'épée : ") ? 1 : 0].replace(/^./, (c) => c.toUpperCase()))] : []), ...f.map(([k, F]) => line(k, F.name, F.desc)), ...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => line(k, POWERS[k].name + (v > 1 ? ` ×${v}` : ""), POWERS[k].desc.split(" À l'épée : ")[0])));
+  $("mespouvoirs").replaceChildren(...can, ...(p.rune ? [line(p.rune, `Rune : ${RUNES[p.rune].name}`, RUNES[p.rune].desc.split(" À l'épée : ")[branch(p.stick).speed ? 0 : RUNES[p.rune].desc.includes(" À l'épée : ") ? 1 : 0].replace(/^./, (c) => c.toUpperCase()))] : []), ...f.map(([k, F]) => line(k, F.name, F.desc)), );
+  $("mescartes").replaceChildren(...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => { const e = face(k, { l: lvl(k), pips: v }); e.onclick = () => zoom(face(k, { big: true, l: lvl(k), pips: v, text: told_(k) }), []); return e; }));
 }
 /** Garde le carnet, et le palier atteint même si on s'arrête en route. */
 const logbook = () => { if (st?.abime && !st.defi) bilan.abime = Math.max(bilan.abime, Math.floor(st.room)); save("bilan", bilan); };
 const quit = () => { logbook(); if (net) { const n = net; net = null; n.ws?.close(); } note("", 0); if (st?.defi && st.phase !== "lost") report(true); st ??= {}; menu(); };
 document.querySelectorAll("[data-quitter]").forEach((b) => (b.onclick = quit));
-$("seul").onclick = () => solo(); $("abime").onclick = () => solo(true); $("pause").onclick = () => pause(true); $("reprendre").onclick = () => pause(false);
-$("adeux").onclick = () => panel("deux"); $("creer").onclick = () => connect({ t: "create", ...mine_(), level, world });
+$("pause").onclick = () => pause(true); $("reprendre").onclick = () => pause(false);
+$("creer").onclick = () => connect({ t: "create", ...mine_(), level, world });
 $("rejoindre").onsubmit = (e) => { e.preventDefault(); const code = $("code").value.trim(); if (code.length === 4) { $("code").blur(); connect({ t: "join", code, ...mine_() }); } else note("Le code a 4 lettres."); };
 document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (st) logbook(); if (!net) pause(true); });
 
@@ -356,22 +419,25 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) retu
 function windows() {
   if (paused) { if (st.phase === "fight" || st.phase === "exit") return; paused = false; }
   const c = st.picks?.[me], key = st.phase === "pick" ? `pick${st.lvl}.${st.due}${st.altar}${c.done}${c.of}` : st.phase;
-  if (st.phase === "pick" && st.players.length > 1 && !c.done) $("choixinfo").textContent = `Choisis un bonus (${Math.ceil(st.pickT)})`;
+  if (st.phase === "pick" && st.players.length > 1 && !c.done) $("choixinfo").textContent = `Choisis une carte (${Math.ceil(st.pickT)})`;
   if (key === shown) return;
   if (st.phase === "won" || st.phase === "lost") { if (st.players[me].downT < 1.4) return; } // laisser voir l'animation
   shown = key;
   if (st.phase === "fight" || st.phase === "exit" || st.phase === "enter") return panel();
   if (st.phase === "pick") {
     panel("choix"); note("", 0); if (!c.done && !st.altar) play("bonus"); const shop = st.altar === "marchand";
-    $("relancer").hidden = !!st.altar || !!c.done || !(st.players[me].relance > 0); $("relancer").onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "relance" })) : reroll(st, me));
-    $("choixtitre").textContent = { repos: "Le sanctuaire", marchand: "Le marchand", pari: "La table des paris", pacte: "Le pacte" }[st.altar] ?? "Nouveau bonus"; if (st.players.length < 2) $("choixinfo").textContent = { repos: "L'arbre pâle t'offre une chose", marchand: `Il te reste ${purse(st, st.players[me])} de sève à dépenser`, pari: "Tu peux aussi ne rien prendre", pacte: "Pas une égratignure : une ombre te propose un marché" }[st.altar] ?? "Choisis-en un pour cette partie";
-    if (c.done) { $("choixinfo").textContent = "Ton ami choisit encore…"; return $("cartes").replaceChildren(); }
-    return $("cartes").replaceChildren(...c.of.map((k) => {
-      const b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span"), had_ = st.players[me].powers, has = had_[k], P = POWERS[k] ?? AUTEL[k] ?? SHOP[k] ?? BETS[k] ?? PACTES[k] ?? RIEN[k], F = !has && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || had_[o]));
-      b.className = k === "rien" || k === "p-non" ? "carte sort" : "carte"; t.textContent = P.name + (has ? ` ×${has + 1}` : ""); { const [far, near] = P.desc.split(" À l'épée : "); s.textContent = near && !branch(st.players[me].stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far; } t.append(s); if (P.prix) t.append(el("em", "prix", `En échange : ${P.prix.replace(/^./, (c) => c.toLowerCase())}`)); if (F) t.append(el("em", "", `Donne aussi « ${F.name} » : ${F.desc.replace(/^./, (c) => c.toLowerCase())}`)); b.append(icon(k), t); if (shop && k === "rien") t.firstChild.textContent = "J'ai fini"; if (SHOP[k]) { const v = price(st, k); b.append(el("i", "", sign("seve"), v)); b.disabled = v > purse(st, st.players[me]); }
-      b.onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "pick", k })) : pick(st, me, k));
-      return b;
-    }));
+    $("relancer").hidden = !!st.altar || !!c.tri || !!c.done || !(st.players[me].relance > 0); $("relancer").onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "relance" })) : reroll(st, me));
+    $("choixtitre").textContent = { repos: "Le sanctuaire", marchand: "Le marchand", pari: "La table des paris", pacte: "Le pacte" }[st.altar] ?? (c.tri ? "Retirer une carte" : "Nouvelle carte"); if (st.players.length < 2) $("choixinfo").textContent = { repos: "L'arbre pâle t'offre une chose", marchand: `Il te reste ${purse(st, st.players[me])} de sève à dépenser`, pari: "Tu peux aussi ne rien prendre", pacte: "Pas une égratignure : une ombre te propose un marché" }[st.altar] ?? (c.tri ? "Elle ne reviendra plus de la partie" : st.defi ? "" : "Tirées de ton deck");
+    if (c.done) { $("choixinfo").textContent = "Ton ami choisit encore…"; $("sansrien").hidden = true; return $("cartes").replaceChildren(); }
+    const p = st.players[me], send = (k) => (net ? net.ws?.send(JSON.stringify({ t: "pick", k })) : pick(st, me, k)), pass = c.of.find((k) => k === "rien" || k === "p-non"), of = c.of.filter((k) => k !== pass), near = !branch(p.stick).speed;
+    $("sansrien").hidden = !pass; if (pass) { $("sansrien").textContent = shop ? "J'ai fini" : (RIEN[pass] ?? PACTES[pass]).name; $("sansrien").onclick = () => send(pass); }
+    const l = of.map((k, i) => {
+      const bonus = POWERS[k] ?? RONCE[k], P = bonus ?? AUTEL[k] ?? SHOP[k] ?? BETS[k] ?? PACTES[k], had_ = p.powers[k] ?? 0, F = !had_ && !c.tri && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || p.powers[o])), full = POWERS[k] && !c.tri && had_ >= most(k), lv = POWERS[k] ? (st.defi ? 0 : cards[k]?.[0] ?? 0) + (p.nv?.[k] ?? 0) : 0;
+      const [a, b] = rows(P.desc), text = [b && near ? cap(b) : a]; if (P.prix) text.push(el("em", "prix", `Mais : ${P.prix.replace(/^./, (q) => q.toLowerCase())}`)); if (F) text.push(el("em", "", `${F.name} : ${F.desc.replace(/^./, (q) => q.toLowerCase())}`)); if (full) text.push(el("em", "", "Déjà au complet : +3 niveaux"));
+      const cost = SHOP[k] && price(st, k), tag = F ? "Fusion" : had_ && !c.tri && !full ? `×${had_ + 1}` : "", e = bonus ? face(k, { big: true, l: lv, text, tag }) : card({ fam: { a: "nature", m: "chance", b: "frappe", p: "ombre" }[k[0]], name: P.name, text, logo: icon(k), art: () => [field(st.world, 70 + i, 0.15)] });
+      if (cost) { e.querySelector(".tableau").append(el("i", "cout", sign("seve"), cost)); e.disabled = cost > purse(st, p); } e.style.setProperty("--i", i); return e;
+    });
+    $("cartes").className = `main ${l.length === 2 || l.length === 4 ? "deux" : "trois"}`; $("cartes").replaceChildren(...l); return deal(l, (i) => send(of[i]));
   }
   note("", 0); const won = st.phase === "won", here = stage(st.world, st.level), next = won && here < LAST, best = bilan.abime;
   if (won) { bilan.gagnees++; if (!st.players[me].touched) bilan.intact++; } if (st.abime && !st.defi) bilan.abime = Math.max(best, Math.floor(st.room)); save("bilan", bilan); play(won ? "gagne" : "perdu"); report(true);
@@ -387,6 +453,7 @@ function windows() {
   const seeds = graines - had.graines, charms = owned().filter((k) => !had.charms.includes(k)), carvings = freshRunes().filter((k) => !had.runes.includes(k));
   $("gagnes").replaceChildren(...(seeds > 0 && !defi ? [line("graine-or", seeds > 1 ? `${seeds} graines anciennes` : "Graine ancienne", `${seeds > 1 ? `${seeds} points` : "Un point"} de plus pour ton arbre`)] : []), ...charms.map((k) => line(k, `Nouveau charme : ${CHARMES[k].name}`, CHARMES[k].desc)), ...carvings.map((k) => line(k, `Nouvelle rune : ${RUNES[k].name}`, runeText(k))));
   if (free && !defi) { const b = el("button", "", `Placer ${free > 1 ? `${free} points` : "un point"} dans ton arbre`); b.onclick = () => { quit(); showTree(); }; $("gagnes").append(b); } $("gagnes").hidden = !$("gagnes").children.length; $("trouvailles").hidden = !st.found.length;
+  if (!defi) promise(won ? (st.boss ? 2 : 1) : st.abime ? Math.min(5, Math.floor(st.room / 10)) : 0); { const show = (k) => { panel("fin"); $("fincartes").hidden = defi || !offers.length && !k; $("fincartes").replaceChildren(...(k && !offers.length ? [line(k, `${POWERS[k].name} : gagnée`, cards[k][0] || cards[k][1] ? `Copies en réserve : ${cards[k][1]}` : "Ajoute-la à ton deck depuis le menu")] : [act(offers.length > 1 ? `Ouvrir mes paquets (${offers.length})` : "Ouvrir mon paquet", "paquetgagne", () => showPack(show))])); }; show(); }
   $("suite").textContent = defi ? "Voir le classement" : next ? "Niveau suivant" : "Rejouer"; $("finliste").scrollTop = 0;
   { const { abime } = st; $("suite").onclick = () => (defi ? (menu(), showDefi()) : net ? net.ws?.send(JSON.stringify({ t: "again", next })) : solo(abime)); }
   $("trouvailles").replaceChildren(...st.found.slice(-4).map((raw) => { const e = document.createElement("button"), t = document.createElement("b"), size = st.found.length > 1 ? 86 : 130; t.className = `r${branch(raw).rare}`; t.textContent = RARITY[branch(raw).rare]; e.append(stickPicture(raw, size, true), t, el("span", "", "Casser")); e.onclick = () => { const now = raws.find((o) => open(o).seed === open(raw).seed); if (now) carve(now, (id) => { panel("fin"); if (id) { t.textContent = branch(id).dream; e.replaceChildren(stickPicture(id, size), t); e.disabled = true; } }); }; return e; }));
@@ -480,8 +547,8 @@ function effect(e) {
   else if (e.k === "rage") { ring(e.x, y, 90, C.accent, 0.7); if (!CALM) shake = 0.45; spray(30, { x: e.x, y, v: 150, life: 0.9, size: 7, color: [C.accent, "#ffd98a"], shape: SHAPE.petal, drag: 2, spin: 5 }); }
   else if (e.k === "souffle") { say(e.x, e.y - 58, "à bout de souffle !", "#b8860b", 20, 1.4); }
   else if (e.k === "pacte") { ring(e.x, y, 60, "#c2314f", 0.9); spray(24, { x: e.x, y, v: 70, wy: -30, life: 1.2, size: 6, color: ["#c2314f", "#f0677a"], shape: SHAPE.petal, drag: 2, spin: 4 }); note("Salle parfaite ! Un pacte t'attend près de l'arbre rouge.", 3200); }
-  else if (e.k === "don") { if (e.i === me) note(`Tu reçois : ${e.l.map((k) => POWERS[k].name).join(" et ")}.`, 3600); }
-  else if (e.k === "fusion") { if (e.i === me) note(`Deux bonus s'unissent : ${FUSIONS[e.f].name}. ${FUSIONS[e.f].desc}`, 4200); }
+  else if (e.k === "don") { if (e.i === me) note(`Tu reçois : ${e.l.map((k) => (POWERS[k] ?? RONCE[k]).name).join(" et ")}.`, 3600); }
+  else if (e.k === "fusion") { if (e.i === me) note(`Deux cartes s'unissent : ${FUSIONS[e.f].name}. ${FUSIONS[e.f].desc}`, 4200); }
   else if (e.k === "die") { // il se défait en sable et en étoffe, et une lueur s'élève
     bilan.tues[e.f] = (bilan.tues[e.f] ?? 0) + 1; if (e.i === me) learn_(e.r > 18 ? 12 : 1); const big = e.r > 18; spray(big ? 90 : 22, { x: e.x, y, wide: e.r * 1.6, v: big ? 150 : 60, wx: 22, wy: -14, life: big ? 1.8 : 1.1, size: big ? 6 : 4, color: C.burst, shape: SHAPE.petal, drag: 1.6, spin: 3, sway: 12 });
     spray(big ? 40 : 9, { x: e.x, y, wide: e.r * 2, v: 26, life: 0.9, size: big ? 22 : 13, color: C.dust, alpha: 0.5, drag: 1 });
@@ -537,9 +604,9 @@ let base = null; // le cadrage normal ; la plongée sur une branche part de là 
 function place(v, dt) {
   if (!v) { // menu : le héros tient entre le titre et les réglages, ou seul au-dessus de son fagot
     const own = !$("tas").hidden; if (own || !$("menu").hidden) {
-      const y0 = own ? 14 : document.querySelector("h1").getBoundingClientRect().bottom, y1 = (own ? $("tasbas") : document.querySelector(".feuille")).getBoundingClientRect().top + (own ? 2 : 6), s = Math.max(0.9, Math.min(own ? 3.4 : 3.6, innerWidth / (own ? 120 : 118), (y1 - y0) / 96)), goal = [innerWidth / 2 - 162 * s, y1 - 84 * s, s];
+      const y0 = own ? 14 : document.querySelector("h1").getBoundingClientRect().bottom, y1 = (own ? $("tasbas") : $("feuille")).getBoundingClientRect().top + (own ? 2 : 6), s = Math.max(0.9, Math.min(own ? 3.4 : 3.6, innerWidth / (own ? 120 : 118), (y1 - y0) / 96)), goal = [innerWidth / 2 - 162 * s, y1 - 84 * s, s];
       base = base?.menu ? base.map((q, i) => q + (goal[i] - q) * (CALM ? 1 : soft(9, dt))) : goal; base.menu = true;
-    }
+    } else if (!$("entete").hidden) { const s = innerHeight < 700 ? 0.86 : 0.95, goal = [innerWidth - 92 - 162 * s, $("entete").offsetHeight + 5 - 84 * s, s]; base = base?.menu ? base.map((q, i) => q + (goal[i] - q) * (CALM ? 1 : soft(9, dt))) : goal; base.menu = true; } // sur les pages, il attend en haut, posé sur le bord
   } else {
     const top = 92, s = Math.min(innerWidth / (W + 12), (innerHeight - top - 22) / (H + 24)); // le plateau tient toujours en entier
     camX += ((W / 2 - v.players[me].x) * 0.05 - camX) * (1 - Math.exp(-3 * dt)); // la vue suit un peu le héros
