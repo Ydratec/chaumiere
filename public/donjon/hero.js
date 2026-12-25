@@ -7,6 +7,7 @@ export let LINE = "#4a2f2a"; // couleur des creux, reprise du monde
 export const ROBES = [
   { cape: "#2d3560", capeD: "#191d3d", fold: "#46528a", lining: "#dfa045", mask: "#f6efdf", maskD: "#cdbfae", limb: "#1a1828", mark: "#c4452f", leaf: ["#7fae4e", "#a8cb62"] },
   { cape: "#7a2c42", capeD: "#471729", fold: "#a34a5c", lining: "#e6c07a", mask: "#f3e9e4", maskD: "#c9b3b0", limb: "#24141c", mark: "#2f7f86", leaf: ["#dfa136", "#f2c964"] },
+  { cape: "#e6ddca", capeD: "#9d917c", fold: "#fffaf0", lining: "#b5332c", mask: "#25202f", maskD: "#120f19", limb: "#1a1828", eye: "#ff5a45", mark: "#e6ddca", leaf: ["#c4452f", "#e8735a"] }, // Vesper, le rival : le héros en négatif
 ];
 const mix = (a, b, k) => a + (b - a) * k, ease = (k) => 1 - (1 - k) ** 3, clamp = (v) => Math.max(0, Math.min(1, v));
 
@@ -77,11 +78,11 @@ export function stickPicture(id, size, dream = 0, raw = false) {
  *  `leaves` (0 à 1 chacune) = la vie qui reste ; il fleurit à la victoire. Pied en (0, 0). */
 export const STAGES = [[0, "Germe"], [2, "Pousse"], [5, "Jeune plant"], [9, "Arbuste"], [14, "Arbrisseau"], [20, "Jeune arbre"], [26, "Arbre feuillu"], [33, "Arbre en fleurs"], [41, "Arbre fruitier"], [50, "Grand arbre"], [59, "Arbre étoilé"]];
 export const stageOf = (level) => STAGES.findLastIndex(([l]) => level >= l);
-export const leafCount = (level) => 3 + Math.floor(level * 0.46);
+export const leafCount = (level) => 3 + Math.floor(Math.min(59, level) * 0.46);
 /** Portrait de l'arbre à ce niveau, pour les menus. */
-export function treePicture(level, size, dark = false) {
-  const c = document.createElement("canvas"), g = c.getContext("2d"), high = trunkTall(level) + 24, z = 1 / Math.max(36, high + 10); c.width = c.height = size * 3; c.style.width = c.style.height = `${size}px`; if (dark) c.style.filter = "brightness(0) opacity(.3)";
-  g.scale(size * 3 * z, size * 3 * z); g.translate(0.5 / z, 1 / z - 11.5); drawSoil(g, false, LINE); drawLife(g, { t: 0.4, level, leaves: Array(leafCount(level)).fill(1) }, 1, ROBES[0], LINE); drawSoil(g, true, LINE); return c;
+export function treePicture(level, size, tint) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), high = trunkTall(level) + 24, z = 1 / Math.max(36, high + 10); c.width = c.height = size * 3; c.style.width = c.style.height = `${size}px`;
+  g.scale(size * 3 * z, size * 3 * z); g.translate(0.5 / z, 1 / z - 11.5); drawSoil(g, false, LINE); drawLife(g, { t: 0.4, level, leaves: Array(leafCount(level)).fill(1) }, 1, tint ? { ...ROBES[0], leaf: tint } : ROBES[0], LINE); drawSoil(g, true, LINE); return c;
 }
 
 /**
@@ -89,7 +90,7 @@ export function treePicture(level, size, dark = false) {
  *     arm (null | "wind" | "hit"), k (0 à 1 dans ce geste), leaves (arbre de vie), hurt, fall (0 debout, 1 couché), win
  */
 export function drawHero(g, o) {
-  const C = ROBES[o.robe ?? 0], { t } = o, B_ = branch(o.stick), stick = B_.fam, a = o.win ? Math.PI / 2 : o.a, fx = Math.cos(a), fy = Math.sin(a), rx = -fy, ry = fx; // (rx, ry) : son côté droit
+  const C = o.leaf ? { ...ROBES[o.robe ?? 0], leaf: o.leaf } : ROBES[o.robe ?? 0], { t } = o, B_ = branch(o.stick), stick = B_.fam, a = o.win ? Math.PI / 2 : o.a, fx = Math.cos(a), fy = Math.sin(a), rx = -fy, ry = fx; // (rx, ry) : son côté droit
   const back = fy < -0.35, front = Math.max(0, fy), walk = o.walk ?? 0, s = Math.sin(o.ph) * walk, breath = Math.sin(t * 2.4) * 0.5;
   const jump = o.win ? Math.abs(Math.sin(t * 6)) * 7 : 0, bob = -Math.abs(Math.cos(o.ph)) * 1.8 * walk + breath * 0.5 * (1 - walk);
   g.save();
@@ -135,7 +136,7 @@ export function drawHero(g, o) {
   const armL = () => sleeve([-rx * 6.4, -27 + bob - ry], off);
   const behind = (h) => h[1] < -27 + bob && fy < 0.2 || fy < -0.35;
 
-  const tree = () => { if (!o.leaves) return; const lean = -fx * 13 + fy * 11 * (1 - Math.abs(fx)), G = (o.level ?? 0) / 59, tall = trunkTall(o.level ?? 0); g.save(); g.translate(-fx * 6 + lean * 0.25 * (1 - G), Math.min(-24, tall - 57 - 4 * G) + bob); drawLife(g, o, lean, C, LINE); g.restore(); }; // la cime dépasse toujours de la capuche, même quand ce n'est qu'un germe
+  const tree = () => { if (!o.leaves) return; const lean = -fx * 13 + fy * 11 * (1 - Math.abs(fx)), G = Math.min(1, (o.level ?? 0) / 59), tall = trunkTall(o.level ?? 0); g.save(); g.translate(-fx * 6 + lean * 0.25 * (1 - G), Math.min(-24, tall - 57 - 4 * G) + bob); drawLife(g, o, lean, C, LINE); g.restore(); }; // la cime dépasse toujours de la capuche, même quand ce n'est qu'un germe
 
   if (!back) { tree(); cape(); }
   if (behind(hand)) armR();
@@ -164,7 +165,7 @@ export function drawHero(g, o) {
     for (const q of [-1, 1]) {
       const x = mx + fx * 2.3 + q * gap, y = cy + 1; if (front < 0.12 && q * fx < 0 && Math.abs(fx) > 0.9) continue;
       if (blink || o.win) stroke(g, o.win ? `M${x - 2} ${y + 1.2}Q${x} ${y - 2.6} ${x + 2} ${y + 1.2}` : `M${x - 1.9} ${y}H${x + 1.9}`, C.limb, 1.4);
-      else { g.fillStyle = C.limb; g.fill(new Path2D(`M${x - q * 1.7} ${y - 4.4}Q${x + q * 3.2} ${y - 3.4} ${x + q * 2.5} ${y + 1.6}Q${x + q * 1.4} ${y + 4.4} ${x - q * 0.8} ${y + 3.6}Q${x - q * 2.7} ${y + 1} ${x - q * 1.7} ${y - 4.4}Z`)); g.fillStyle = "#ffe6ae"; g.fill(ell(x + 0.7, y - 1.2, 0.75, 1)); }
+      else { g.fillStyle = C.eye ?? C.limb; g.fill(new Path2D(`M${x - q * 1.7} ${y - 4.4}Q${x + q * 3.2} ${y - 3.4} ${x + q * 2.5} ${y + 1.6}Q${x + q * 1.4} ${y + 4.4} ${x - q * 0.8} ${y + 3.6}Q${x - q * 2.7} ${y + 1} ${x - q * 1.7} ${y - 4.4}Z`)); g.fillStyle = "#ffe6ae"; g.fill(ell(x + 0.7, y - 1.2, 0.75, 1)); }
     }
     stroke(g, `M${mx + fx * 1.6} ${cy - 10}L${mx + fx * 2 - 0.8} ${cy - 7.4}L${mx + fx * 2 + 0.6} ${cy - 5}`, C.mark, 1.2); // la fente
     g.save(); g.globalAlpha *= 0.8; for (const q of [-1, 1]) if (front > 0.12 || q * fx > 0) stroke(g, `M${mx + fx * 2 + q * gap * 1.05} ${cy + 6}l${-q * 0.7} 2`, C.mark, 1.1); g.restore();

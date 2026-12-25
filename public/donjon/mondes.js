@@ -138,6 +138,37 @@ export function drawBlock(g, w, W, k, t) {
 }
 /** Ce qui traîne au sol d'une salle, sans gêner : touffes, cailloux. */
 export function drawLitter(g, W, k, x, y, n) { kept(g, `s${k}|${n % 9}`, x - 16, y - 24, 32, 32, (o) => { const r = dice(n % 9 + 3); veil(o, x, y, 13, 5, BASE[k], 0.5); if (n % 3) tuft(o, W, k, x, y, 0.65 + r() * 0.4, r); else for (let i = 0; i < 3; i++) rock(o, W, x - 7 + i * 6 + r() * 3, y + r() * 4 - 2, 2 + r() * 2.6, 3 + r() * 4, r); }); }
+/** La fente d'une pierre qui cache un passage : de la lumière en sort, de plus en plus. */
+export function drawCrack(g, w, t) {
+  const x = w.x + w.w / 2, y = w.y + w.h - 5, z = 3 - w.fente, b = 0.65 + 0.35 * Math.sin(t * 3); veil(g, x, y - 12, 30 + z * 8, 26, "#ffe2a0", (0.4 + z * 0.2) * b);
+  const d = ["M0 0L-3 -8L2 -15L-2 -24L1 -31", "M-3 -8L-11 -12L-14 -19M2 -15L10 -18", "M-2 -24L-9 -29M10 -18L15 -26M-1 -3L9 -6"].slice(0, 1 + z).join(""); g.save(); g.translate(x, y); g.beginPath(); g.rect(-w.w / 2 + 2, -w.h - 12, w.w - 4, w.h + 16); g.clip(); stroke(g, d, "#1a1218", 4.6); stroke(g, d, "#ffd98a", 1.6 + z * 0.4); g.restore();
+}
+/** Le passage ouvert : des marches qui descendent vers une lueur. */
+export function drawHole(g, W, o, t) {
+  const { x, y } = o, [top, face, dark] = W.stone; veil(g, x, y + 3, 40, 24, "#ffe2a0", 0.4 + 0.15 * Math.sin(t * 3)); const r = dice(5); for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU; if (Math.sin(a) < 0.3) rock(g, W, x + Math.cos(a) * 24, y + Math.sin(a) * 14, 4 + r() * 3, 5 + r() * 4, r); }
+  shape(g, ell(x, y + 2, 21, 12.6), "#150f1c", 1.4); g.save(); g.clip(ell(x, y + 2, 21, 12.6)); for (let i = 0; i < 4; i++) { shape(g, `M${x - 15 + i * 2} ${y - 6 + i * 5}H${x + 15 - i * 2}V${y - 1.5 + i * 5}H${x - 15 + i * 2}Z`, [top, face, dark, "#2a2030"][i], 0.6); } veil(g, x, y + 12, 18, 9, "#ffd27d", 0.8); g.restore();
+  for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU; if (Math.sin(a) >= 0.3) rock(g, W, x + Math.cos(a) * 24, y + Math.sin(a) * 14 + 3, 4 + r() * 3, 4 + r() * 3, r); }
+}
+/** Ce qui attend dans une salle cachée : un coffre, une source, ou un ermite dans sa souche. */
+export function drawFind(g, W, o, t) {
+  const { x, y, k, used } = o, bob = Math.sin(t * 2.2); veil(g, x, y + 5, 46, 17, W.sky[5], 0.6); if (!used) veil(g, x, y - 18, 64, 56, "#ffe2a0", 0.5 + bob * 0.08);
+  if (k === "coffre") {
+    shape(g, `M${x - 25} ${y - 14}H${x + 25}L${x + 23} ${y + 8}Q${x} ${y + 12} ${x - 23} ${y + 8}Z`, "#7a4e30", 1.5); for (const q of [-13, 0, 13]) stroke(g, `M${x + q} ${y - 12}V${y + 9}`, "#54331f", 1.2);
+    if (used) { shape(g, `M${x - 25} ${y - 14}L${x - 22} ${y - 33}Q${x} ${y - 41} ${x + 22} ${y - 33}L${x + 25} ${y - 14}Z`, "#54331f", 1.5); shape(g, ell(x, y - 14, 23, 4), "#1b1214", 0.8); } else { shape(g, `M${x - 26} ${y - 13}Q${x - 26} ${y - 30} ${x} ${y - 31}Q${x + 26} ${y - 30} ${x + 26} ${y - 13}Z`, "#94623d", 1.5); stroke(g, `M${x - 13} ${y - 28}V${y - 14}M${x + 13} ${y - 28}V${y - 14}`, "#54331f", 1.2); shape(g, `M${x - 6} ${y - 18}H${x + 6}V${y - 7}Q${x} ${y - 3} ${x - 6} ${y - 7}Z`, "#e8b84e", 1.1); stroke(g, `M${x} ${y - 13}V${y - 9}`, "#54331f", 2); }
+    for (const q of [-1, 1]) shape(g, `M${x + q * 20} ${y - 14}H${x + q * 25}L${x + q * 23} ${y + 7}L${x + q * 18} ${y + 8}Z`, "#c99a45", 1);
+  } else if (k === "etabli") {
+    for (const q of [-1, 1]) stroke(g, `M${x + q * 26} ${y - 14}L${x + q * 29} ${y + 8}M${x + q * 16} ${y - 14}L${x + q * 15} ${y + 5}`, "#54331f", 4.4); shape(g, `M${x - 35} ${y - 19}L${x - 29} ${y - 28}H${x + 30}L${x + 36} ${y - 19}L${x + 34} ${y - 12}H${x - 33}Z`, "#7a4e30", 1.5); shape(g, `M${x - 35} ${y - 19}L${x - 29} ${y - 28}H${x + 30}L${x + 36} ${y - 19}Z`, "#a8744a", 1); stroke(g, `M${x - 27} ${y - 24}H${x + 12}M${x - 20} ${y - 21.5}H${x + 27}`, "#7a4e30", 1);
+    stroke(g, `M${x + 14} ${y - 24}L${x + 23} ${y - 37}`, "#8a6248", 3); shape(g, `M${x + 17} ${y - 40}L${x + 21} ${y - 44}L${x + 32} ${y - 36}L${x + 28} ${y - 32}Z`, W.stone[0], 1.1); shape(g, `M${x - 30} ${y - 25}L${x - 25} ${y - 33}L${x - 20} ${y - 25}Z`, "#e8b84e", 0.9);
+    if (!used) { const v = y - 40 + bob * 2; veil(g, x - 4, v, 26, 22, "#ffd98a", 0.9); shape(g, `M${x - 4} ${v - 12}L${x - 1} ${v - 3}L${x + 8} ${v}L${x - 1} ${v + 3}L${x - 4} ${v + 12}L${x - 7} ${v + 3}L${x - 16} ${v}L${x - 7} ${v - 3}Z`, "#fff3cf", 1); }
+  } else if (k === "source") {
+    for (const [r, c] of [[34, W.stone[2]], [30, W.stone[0]]]) shape(g, ell(x, y - 1, r, r * 0.5), c, 1.3); shape(g, ell(x, y - 2, 25, 11.5), used ? W.stone[1] : "#4aa8a0", 1); if (!used) { for (let i = 0; i < 3; i++) { const q = (t * 0.5 + i / 3) % 1; g.globalAlpha = 1 - q; g.strokeStyle = "#dffff4"; g.lineWidth = 1.4; g.stroke(ell(x, y - 2, 25 * q, 11.5 * q)); } g.globalAlpha = 1; for (let i = 0; i < 5; i++) { const q = (t * 0.7 + i * 0.2) % 1; shape(g, ell(x + Math.sin(i * 2.4) * 14, y - 4 - q * 30, 1.6, 2.4), "#c9fff0", 0); } }
+    shape(g, `M${x - 5} ${y - 12}L${x - 7} ${y - 38}Q${x} ${y - 46} ${x + 7} ${y - 38}L${x + 5} ${y - 12}Z`, W.stone[1], 1.3); stroke(g, `M${x} ${y - 36}V${y - 18}M${x} ${y - 26}L${x - 4} ${y - 31}M${x} ${y - 22}L${x + 4} ${y - 27}`, used ? W.stone[2] : "#c9fff0", 1.6);
+  } else {
+    shape(g, `M${x - 27} ${y + 7}Q${x - 20} ${y - 8} ${x - 22} ${y - 34}L${x - 13} ${y - 42}L${x - 7} ${y - 37}L${x + 2} ${y - 45}L${x + 10} ${y - 38}L${x + 21} ${y - 41}Q${x + 18} ${y - 8} ${x + 28} ${y + 7}Q${x} ${y + 14} ${x - 27} ${y + 7}Z`, "#7a5238", 1.6); stroke(g, `M${x - 17} ${y - 32}Q${x - 14} ${y - 10} ${x - 20} ${y + 5}M${x + 17} ${y - 35}Q${x + 14} ${y - 10} ${x + 21} ${y + 5}`, "#54331f", 1.4); shape(g, ell(x, y - 13, 12.5, 18), "#1b1214", 1.2);
+    const h = y - 13 + bob * 1.2; shape(g, `M${x - 10} ${h + 14}Q${x - 10} ${h - 6} ${x} ${h - 8}Q${x + 10} ${h - 6} ${x + 10} ${h + 14}Z`, "#5f7d4d", 1); shape(g, `M${x - 6} ${h - 7}Q${x} ${h - 11} ${x + 6} ${h - 7}Q${x + 7} ${h + 2} ${x} ${h + 7}Q${x - 7} ${h + 2} ${x - 6} ${h - 7}Z`, "#f6efdf", 1); const blink = t % 4 < 0.12; for (const q of [-2.8, 2.8]) blink ? stroke(g, `M${x + q - 1.2} ${h - 1}h2.400`, "#1a1828", 1) : shape(g, ell(x + q, h - 1, 1.3, 2.1), "#1a1828", 0); shape(g, `M${x - 5} ${h + 3}Q${x} ${h + 17} ${x + 5} ${h + 3}Q${x} ${h + 7} ${x - 5} ${h + 3}Z`, "#ffffff", 0.7);
+    stroke(g, `M${x + 21} ${y - 38}Q${x + 32} ${y - 44} ${x + 33} ${y - 34}`, "#54331f", 2.2); veil(g, x + 33, y - 26, 24, 24, "#ffd98e", used ? 0.2 : 0.8); shape(g, ell(x + 33, y - 26, 4.6, 6.4), "#ffe2a4", 1);
+  }
+}
 /** Une jarre à casser. */
 export function drawPot(g, W, o, t) {
   const { x, y } = o, a = Math.sin(t * 2 + x) * 0.6; veil(g, x, y + 7, 15, 6, W.sky[5], 0.6); veil(g, x, y - 4, 20, 20, "#ffe2a0", 0.28 + a * 0.08);
@@ -191,6 +222,8 @@ export function drawGate(g, W, k, open, t) {
 
 /** Nom et avertissement, montrés à la première rencontre. */
 export const BEASTS = {
+  tambour: ["Le tambour", "son rythme presse les autres : fais-le taire d'abord"],
+  porteur: ["Le porte-muraille", "il couvre les autres : passe derrière, ou use son bouclier"], cavalier: ["Le cavalier", "il traverse l'arène, et sans monture il continue à pied"], lancier: ["Le lancier", "il a perdu sa monture, pas sa lance"], jumeau: ["Les jumeaux", "si l'un tombe, tu as quatre secondes pour abattre l'autre"],
   squelette: ["Le marcheur", "il fonce droit sur toi"], fantome: ["Le voile", "il traverse la pierre"], archer: ["Le veilleur", "il vise, puis tire"], moucheron: ["Les moucherons", "fragiles, mais nombreux"], gonfleur: ["L'outre", "elle explose, même sur les siens"], mere: ["La cosse", "elle s'ouvre en deux graines"],
   cuirasse: ["Le porte-pierre", "prends-le à revers ou brise son bouclier"], soigneur: ["Le feuillu", "il soigne les autres, vise-le d'abord"], taupe: ["La fouisseuse", "elle surgit sous tes pieds, bouge"], scorpion: ["Le scorpion", "il bondit et empoisonne"], tourbillon: ["Le tourbillon", "il t'aspire vers lui"],
   oursin: ["L'oursin", "il lance ses piques quand on le frappe"], poulpe: ["Le cracheur", "son encre te ralentit"], boule: ["La boule de neige", "elle rebondit et grossit"], givreur: ["Le givreur", "ses éclats t'engourdissent"], ronce: ["La ronce", "ses racines te clouent sur place"], follet: ["Le follet", "il disparaît et revient ailleurs"],

@@ -1,6 +1,6 @@
 // Les créatures, dessinées au trait : une par entrée de KIND, les chefs dans BOSS. Pieds en (0, 8), la hauteur vers -y.
 // (d.dir) : sens de marche ; f.act et f.actT : ce que la bête prépare, et le temps qu'il lui reste.
-import { ell, shape, stroke } from "./hero.js";
+import { drawHero, ell, shape, stroke } from "./hero.js";
 import { SCENES } from "./mondes.js";
 const TAU = Math.PI * 2, { sin, cos, max, min, abs } = Math;
 
@@ -67,8 +67,48 @@ function face(g, W, k, x, y, s, t, hot) {
 const cloth = (g, W, y0, y1, w) => { const c = W.body; stroke(g, `M${-w * 0.6} ${y0}Q${-w * 0.75} ${(y0 + y1) / 2} ${-w * 0.65} ${y1}M${w * 0.1} ${y0}Q${-w * 0.1} ${(y0 + y1) / 2} ${w * 0.05} ${y1}M${w * 0.6} ${y0 + 3}Q${w * 0.8} ${(y0 + y1) / 2} ${w * 0.6} ${y1}`, dark(c, 0.34), 1.5); stroke(g, `M${-w * 0.3} ${y0 + 2}Q${-w * 0.45} ${(y0 + y1) / 2} ${-w * 0.35} ${y1}M${w * 0.4} ${y0 + 2}Q${w * 0.42} ${(y0 + y1) / 2} ${w * 0.3} ${y1}`, lite(c, 0.3), 1); };
 const walk = (g, c, s, xs = [-4.5, 4.5], y = 0, w = 3) => xs.forEach((x, i) => { const q = i % 2 ? -s : s; limb(g, `M${x} ${y}L${x + 1.6 + q * 0.3} ${y + 4}L${x + q} 7.500L${x + q + 2.6} 8`, c, w); });
 
+/** Celui qui monte le grand scarabée, et qui continue à pied. (x, y) : ses hanches ; a : où pointe sa lance. */
+function rider(g, W, k, x, y, a, hot, t) {
+  const c = cos(a), d = c < 0 ? -1 : 1, r = hot * 5, spear = () => at(g, x + d * 6, y - 7, 0, 1, () => { g.scale(1, 0.8); g.rotate(a); limb(g, `M${-14 - r} 0H${22 - r}`, "#8a6248", 2); form(g, `M${21 - r} -4.500L${36 - r} 0L${21 - r} 4.500L${24 - r} 0Z`, W.stone[0], -5, 5, () => stroke(g, `M${23 - r} 0H${34 - r}`, W.stone[2], 0.9)); stroke(g, `M${18 - r} 0Q${14 - r} ${5 + sin(t * 6)} ${8 - r} ${8 + sin(t * 6) * 2}`, W.accent, 2.2); });
+  if (sin(a) < 0) spear(); form(g, `M${x} ${y - 17}C${x - 9} ${y - 15} ${x - 11} ${y - 4} ${x - 9} ${y + 1}${hem(x - 9, x + 9, y + 2, 4, 4, t * 5)}C${x + 11} ${y - 5} ${x + 8} ${y - 15} ${x} ${y - 17}Z`, W.body, y - 17, y + 5, () => { stroke(g, `M${x - 5} ${y - 12}L${x + 6} ${y - 2}M${x + 5} ${y - 12}L${x - 6} ${y - 2}`, W.accent, 1.3); });
+  form(g, `M${x - 8} ${y - 13}Q${x} ${y - 8} ${x + 8} ${y - 13}L${x + 6} ${y - 17}H${x - 6}Z`, W.mask, y - 17, y - 9, null, 0.8); at(g, x + d, y - 22, 0, 1, () => { g.scale(d, 1); face(g, W, k, 0, 0, 0.74, t, hot); }); if (sin(a) >= 0) spear();
+}
+
 // ---------- bestiaire ----------
 const KIND = {
+  porteur(g, f, m, W, k, t) { // courbé derrière une porte de pierre, il couvre ceux qui le suivent
+    const s = sin(t * 5 + f.ph), c = cos(f.a), z = sin(f.a), d = c < 0 ? -1 : 1, bare = f.n > 8, [a, b, e] = W.stone, wall = () => {
+      if (bare) return; g.save(); g.translate(c * 17, z * 11 - 12); g.scale(0.4 + abs(z) * 0.6, 1);
+      form(g, "M-21 -17Q-20 -26 -10 -27L-7 -23H7L10 -27Q20 -26 21 -17L19 17Q10 22 0 20Q-10 22 -19 17Z", a, -26, 20, () => { form(g, "M-15 -15Q0 -21 15 -15L13 12Q0 16 -13 12Z", b, -18, 14, () => { stroke(g, "M0 -16V13M-13 -2H13", e, 1.3); }); stroke(g, "M0 9V-10M0 -1L-7 -9M0 -1L7 -9M0 5L-5 0M0 5L5 0", W.mask, 1.9); for (const x of [-17, 17]) for (const y of [-14, 0, 13]) spot(g, e, [x, y, 1.5]); }, 1.5);
+      const l = "M-18 -12L-8 -5L-11 2M16 -16L8 -9L11 -1M-12 16L-3 8L2 13M9 14L5 5L14 3".split("M").slice(1, 1 + (f.n >> 1)); for (const q of l) { stroke(g, `M${q}`, W.ink, 2.2); stroke(g, `M${q}`, "#fff6d6", 0.7); } g.restore(); };
+    if (z < 0) wall(); walk(g, W.bodyD, s * 2.6, [-6, 6], -1, 4.4); form(g, "M-13 4Q-18 -14 -5 -25Q9 -28 13 -13Q15 -2 11 4Q0 9 -13 4Z", W.body, -26, 6, () => { cloth(g, W, -18, 6, 11); stroke(g, "M-14 -10Q0 -3 14 -10", W.accent, 2.4); });
+    form(g, "M-13 -14Q-16 -26 -4 -29Q6 -30 8 -23Q-2 -22 -6 -12Z", "#8a6248", -29, -12, () => stroke(g, "M-12 -20Q-6 -26 4 -26M-11 -16Q-7 -22 0 -24", "#5b3d2c", 1.1)); for (const q of [-1, 1]) limb(g, `M${q * 11} -14L${q * 9 + c * 9} ${-10 + z * 6}`, W.bodyD, 4);
+    at(g, d * 3, -27, 0, 1, () => { g.scale(d, 1); face(g, W, k, 0, 0, 0.72, t + f.ph, bare); }); if (z >= 0) wall();
+  },
+  tambour(g, f, m, W, k, t) { // un gros ventre, et un tambour plus gros encore
+    const on = f.act === "roule", b = on ? sin(t * 34) : sin(t * 5 + f.ph) * 0.4, s = on ? 0 : sin(t * 7 + f.ph) * 2; g.scale(m.dir, 1); walk(g, W.bodyD, s, [-5, 5], -1, 3.6);
+    form(g, "M-13 4Q-18 -12 -8 -22Q2 -27 10 -20Q17 -10 12 4Q0 9 -13 4Z", W.body, -24, 6, () => cloth(g, W, -16, 6, 11)); face(g, W, k, 2, -28 + abs(b) * 0.8, 0.78, t + f.ph, on);
+    if (on) glow(g, 4, -8, 30, W.accent, 0.7); form(g, "M-11 -15Q4 -20 19 -15L17 2Q4 8 -9 2Z", "#8a4a3a", -18, 6, () => { stroke(g, "M-10 -14L-4 5L2 -17L8 6L14 -16L17 1", "#f0c98a", 1.2); }); form(g, ell(4, -15, 15, 5 + (on ? b * 0.6 : 0)), "#f1e3c4", -20, -10, () => stroke(g, "M-3 -15Q4 -12 11 -15", "#cdb58c", 1.1));
+    for (const q of [-1, 1]) { const u = q * b * 5; limb(g, `M${4 + q * 13} -19L${4 + q * 17} ${-27 - u}`, W.bodyD, 2.8); limb(g, `M${4 + q * 17} ${-27 - u}L${4 + q * 6} ${-20 - max(0, u)}`, "#8a6248", 1.8); spot(g, "#f1e3c4", [4 + q * 5, -19 - max(0, u), 2.6]); }
+  },
+  cavalier(g, f, m, W, k, t) { // un grand scarabée sellé, et son lancier
+    const hot = f.act === "prepare" ? 1 : 0, run = f.act === "charge", go = f.act ? Math.atan2(f.dy, f.dx) : Math.atan2(m.vy, m.vx || 1), q = Math.atan2(sin(go - (m.ca ?? go)), cos(go - (m.ca ?? go))); m.ca = (m.ca ?? go) + q * (f.act ? 0.3 : 0.08);
+    at(g, 0, 2, 0, 1.42, () => KIND.scarabee(g, { dx: cos(m.ca), dy: sin(m.ca), act: "", ph: f.ph }, m, W, k, run ? t * 1.6 : t * 0.5)); shape(g, ell(-cos(m.ca) * 4, -10 - sin(m.ca) * 3, 9, 5.5), W.accent, 1); rider(g, W, k, -cos(m.ca) * 4, -13 - sin(m.ca) * 3 + sin(t * (run ? 26 : 10)) * 1.1, m.ca, hot, t);
+  },
+  lancier(g, f, m, W, k, t) { const s = sin(t * 11 + f.ph) * 2.6, hot = f.act === "prepare" ? 1 : 0, a = f.act ? Math.atan2(f.dy, f.dx) : m.dir < 0 ? 2.8 : 0.34; walk(g, W.bodyD, hot ? 0 : s, [-4, 4], -1, 3); rider(g, W, k, 0, -5 + abs(s) * 0.3, a, hot, t); },
+  jumeau(g, f, m, W, k, t) { // deux moitiés du même masque : l'un clair, l'autre sombre
+    const o = f.side, c = o ? W.bodyD : lite(W.mask, 0.2), c2 = o ? lite(W.mask, 0.2) : W.bodyD, hot = f.act === "vise" || f.act === "prepare";
+    if (f.act === "tas") { form(g, "M-15 7Q-12 -4 -3 -5Q8 -8 14 3Q16 8 8 9Q-6 11 -15 7Z", c, -6, 9, () => stroke(g, "M-9 4Q-2 -1 6 6M2 -4Q7 0 10 6", dark(c, 0.3), 1.2)); glow(g, 0, -2, 18, W.accent, 0.5 + 0.4 * sin(t * 8)); at(g, -7, -1, -0.7, 1, () => { form(g, "M-5 -6Q0 -9 5 -6Q6 2 0 7Q-6 2 -5 -6Z", c2, -8, 7, null, 0.9); stroke(g, "M-3 -1H-0.500M1.500 -1H4", W.ink, 1.2); }); return; }
+    const s = sin(t * 9 + f.ph) * 2.4, b = abs(s) * 0.3, d = m.dir; g.scale(d, 1); walk(g, W.bodyD, hot ? 0 : s, [-3.5, 3.5], -1, 2.6);
+    form(g, `M0 ${-23 + b}C-7 ${-21 + b} -9 -8 -10 1${hem(-10, 10, 3, 5, 5, t * 5 + f.ph)}C9 -8 7 ${-21 + b} 0 ${-23 + b}Z`, c, -23, 6, () => { stroke(g, "M0 -20V6", c2, 3); stroke(g, "M-8 -5L-3 -3M-8 -1L-3 1M8 -5L3 -3M8 -1L3 1", dark(c, 0.3), 1.1); });
+    for (const q of [-1, 1]) { const u = hot ? -20 : -8 + s * q; limb(g, `M${q * 6} -15L${q * 11} ${(u - 15) / 2}L${q * (hot ? 9 : 12)} ${u}`, W.bodyD, 2.1); form(g, `M${q * (hot ? 9 : 12)} ${u + 2}l${q * -2.500} -4l${q * 5} -9l${q * 1.500} 9Z`, W.stone[0], u - 11, u + 2, null, 0.8); }
+    form(g, `M-8 ${-28 + b}Q-8 ${-38 + b} 0 ${-39 + b}Q8 ${-38 + b} 8 ${-28 + b}Q5 ${-20 + b} 0 ${-18 + b}Q-5 ${-20 + b} -8 ${-28 + b}Z`, c2, -39, -18, () => { g.fillStyle = c; g.fill(P(o ? "M0 -42H12V-14H0Z" : "M0 -42H-12V-14H0Z")); stroke(g, "M0 -40V-18", W.accent, 1.3); }); sockets(g, 0.6, -28 + b, 3.6, 1.8, 3, W, t + f.ph, hot);
+    for (const q of [-1, 1]) limb(g, `M${q * 5} ${-36 + b}Q${q * 10} ${-42 + b} ${q * (q > 0 === !!o ? 13 : 7)} ${-47 + b}`, q > 0 === !!o ? c : c2, 1.8);
+  },
+  rival(g, f, m, W, k, t) {
+    const hot = f.act === "coup" || f.act === "prepare" || f.act === "eventail" || f.act === "gonfle", speed = min(1, Math.hypot(m.vx, m.vy) / 60), go = f.act ? Math.atan2(f.dy, f.dx) : Math.atan2(m.vy, m.vx || 0.1), q = Math.atan2(sin(go - (m.ca ?? 1.3)), cos(go - (m.ca ?? 1.3))); m.ca = (m.ca ?? 1.3) + q * 0.2; m.ph = (m.ph ?? 0) + speed * 0.22; m.sx = (m.sx ?? 0) + (-m.vx * 0.08 - (m.sx ?? 0)) * 0.12;
+    g.translate(0, 7); if (f.act === "esquive") g.globalAlpha *= 0.55; drawHero(g, { a: m.ca, t, walk: f.act === "souffle" ? 0 : speed, ph: m.ph, sx: m.sx, sy: 0, stick: `${f.sub ?? "epee"}-v3s.3`, robe: 2, level: 0, arm: hot ? "wind" : f.act === "charge" ? "hit" : null, k: hot ? 1 - max(0, f.actT) / 0.55 : 0.3, hurt: f.hit > 0 ? 0.5 : 0 });
+  },
   squelette(g, f, m, W, k, t) { // le marcheur : cape en loques, une épine de pierre à la main
     const s = sin(t * 9 + f.ph) * 2.6 * (f.act === "prepare" ? 0 : 1), up = f.act === "prepare" ? 1 : f.act === "charge" ? -1 : 0, b = abs(s) * 0.35; g.scale(m.dir, 1); walk(g, W.bodyD, s);
     limb(g, `M-6 -13L-11 ${-7 + s * 0.4}L-8 ${-2 + s * 0.6}`, W.bodyD, 2.2);

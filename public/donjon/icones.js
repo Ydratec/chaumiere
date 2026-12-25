@@ -11,6 +11,11 @@ const ICONS = {
   glace: ["#dcebfb", wood("M24 8V40M10 16L38 32M38 16L10 32") + line("M19 10L24 15L29 10M19 38L24 33L29 38M9 22L15.5 19L14 12M39 26L32.5 29L34 36M39 22L32.5 19L34 12M9 26L15.5 29L14 36", "#5b9fe0", 2.8)],
   vol: ["#fbd9d6", fill("M24 41C10 31 7 25 8 19C9 12 19 10 24 18C29 10 39 12 40 19C41 25 38 31 24 41Z", "#dd5247") + wood("M24 33V9M24 25L31 19") + leaf(24, 10, -35)],
   vitesse: ["#fdeebb", line("M28 7L14 25H27L19 41", "#f2b92f", 13) + wood("M28 7L14 25H27L19 41")],
+  // les voies de l'arbre
+  "v-racines": ["", wood("M24 6V22M24 22Q12 24 10 40M24 22Q36 24 38 40M24 22V42M17 27Q8 27 5 34M31 27Q40 27 43 34") + leaf(25, 9, -20)],
+  "v-bois": ["", wood("M9 40L31 15") + fill("M25 7Q38 5 42 18Q36 25 31 22L24 15Q22 10 25 7Z", "#c9d2dc") + line("M29 11Q36 11 38 18", "#ffffff", 2) + line("M8 21L13 24M6 29L12 30M22 40L20 34M31 38L26 33", "#e8b84e", 2.6)],
+  "v-feuilles": ["", wood("M7 41Q21 32 30 17") + leaf(13, 36, -110) + leaf(20, 30, -5) + leaf(23, 26, -120) + leaf(28, 20, 0) + leaf(30, 17, -70) + line("M34 34H43M30 40H40", "#7fd0c4", 2.6)],
+  "graine-or": ["", fill("M24 6C35 13 38 25 32 35Q24 44 16 35C10 25 13 13 24 6Z", "#e8b84e") + line("M24 11Q17 22 21 36M24 11Q31 22 27 36", "#8d5c1a", 1.8) + leaf(24, 8, -40)],
   // pouvoirs des compagnons
   griffe: ["#fbdccb", wood("M7 33L41 25") + fill("M17 6Q9 22 9 41Q19 25 17 6Z", "#e8643c") + fill("M28 5Q20 22 20 43Q31 25 28 5Z", "#e8643c") + fill("M39 6Q31 22 31 41Q42 25 39 6Z", "#e8643c")],
   aboie: ["#efe0f7", fill("M5 17L8 7L15 12Q22 12 24 18L31 21Q32 25 28 26L22 27L28 31Q26 36 19 35L17 42H5Q3 28 5 17Z", "#a37adb") + '<circle cx="17" cy="19" r="1.9" fill="#2a1c18"/><circle cx="30" cy="22" r="2" fill="#2a1c18"/>' + wood("M35 18Q38 25 34 32M41 12Q47 25 40 38")],

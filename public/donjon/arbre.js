@@ -24,7 +24,7 @@ function fruit(g, x, y, s, c, ink) { g.strokeStyle = ink; g.lineCap = "round"; g
 
 // ---------- l'arbre de vie ----------
 const CROWN = [[1, 2, -7, 0], [0.55, -8, -5, 1], [0.7, 9, -6, 4], [0.84, -10, -7, 7], [0.6, 13, -6, 11], [0.44, -13, -5, 16], [0.93, 10, -9, 21], [0.5, 16, -4, 27], [0.76, -16, -8, 33], [0.97, -6, -10, 41]]; // rameaux : départ le long du tronc, bout, niveau où il sort
-export const trunkTall = (level) => 9 + 27 * (level / 59) ** 0.62;
+export const trunkTall = (level) => 9 + 27 * (Math.min(59, level) / 59) ** 0.62;
 const lives = new Map();
 function skeleton(level) {
   let T = lives.get(level); if (T) return T; const G = level / 59, tall = trunkTall(level), fat = 0.75 + 2 * G ** 0.7, limbs = [], tips = [], ends = [], mids = [];
@@ -52,7 +52,7 @@ function paintLife(g, o, C, ink, t) {
 const prints = new Map();
 /** L'arbre de vie, pied en (0, 0), penché de `lean` à la cime. En combat, on garde son image tant qu'aucune feuille ne bouge. */
 export function drawLife(g, o, lean, C, ink) {
-  const level = o.level ?? 0, tall = trunkTall(level), G = level / 59, m = g.getTransform(), z = Math.hypot(m.a, m.b), tx = lean * (0.35 + 0.65 * G) + (o.sx ?? 0) * (0.4 + 0.7 * G) + Math.sin(o.t * 1.9) * (0.6 + G);
+  const level = Math.min(59, o.level ?? 0), tall = trunkTall(level), G = level / 59, m = g.getTransform(), z = Math.hypot(m.a, m.b), tx = lean * (0.35 + 0.65 * G) + (o.sx ?? 0) * (0.4 + 0.7 * G) + Math.sin(o.t * 1.9) * (0.6 + G);
   g.save(); g.transform(1, 0, -tx / (tall + 8), 1, 0, 0);
   if (z > 3.2) paintLife(g, o, C, ink, o.t);
   else {

@@ -1,14 +1,14 @@
 // Robots : jouent chaque niveau et affichent le taux de réussite et la durée. Usage : node tools/donjon/bots.mjs [parties] [monde, indice dans WORLDS]
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
-import { create, onGround, path, pick, price, purse, sees, geyserOn, reachable, stage, step, H, HERO_R, LEVELS, W, WORLDS } from "../../public/donjon/sim.js";
+import { create, onGround, path, pick, price, purse, sees, geyserOn, reachable, stage, step, STORY, H, HERO_R, LEVELS, W, WORLDS } from "../../public/donjon/sim.js";
 import { branch, SUBS } from "../../public/donjon/branches.js";
 
 /** Joueur moyen : garde ses distances (l'épée va au contact), esquive les tirs et décide 8 fois par seconde. */
 export function bot(st, i) {
   const p = st.players[i], S = branch(p.stick);
   const mate = st.players.find((q) => q.i !== i && q.down && !q.gone);
-  if (st.phase === "exit") { const F = !st.next && st.fork?.filter((o) => o.on), to = F?.[(st.room >> 1) % F.length]; const c = to && !(st.autel && !st.autel.used) ? path(st, p, to) : st.autel && !st.autel.used ? path(st, p, st.autel) : p.y < 24 ? { x: W / 2, y: p.y - 40 } : path(st, p, { x: W / 2, y: 20 }), l = Math.hypot(c.x - p.x, c.y - p.y) || 1; return { x: (c.x - p.x) / l, y: (c.y - p.y) / l }; }
+  if (st.phase === "exit") { const F = !st.next && st.fork?.filter((o) => o.on), to = F?.[(st.room >> 1) % F.length]; const c = st.trou ? path(st, p, st.trou) : to && !(st.autel && !st.autel.used) ? path(st, p, to) : st.autel && !st.autel.used ? path(st, p, st.autel) : p.y < 24 ? { x: W / 2, y: p.y - 40 } : path(st, p, { x: W / 2, y: 20 }), l = Math.hypot(c.x - p.x, c.y - p.y) || 1; return { x: (c.x - p.x) / l, y: (c.y - p.y) / l }; }
   const foes = st.foes.filter(reachable);
   let x = 0, y = 0, danger = false;
   const push = (o, w) => { const d = Math.hypot(p.x - o.x, p.y - o.y) || 1; x += ((p.x - o.x) / d) * w; y += ((p.y - o.y) / d) * w; };
@@ -35,8 +35,10 @@ export function bot(st, i) {
   const l = Math.hypot(x, y);
   return l > 0.01 ? { x: x / l, y: y / l, d } : { x: 0, y: 0 };
 }
+/** Un arbre sans choix marqué : autant de points partout. */
+export const spread = (n) => ({ racines: Math.ceil(n / 3), bois: Math.round(n / 3), feuilles: Math.floor(n / 3) });
 export function play(level, sticks, seed, limit = 600, world = 0, arbre = 0, more = {}) {
-  const st = create({ world, level, players: sticks.map((stick) => ({ stick, arbre, charmes: more.charmes, rune: more.rune })), seed, abime: !!more.abime, defi: !!more.defi });
+  const st = create({ world, level, players: sticks.map((stick) => ({ stick, arbre, voies: more.voies ?? spread(arbre), mait: more.mait ?? 0, duel: more.duel ?? 0, charmes: more.charmes, rune: more.rune })), seed, abime: !!more.abime, defi: !!more.defi });
   let inp = [], k = 0;
   while (st.phase !== "won" && st.phase !== "lost" && st.t < limit) {
     if (st.phase === "pick") st.picks.forEach((c, i) => { const p = st.players[i], hurt = p.hp < p.max * 0.6; if (!c.done) pick(st, i, c.of.includes("rien") ? (st.altar === "marchand" ? c.of.find((k) => k === "rien" || price(st, k) <= purse(st, p) && (k !== "m-vie" || hurt)) : hurt ? "rien" : c.of[st.room % 3]) : c.of[c.of[0] === "a-soin" && !hurt ? 1 : 0]); });
@@ -52,8 +54,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const row = [];
     for (let l = 1; l <= LEVELS; l++) {
       // un joueur « normal » à cette étape : son arbre a bu toute la sève d'un passage, et sa branche a suivi
-      const e = stage(world, l), arbre = Math.min(59, Math.floor((-10 + Math.sqrt(100 + 12 * (12 * (e - 1) + (e - 1) ** 2))) / 6)), rare = e < 5 ? 0 : e < 12 ? 1 : e < 35 ? 2 : 3;
-      const g = Array.from({ length: N }, (_, s) => play(l, only.split("+").map((k) => `${k}-${(s * 977 + 5).toString(36)}.${rare}`), s * 97 + 1, 400, world, arbre)), won = g.filter((s) => s.phase === "won"), stuck = g.filter((s) => s.phase === "fight" || s.phase === "pick").length;
+      const e = stage(world, l), arbre = Math.floor((-10 + Math.sqrt(100 + 12 * (12 * (e - 1) + (e - 1) ** 2))) / 6), rare = e < 5 ? 0 : e < 12 ? 1 : e < 35 ? 2 : 3;
+      const g = Array.from({ length: N }, (_, s) => play(l, only.split("+").map((k) => `${k}-${(s * 977 + 5).toString(36)}.${rare}`), s * 97 + 1, 400, world, arbre, { mait: Math.floor(e / 6), duel: STORY.indexOf(world) })), won = g.filter((s) => s.phase === "won"), stuck = g.filter((s) => s.phase === "fight" || s.phase === "pick").length;
       row.push(`${Math.round((won.length / N) * 100)}% s${(g.reduce((a, s) => a + s.room, 0) / N).toFixed(1)} ${won.length ? Math.round(won.reduce((a, s) => a + s.t, 0) / won.length) + "s" : "-"}${stuck ? ` BLOQUÉ×${stuck}` : ""}`);
     }
     console.log(only.padEnd(10), row.join(" | "));
