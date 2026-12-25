@@ -1,7 +1,7 @@
 // Le héros : une petite sentinelle masquée, cape sombre doublée d'or, dessiné et animé par le code (aucune image, net à toutes les tailles).
 // Repère : pieds en (0, 0), environ 54 de haut. Il regarde vers l'angle `a`, dans toutes les directions.
 import { drawLife, drawSoil, trunkTall } from "./arbre.js";
-import { carveWood, drawGrip, drawLeaf, drawWood } from "./bois.js";
+import { blend, carveWood, drawGrip, drawLeaf, drawWood } from "./bois.js";
 import { branch } from "./branches.js";
 export let LINE = "#4a2f2a"; // couleur des creux, reprise du monde
 export const ROBES = [
@@ -21,57 +21,52 @@ export function shape(g, d, fill, w = 1.5) { const p = typeof d === "string" ? n
 export function stroke(g, d, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.stroke(new Path2D(d)); }
 export const ell = (x, y, rx, ry, r = 0) => { const p = new Path2D(); p.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), r, 0, 7); return p; };
 
-const star = (r1, r2, n = 5) => { let d = ""; for (let i = 0; i < n * 2; i++) { const r = i % 2 ? r2 : r1; d += `${i ? "L" : "M"}${(Math.cos((i * Math.PI) / n) * r).toFixed(2)} ${(Math.sin((i * Math.PI) / n) * r).toFixed(2)}`; } return `${d}Z`; };
-/** L'arme imaginée, dans un trait de lumière : une par sous-groupe. Arcs : la visée est vers +y. */
-const DREAMS = {
-  arc: (g, lit, c, u) => { lit("M-29 -5Q-20 8 0 8T29 -5", 2.6); stroke(g, `M-29 -5L0 ${-5 - u * 13}L29 -5`, "#fff", 1); if (u) stroke(g, `M0 ${-5 - u * 13}V13M-3 9L0 13L3 9`, c, 1.6); },
-  fronde: (g, lit, c, u) => { lit("M-13 9Q-13 0 0 -2Q13 0 13 9", 2.8); stroke(g, `M-13 9L0 ${2 - u * 16}L13 9`, "#fff", 1.3); shape(g, ell(0, 2 - u * 16, 3.6, 3.2), "#cbb894", 1); },
-  arbalete: (g, lit, c, u) => { lit("M-23 0Q-12 13 0 13T23 0", 3.2); lit("M0 -16V15", 2.4); stroke(g, `M-23 0L0 ${-1 - u * 11}L23 0`, "#fff", 1.1); if (u) stroke(g, `M0 ${-1 - u * 11}V20M-3.5 15L0 20L3.5 15`, "#fff", 1.8); },
-  harpe: (g, lit, c, u) => { lit("M-25 -6Q-20 12 2 12Q22 11 27 -10", 2.6); for (const q of [-14, -5, 4, 13]) stroke(g, `M${q} ${10 - Math.abs(q) * 0.25}L${q * 0.8} ${-6 - u * 7}`, "#fff", 0.9); lit("M-25 -6L27 -10", 1.4); },
-  epee: (g, lit, c) => { const b = "M4 -5L33 -4L42 0L33 4L4 5Z"; g.save(); g.globalAlpha *= 0.35; g.fillStyle = c; g.fill(new Path2D(b)); g.restore(); lit(b); lit("M3 -10Q0 0 3 10", 2.4); stroke(g, "M8 0H33", "#fff", 1); },
-  dague: (g, lit, c) => { const b = "M3 -4Q16 -7 27 0Q16 4 3 4Z"; g.save(); g.globalAlpha *= 0.4; g.fillStyle = c; g.fill(new Path2D(b)); g.restore(); lit(b); lit("M2 -7V7", 2.2); stroke(g, "M7 -1Q16 -3 22 -.5", "#fff", 1); },
-  hache: (g, lit, c) => { const b = "M15 -4Q19 -15 31 -19Q42 -3 32 14Q21 11 15 4Z"; g.save(); g.globalAlpha *= 0.4; g.fillStyle = c; g.fill(new Path2D(b)); g.restore(); lit(b, 2); stroke(g, "M31 -14Q38 -3 32 9", "#fff", 1.2); },
-  lance: (g, lit, c) => { const b = "M34 -5L56 0L34 5L38 0Z"; lit("M-16 0H36", 1.6); g.save(); g.globalAlpha *= 0.5; g.fillStyle = c; g.fill(new Path2D(b)); g.restore(); lit(b, 1.8); stroke(g, "M31 0Q25 6 20 5M31 0Q26 -6 21 -7", "#fff", 1.2); },
-  sceptre: (g, lit) => { halo(g, 13); g.fillStyle = "#fff"; g.fill(new Path2D(star(8, 3))); lit("M12 0A12 12 0 1 1 -12 0A12 12 0 1 1 12 0"); },
-  torche: (g, lit) => { halo(g, 14); const f = "M-7 7Q-12 -1 -4 -5Q-4 -12 4 -14Q3 -7 8 -4Q12 4 5 8Q0 10 -7 7Z"; g.save(); g.rotate(1.57); g.fillStyle = "#ffd27d"; g.fill(new Path2D(f)); lit(f, 2); g.fillStyle = "#fff"; g.fill(ell(0, 3, 3, 4)); g.restore(); },
-  baguette: (g, lit) => { halo(g, 9); g.fillStyle = "#fff"; g.fill(new Path2D(star(9, 2.4, 4))); lit("M8 -9L10 -11M9 8L12 10M-2 -12V-14", 1.6); },
-  crosse: (g, lit) => { halo(g, 11); stroke(g, "M-6 -9L3 -2L-3 2L7 9", "#fff", 2.6); lit("M-9 -5A11 11 0 0 1 5 -10M9 5A11 11 0 0 1 -5 10", 1.6); },
-};
-const halo = (g, r) => { g.save(); g.globalAlpha *= 0.4; g.fill(ell(0, 0, r, r)); g.restore(); };
-const carved = new Map(), prints = new Map(); // prints : la branche déjà dessinée, à la taille du combat
-/** Une branche (voir branches.js), poignée en (0, 0), pointe vers la droite. dream : force de l'arme imaginée ; pull : corde tendue ; raw : encore brute, sans poignée. */
+const cuts = new WeakMap(), prints = new Map(); // prints : la branche déjà dessinée, à la taille du combat
+/** Une arme (voir branches.js), poignée en (0, 0), visée vers la droite. dream : éclat pendant l'attaque ; pull : corde tendue ; raw : la branche brute, telle qu'on la ramasse. */
 export function drawStick(g, id, dream = 0, pull = 0, raw = false) {
-  const m = g.getTransform(), z = Math.hypot(m.a, m.b);
-  if (z > 3) return drawBranch(g, id, dream, pull, raw); // gros plan : au trait
-  const key = `${id}|${raw}|${LINE}`, q = Math.min(3, Math.ceil(z * 2.4) / 2), [x0, y0, x1, y1] = branch(id).box, X = x0 - 12, Y = y0 - 12; let p = prints.get(key);
-  if (!p || p.q < q) { const c = document.createElement("canvas"), k = c.getContext("2d"); c.width = Math.ceil((x1 - x0 + 24) * q); c.height = Math.ceil((y1 - y0 + 24) * q); k.setTransform(q, 0, 0, q, -X * q, -Y * q); drawBranch(k, id, 0, 0, raw); if (prints.size > 40) prints.clear(); prints.set(key, (p = { c, q })); }
-  g.drawImage(p.c, X, Y, p.c.width / p.q, p.c.height / p.q); if (dream > 0.02) drawDream(g, branch(id), dream, pull);
+  const b = branch(id), m = g.getTransform(), z = Math.hypot(m.a, m.b); raw = raw && !!b.raw; g.save(); if (!raw) g.scale(b.size, b.size);
+  if (dream > 0.02 && !raw) { g.save(); const a = g.globalAlpha * dream, p = new Path2D(b.main + b.twigs + (b.plates[0]?.[0] ?? "")); g.strokeStyle = b.glow; g.lineCap = g.lineJoin = "round"; for (const [w, k] of [[11, 0.22], [7.5, 0.45]]) { g.lineWidth = w; g.globalAlpha = a * k; g.stroke(p); } g.restore(); }
+  if (z > 3) drawBranch(g, b, raw); // gros plan : au trait
+  else {
+    const key = `${id}|${raw}|${LINE}`, q = Math.min(3, Math.ceil(z * 2.4) / 2), [x0, y0, x1, y1] = raw ? b.raw.box : b.box, X = x0 - 12, Y = y0 - 12; let p = prints.get(key);
+    if (!p || p.q < q) { const c = document.createElement("canvas"), k = c.getContext("2d"); c.width = Math.ceil((x1 - x0 + 24) * q); c.height = Math.ceil((y1 - y0 + 24) * q); k.setTransform(q, 0, 0, q, -X * q, -Y * q); drawBranch(k, b, raw); if (prints.size > 40) prints.clear(); prints.set(key, (p = { c, q })); }
+    g.drawImage(p.c, X, Y, p.c.width / p.q, p.c.height / p.q);
+  }
+  if (b.cord && !raw) drawCord(g, b, pull); g.restore();
 }
-function drawBranch(g, id, dream, pull, raw) {
-  const b = branch(id); let o = carved.get(id); if (!o) { if (carved.size > 300) carved.clear(); carved.set(id, (o = carveWood(b.limbs, b.tree, { burl: b.burl }))); }
-  drawWood(g, o, { wood: b.wood, light: b.light, ink: LINE }); if (!raw) drawGrip(g, o.trunk, b.ribbon ?? "#d8bd8a", LINE);
-  for (const [x, y, u, v] of b.marks ?? []) { stroke(g, `M${x} ${y}L${u} ${v}`, LINE, 2.2); stroke(g, `M${x} ${y}L${u} ${v}`, "#f6e2bd", 1.1); } // les entailles
-  for (const [x, y, r, l] of b.leaves) { drawLeaf(g, x, y, r + 1.1, l * 0.72, b.green); drawLeaf(g, x, y, r, l, b.green); }
-  const [x, y] = b.at, [ex, ey] = b.end;
+/** La corde, l'élastique : ce qui bouge quand on vise, et ce qui va partir. */
+function drawCord(g, b, pull) {
+  const { ends: [[ax, ay], [bx, by]], nock, pouch, bolt } = b.cord, x = nock - pull * 9, d = `M${ax} ${ay}L${x} 0L${bx} ${by}`;
+  stroke(g, d, LINE, pouch ? 2.5 : 1.6); stroke(g, d, pouch ? "#d98a72" : "#fbf3df", pouch ? 1.4 : 0.8);
+  if (pouch) { shape(g, `M${x + 1.6} -3.4Q${x - 3} 0 ${x + 1.6} 3.4Q${x + 2.4} 0 ${x + 1.6} -3.4Z`, "#7a4a35", 1); if (pull) shape(g, ell(x + 1.4, 0, 2.6, 2.4), "#d8cbb0", 0.9); }
+  else if (bolt || pull) { const e = bolt ?? 9; stroke(g, `M${x} 0H${e - 3}`, LINE, 2.3); stroke(g, `M${x} 0H${e - 3}`, b.light, 1.2); shape(g, `M${e} 0L${e - 5} -2.4L${e - 4} 0L${e - 5} 2.4Z`, "#f6efdf", 0.9); }
+}
+function drawBranch(g, b, raw) {
+  const o = raw ? b.raw : b; let w = cuts.get(o); if (!w) { const l = o.limbs, bare = l.filter((q) => q.bare); cuts.set(o, (w = [bare.length && carveWood(bare, "Ébène"), carveWood(l.filter((q) => !q.bare), b.tree, { burl: o.burl })])); }
+  const look = { wood: b.wood, light: b.light, ink: LINE }, pale = blend(b.light, "#fff4dc", 0.55);
+  if (w[0]) { drawWood(g, w[0], { ...look, bark: pale }); if (b.groove) stroke(g, b.groove, blend(b.wood, "#5a3a24", 0.35), 0.55); }
+  drawWood(g, w[1], look);
+  if (!raw) {
+    for (const [d, k] of b.plates) if (k === "edge") { g.fillStyle = "#fffaf0"; g.fill(new Path2D(d)); } else { shape(g, d, pale, 1.3); }
+    for (const [x, y, a] of b.ties) { g.save(); g.translate(x, y); g.rotate(a); const l = b.sub === "hache" ? 4.2 : 2.5; stroke(g, `M0 ${-l}V${l}`, LINE, 1.7); stroke(g, `M0 ${-l}V${l}`, "#e3cd9f", 1.05); g.restore(); }
+    if (b.vine) { const [p, q, c] = b.vine; let d = ""; for (let i = 0; i <= 24; i++) { const t = i / 24, x = p + (q - p) * t; d += `${i ? "L" : "M"}${x.toFixed(1)} ${(c * Math.min(1, (x - 4) / 8) + Math.sin(t * 15.7) * (2.6 - t * 1.4)).toFixed(1)}`; } stroke(g, d, blend(b.green, "#1d2a16", 0.55), 1.3); stroke(g, d, b.green, 0.7); }
+    if (b.gem) { const [x, y, r] = b.gem; shape(g, ell(x, y, r, r), b.tint, 1.1); g.fillStyle = b.glow; g.fill(ell(x - r * 0.12, y - r * 0.12, r * 0.72, r * 0.72)); g.fillStyle = "#ffffff"; g.fill(ell(x - r * 0.3, y - r * 0.34, r * 0.28, r * 0.22)); }
+    drawGrip(g, w[1].trunk, b.ribbon ?? "#d8bd8a", LINE);
+  }
+  for (const [x, y, r, l] of o.leaves) { drawLeaf(g, x, y, r + 1.1, l * 0.72, b.green); drawLeaf(g, x, y, r, l, b.green); }
+  const [x, y] = b.at, [ex, ey] = b.end; if (raw) return;
   if (b.extra === "ruban") { stroke(g, `M${x - 1.5} ${y - 2.6}L${x} ${y + 2.6}M${x + 1.5} ${y - 2.6}L${x + 3} ${y + 2.6}`, b.ribbon, 1.9); stroke(g, `M${x + 1} ${y + 2.4}Q${x - 2} ${y + 6} ${x - 5} ${y + 5}`, b.ribbon, 1.5); }
   else if (b.extra === "peinture") stroke(g, `M${x + 1} ${y - 1.4}V${y + 1.4}M${x + 4} ${y - 1.4}V${y + 1.4}M${x + 7} ${y - 1.2}V${y + 1.2}`, b.ribbon, 1.5);
   else if (b.extra === "mousse") for (let q = 0; q < 14; q++) { g.fillStyle = ["#5d8338", "#7ba54a", "#a3c768"][q % 3]; g.fill(ell(x - 1 + ((q * 5) % 14) * 0.5, y - 1.9 + ((q * 7) % 5) * 0.28, 0.95, 0.75)); }
   else if (b.extra === "champignon") { stroke(g, `M${x + 3} ${y - 1}V${y - 4}`, "#f4efe2", 1.6); shape(g, `M${x - 0.5} ${y - 4}Q${x + 3} ${y - 9} ${x + 6.5} ${y - 4}Z`, "#d9503c", 0.9); }
   else if (b.extra === "baies") for (const [q, r] of [[0, 2], [2.6, 3.4], [-1.6, 4.4]]) shape(g, ell(ex + q, ey + r, 1.5, 1.5), "#d23c4b", 0.8);
   else if (b.extra === "plume") { g.save(); g.translate(x, y + 2); g.rotate(2.2); shape(g, "M0 0Q5 -4 12 0Q5 2.5 0 0Z", "#f4efe2", 0.9); stroke(g, "M0 0L9 -.5", b.ribbon, 0.9); g.restore(); }
-  if (dream > 0.02) drawDream(g, b, dream, pull);
 }
-function drawDream(g, b, dream, pull) {
-  const c = b.glow; g.save(); g.globalAlpha *= dream; g.fillStyle = c; if (b.fam === "baton") g.translate(b.tip[0], b.tip[1]); else if (b.dx) g.translate(b.dx, 0);
-  DREAMS[b.sub](g, (p, w = 1.6) => { g.save(); g.globalAlpha *= 0.28; stroke(g, p, c, w * 4); g.restore(); stroke(g, p, c, w); }, c, pull);
-  g.restore();
-}
-/** Portrait d'une branche, centré, pour les menus. */
-export function stickPicture(id, size, dream = 0, raw = false) {
-  const c = document.createElement("canvas"), g = c.getContext("2d"), b = branch(id), aura = !dream || b.fam === "arc" ? null : b.fam === "baton" ? [b.tip[0] - 13, b.tip[1] - 13, b.tip[0] + 13, b.tip[1] + 13] : [0, b.sub === "hache" ? -20 : -8, (b.dx ?? 0) + { epee: 43, dague: 28, hache: 38, lance: 57 }[b.sub], b.sub === "hache" ? 15 : 8];
-  const [x0, y0, x1, y1] = b.box.map((v, i) => (aura ? (i < 2 ? Math.min : Math.max)(v, aura[i]) : v)), s = Math.min(1.75, 50 / Math.hypot(x1 - x0, y1 - y0)), bow = dream && b.fam === "arc", z = bow ? 0.9 : s;
-  c.width = c.height = size * 3; c.style.width = c.style.height = `${size}px`; g.scale((size * 3) / 60, (size * 3) / 60); g.translate(30, 30); g.rotate(-0.8); g.scale(z, z); g.translate(bow ? 0 : -(x0 + x1) / 2, bow ? -3 : -(y0 + y1) / 2);
-  drawStick(g, id, dream, 0, raw); return c;
+/** Portrait d'une arme, ou d'une branche brute, centré, pour les menus. */
+export function stickPicture(id, size, raw = false) {
+  const c = document.createElement("canvas"), g = c.getContext("2d"), b = branch(id), r = raw && b.raw, [x0, y0, x1, y1] = r ? r.box : b.box, turn = { arc: 0, arbalete: -0.8, fronde: -Math.PI / 2 }[r ? "" : b.sub] ?? -0.8, C = Math.abs(Math.cos(turn)), S = Math.abs(Math.sin(turn)), w = x1 - x0, h = y1 - y0, s = Math.min(b.sub === "dague" || b.sub === "baguette" ? 1.55 : 1.9, 54 / Math.max(w * C + h * S, w * S + h * C));
+  c.width = c.height = size * 3; c.style.width = c.style.height = `${size}px`; g.scale((size * 3) / 60, (size * 3) / 60); g.translate(30, 30); g.rotate(turn); g.scale(s, s); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2);
+  drawStick(g, id, 0, 0, raw); return c;
 }
 
 /** L'arbre de vie, enraciné dans le dos. Il pousse avec le niveau du héros (0 à 59) : un germe sur l'épaule, puis un tronc, des branches, des fleurs, des fruits.
@@ -117,6 +112,7 @@ export function drawHero(g, o) {
   const chest = [0, -24 + bob], aim = (d, an = a) => [chest[0] + Math.cos(an) * d, chest[1] + Math.sin(an) * d * 0.8];
   let hand = [rx * (11 + 3 * front) + fx * 7 * (1 - front) + fx * s * 3, -18 + bob + ry * 2 - s * 1.2], ang = -Math.PI / 2 + (fy > 0.3 ? -0.42 : Math.abs(fx) > 0.25 ? Math.sign(fx) * 0.85 : rx * 0.35) + s * 0.12, dream = 0, pull = 0;
   let off = [-rx * 11 + fx * 2 - fx * s * 4, -17 + bob - ry * 2 + s * 1.2]; // l'autre main
+  if (stick === "arc" && B_.sub !== "fronde") ang = (hand[0] < 0 ? Math.PI - 0.3 : 0.3) + s * 0.08; // un arc se porte debout, corde vers soi
   if (o.win) { hand = [-9, -47]; ang = -1.75 + Math.sin(t * 9) * 0.2; off = [12, -44]; dream = 1; }
   else if (o.arm) {
     const hit = o.arm === "hit", k = clamp(o.k);
@@ -125,7 +121,7 @@ export function drawHero(g, o) {
     else if (stick === "baton") {
       const up = [rx * 8 + fx * 2, -43 + bob], to = aim(17), q = hit ? ease(clamp(k * 3)) : 0, near = -Math.PI / 2 + Math.atan2(Math.sin(a + Math.PI / 2), Math.cos(a + Math.PI / 2)) * q;
       hand = hit ? [mix(up[0], to[0], q), mix(up[1], to[1], q)] : [mix(hand[0], up[0], ease(k)), mix(hand[1], up[1], ease(k))]; ang = hit ? near : -Math.PI / 2; dream = hit ? 1 - k * 0.5 : k * 0.8;
-    } else { hand = aim(15); ang = a - Math.PI / 2; pull = hit ? 0 : ease(k); off = aim(15 - 5 - pull * 13); dream = hit ? 1 - k * 0.6 : 0.4 + k * 0.6; }
+    } else { hand = aim(15); ang = a; pull = hit ? 0 : ease(k); off = aim(15 + (B_.cord?.nock ?? 0) - pull * 9); dream = hit ? 1 - k * 0.6 : 0.4 + k * 0.6; }
   }
   const sleeve = (from, to) => { // bras fin, pan de cape sur l'épaule, bracelet d'or
     const dx = to[0] - from[0], dy = to[1] - from[1], l = Math.hypot(dx, dy) || 1, n = [-dy / l, dx / l], k = Math.min(1, 11 / l), e = [from[0] + dx * k * 0.8, from[1] + dy * k * 0.8];

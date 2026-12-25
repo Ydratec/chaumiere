@@ -2,20 +2,17 @@
 // Le même identifiant donne la même branche partout (téléphone, serveur). Pur, sans affichage : le dessin est dans hero.js.
 export const FAMILIES = { arc: "Arcs", epee: "Lames", baton: "Magie" };
 /** Sous-groupes. cd : secondes entre deux attaques. Tirs : speed, r. Coups : range, wide (demi-angle), push.
- *  pierce : traverse ; bounce : rebonds offerts ; fan : tirs en éventail ; home : tête chercheuse ; splash : explosion ; chain : ricoche en éclairs */
+ *  pierce : traverse ; bounce : rebonds offerts ; home : tête chercheuse */
 export const SUBS = {
   arc: { fam: "arc", dream: "Arc", desc: "Tire loin et droit.", cd: 0.55, dmg: 18, range: 999, speed: 430, r: 5, glow: "#58c9a2", tint: "#2f9c80" },
   fronde: { fam: "arc", dream: "Lance-pierre", desc: "Cailloux rapides qui rebondissent, à courte portée.", cd: 0.34, dmg: 14, range: 260, speed: 380, r: 5, bounce: 1, glow: "#e0b04c", tint: "#a8741f" },
   arbalete: { fam: "arc", dream: "Arbalète", desc: "Un carreau lent à charger, qui traverse tout.", cd: 1.1, dmg: 32, range: 999, speed: 620, r: 6, pierce: true, glow: "#6bb7c9", tint: "#23748a" },
-  harpe: { fam: "arc", dream: "Harpe", desc: "Trois flèches en éventail.", cd: 0.7, dmg: 13, range: 300, speed: 370, r: 5, fan: 3, glow: "#e58ab0", tint: "#b8457a" },
   epee: { fam: "epee", dream: "Épée", desc: "Grand coup devant toi, même en marchant.", cd: 0.45, dmg: 13, range: 60, wide: 1.47, move: true, glow: "#6fb4ee", tint: "#3f8fd0" },
   dague: { fam: "epee", dream: "Dague", desc: "Très rapide, mais il faut être tout près.", cd: 0.24, dmg: 8, range: 46, wide: 1.2, move: true, glow: "#7fd6c2", tint: "#2c9a83" },
   hache: { fam: "epee", dream: "Hache", desc: "Lente et large, elle repousse les monstres.", cd: 0.85, dmg: 22, range: 62, wide: 1.9, push: 24, move: true, glow: "#f0a070", tint: "#c4602c" },
   lance: { fam: "epee", dream: "Lance", desc: "Pique loin, tout droit.", cd: 0.5, dmg: 13, range: 92, wide: 0.6, move: true, glow: "#a9a4ee", tint: "#5d57c0" },
   sceptre: { fam: "baton", dream: "Sceptre", desc: "Grosse étoile lente, qui traverse les monstres.", cd: 1, dmg: 25, range: 999, speed: 290, r: 10, pierce: true, glow: "#b184ea", tint: "#8d5fd0" },
-  torche: { fam: "baton", dream: "Torche", desc: "Boule de feu qui explose autour de sa cible.", cd: 1.05, dmg: 25, range: 999, speed: 260, r: 8, splash: 55, glow: "#ff9d4d", tint: "#d9601f" },
   baguette: { fam: "baton", dream: "Baguette", desc: "Petites lueurs qui suivent les monstres.", cd: 0.5, dmg: 17, range: 420, speed: 240, r: 6, home: 5, glow: "#f2c74e", tint: "#b98512" },
-  crosse: { fam: "baton", dream: "Foudre", desc: "Un éclair qui saute sur deux monstres voisins.", cd: 0.8, dmg: 17, range: 999, speed: 460, r: 7, chain: 2, glow: "#6fa8ff", tint: "#2f66d6" },
 };
 export const RARITY = ["Commune", "Belle", "Rare", "Épique", "Légendaire"], TINT = ["#cfae80", "#6fb060", "#4b93da", "#9a68dc", "#f0b02c"];
 /** Par rareté : multiplicateur de dégâts et niveaux de pouvoir offerts. */
@@ -37,25 +34,23 @@ export const WOODS = {
 const TALES = ["qui siffle", "qui chante", "qui gratte", "qui boude", "qui se souvient", "de minuit", "du dimanche", "de l'orage", "du vieux renard", "du premier matin", "des corbeaux", "des marées", "des géants", "du chemin perdu", "du fond du jardin", "de la cabane", "sans ombre", "aux mille nœuds", "du capitaine", "des grandes vacances", "du dernier hiver", "tombé du ciel", "du dragon endormi", "de grand-père", "des lucioles", "du loup gentil", "de la rivière", "des trois sorcières", "du roi caché", "volé au castor"];
 const EXTRAS = ["", "", "ruban", "ruban", "mousse", "champignon", "baies", "plume", "peinture"], RIBBONS = ["#d4472f", "#3f8fd0", "#e6b242", "#8d5fd0", "#f4efe2", "#2f9c80"];
 
-/** Forme : poignée en (0, 0), pointe vers la droite. Chaque sous-groupe a sa silhouette, `j` la fait varier. */
+/** La silhouette de chaque arme : poignée en (0, 0), visée vers la droite, `j` la fait varier. wood : morceaux [points, demi-largeurs, options], le dernier passe dans la main ; bare : bois mis à nu.
+ *  cord : corde de `ends` tirée depuis x = nock ; ties : ficelles ; plates : pièces pleines ; buds : où poussent les feuilles ; gem : pierre du bout [x, y, rayon]. */
 const SHAPES = {
-  arc: (j) => { const f = [4 + j(2), j(1.2)]; return { main: [[-10 + j(2), j(1.6)], [-3, j(1.6)], f], twigs: [[f, [9 + j(2), -3 + j(1.5)], [15 + j(3), -9 + j(3)]], [f, [9 + j(2), 3 + j(1.5)], [15 + j(3), 9 + j(3)]]] }; },
-  fronde: (j) => { const f = [2 + j(1.5), j(1)]; return { main: [[-11 + j(2), j(1.5)], [-4, j(1)], f], twigs: [[f, [4 + j(1), -8 + j(1.5)], [14 + j(2.5), -10 + j(2)]], [f, [4 + j(1), 8 + j(1.5)], [14 + j(2.5), 10 + j(2)]]] }; },
-  arbalete: (j) => { const x = 8 + j(2.5), y = j(1); return { w: 3.7, main: [[-14 + j(2), j(1)], [-2, j(1)], [x, y], [18 + j(3), j(1.5)]], twigs: [[[x, y], [x - 1, -6 + j(1)], [x - 5 + j(3), -13 + j(2)]], [[x, y], [x - 1, 6 + j(1)], [x - 5 + j(3), 13 + j(2)]]] }; },
-  harpe: (j) => { const m = [[-12 + j(2), 2 + j(1)], [-3, -2 + j(1.5)], [8, -7 + j(2)], [21 + j(3), -8 + j(3)]]; return { main: m, twigs: [[-2, -2.5], [5, -5.5], [12, -7.5]].map(([x, y], i) => [[x, y], [x + 3 + j(1), y + 6], [x + 4 + j(2.5), y + 12 - i + j(2.5)]]) }; },
-  epee: (j) => ({ main: [[-8 + j(1.5), j(1)], [4, j(1.3)], [15, j(1.8)], [26 + j(3), j(2.2)]], twigs: [[[4, 0], [2.5 + j(2), -6 + j(2)]], [[4, 0], [3 + j(2), 5.5 + j(2)]]] }),
-  dague: (j) => ({ main: [[-7 + j(1), j(1)], [2, j(1)], [9, j(1.6)], [15 + j(2.5), j(2.4)]], twigs: [[[2, 0], [1 + j(2), (j(1) > 0 ? 1 : -1) * (5 + j(1.5))]]] }),
-  hache: (j) => { const x = 20 + j(2.5); return { w: 4, main: [[-10 + j(2), j(1.2)], [4, j(1.8)], [x, j(1.5)]], twigs: [[[x - 3, 0], [x + 1, -5 + j(1)], [x + 3 + j(2), -10 + j(2)]]], burl: [x, j(1.5), 5 + j(1.2), 6.2 + j(1.2)] }; },
-  lance: (j) => ({ w: 3, main: [[-17 + j(2), j(1.2)], [-2, j(1.8)], [18, j(1.8)], [37 + j(3), j(1.2)]], twigs: [[[27 + j(4), 0], [31 + j(2), (j(1) > 0 ? 1 : -1) * (4.5 + j(1.5))]]] }),
-  sceptre: (j) => ({ main: [[-14 + j(2), 1 + j(1)], [-4, -1 + j(1.5)], [6, j(1.5)], [17, -1 + j(1)], [25 + j(1.5), -4 + j(1)], [22 + j(1.5), -11 + j(1.5)], [13 + j(2.5), -9 + j(2)]], twigs: [], tip: [21, -5] }),
-  torche: (j) => ({ w: 3.7, main: [[-12 + j(2), j(1.2)], [0, j(1.6)], [13, j(1)]], twigs: [-8, -3, 3, 8].map((y) => [[12, 0], [17, y * 0.7 + j(1)], [21 + j(3), y + j(1.6)]]), tip: [24, 0] }),
-  baguette: (j) => { const e = [20 + j(2.5), j(2.5)]; return { w: 2.6, main: [[-7 + j(1), j(1.4)], [2, j(2.4)], [11, j(2.8)], e], twigs: [], tip: [e[0] + 5, e[1]] }; },
-  crosse: (j) => { const e = [21 + j(2), 2 + j(2)]; return { sharp: true, main: [[-14 + j(2), j(1)], [-3, j(1)], [2 + j(1), -5 + j(1.5)], [8 + j(1), 4 + j(1.5)], [14 + j(1), -5 + j(1.5)], e], twigs: [], tip: [e[0] + 6, e[1] - 2] }; },
+  arc: (j) => { const h = 21 + j(2), b = -10 + j(1.2), c = 1.5 + j(0.8), e = j(1); return { wood: [[[[b + 1, -h], [b - 0.5, -h + 4], [c - 5, -12], [0.4, -5], [0, 0], [0.4, 5], [c - 5, 12], [b - 0.5, h - 4 + e], [b + 1, h + e]], [0.8, 1, 1.5, 1.9, 2.1, 1.9, 1.5, 1, 0.8]]], cord: { ends: [[b, -h + 2], [b, h - 2 + e]], nock: b }, ties: [[b, -h + 3, 0.2], [b, h - 3 + e, -0.2]], buds: [[c - 4, -13, -0.6], [c - 4, 13, 0.6]] }; },
+  fronde: (j) => { const w = 9.5 + j(1.2), x = 17 + j(1.5); return { wood: [[[[3, 0], [6, -w * 0.75], [11, -w], [x, -w + j(0.8)]], [2.3, 2, 1.8, 1.7], { cut: true }], [[[3, 0], [6, w * 0.75], [11, w], [x, w + j(0.8)]], [2.3, 2, 1.8, 1.7], { cut: true }], [[[-12 + j(1.5), j(1)], [-4, j(0.6)], [4.5, 0]], [2.3, 2.3, 2.6], { root: true }]], cord: { ends: [[x - 2.5, -w], [x - 2.5, w]], nock: 9, pouch: true }, ties: [[x - 2.5, -w, 1.57], [x - 2.5, w, 1.57]], buds: [[-7, -2, -2.2]] }; },
+  arbalete: (j) => { const h = 17 + j(1.5), x = 15 + j(1); return { wood: [[[[-5, 1], [-6.5, 4], [-5.5, 7]], [1.2, 1, 0.8]], [[[x - 8, -h], [x - 3, -h * 0.72], [x + 0.6, -5], [x + 1, 0], [x + 0.6, 5], [x - 3, h * 0.72], [x - 8, h]], [0.9, 1.4, 1.9, 2.1, 1.9, 1.4, 0.9]], [[[-16 + j(1), 1.5], [-9, 0.8], [0, 0], [10, 0], [x + 4, 0]], [3.4, 2.5, 2, 2, 1.8], { cut: true, root: true }]], cord: { ends: [[x - 7.5, -h + 1], [x - 7.5, h - 1]], nock: 1, bolt: x + 9 }, ties: [[x, -1.6, 0.8], [x, 1.6, -0.8]], buds: [[x - 4, -h * 0.75, -1.8], [-14, 3, 2]] }; },
+  epee: (j) => { const l = 41 + j(3), g = 7.5 + j(1.2), c = j(1.2); return { wood: [[[[4, 0], [12, c * 0.4], [l - 7, c], [l, c]], [2.8, 2.7, 2.3, 0.5], { bare: true }], [[[5 + j(1), -g], [3.6, -g / 2], [3.4, 0], [3.6, g / 2], [5 + j(1), g]], [1.3, 1.5, 1.7, 1.5, 1.3]], [[[-9 + j(1), 0], [-7, 0], [-4, 0], [4, 0]], [2.5, 2.5, 1.7, 1.7], { root: true }]], groove: `M7 0Q14 ${c * 0.4} ${l - 9} ${c}`, buds: [[4.5, -g, -1.2], [4.5, g, 1.2]] }; },
+  dague: (j) => { const l = 18 + j(1.6), c = j(1), s = 1; return { wood: [[[[3, 0], [7, 0.2 * s], [12, c * 0.6], [l, c + 0.6]], [2.7, 3.2, 2.5, 0.4], { bare: true }], [[[2.6, -4.6 + j(0.6)], [2.4, 0], [2.6, 4.6 + j(0.6)]], [1.2, 1.5, 1.2]], [[[-7.5 + j(0.8), 0], [-5.8, 0], [-3.5, 0], [3, 0]], [2.3, 2.3, 1.6, 1.6], { root: true }]], groove: `M5 .2Q9 .2 ${l - 5} ${c * 0.7}`, buds: [[2.6, -4.5, -1.4]] }; },
+  hache: (j) => { const x = 20 + j(1.5), h = 13 + j(1.2), w = 8.5 + j(0.8); return { wood: [[[[-14 + j(1.5), j(1)], [-4, 0], [6, j(0.8)], [x + 5, 0]], [2.4, 1.9, 1.9, 2.3], { cut: true, root: true }]], plates: [[`M${x - 3.4} 3.4L${x - 3.2} -3Q${x - 3.6} ${-h * 0.62} ${x - w} ${-h + 1}Q${x} ${-h - 4.5} ${x + w} ${-h + 1}Q${x + 3.6} ${-h * 0.62} ${x + 3.2} -3L${x + 3.4} 3.4Q${x} 5 ${x - 3.4} 3.4Z`, "bare"], [`M${x - w} ${-h + 1}Q${x} ${-h - 4.5} ${x + w} ${-h + 1}L${x + w - 2.2} ${-h + 3}Q${x} ${-h - 1} ${x - w + 2.2} ${-h + 3}Z`, "edge"]], ties: [[x - 2, 0, 0.35], [x, 0, 0.35], [x + 2, 0, 0.35]], over: [x - w, -h - 3, x + w, 5], buds: [[4, -1.8, -1.2], [-9, 2, 2]] }; },
+  lance: (j) => { const l = 44 + j(2.5), n = 29 + j(1.5); return { wood: [[[[n, 0], [n + 4, 0], [n + 8, 0], [l, j(0.6)]], [1.2, 3.7, 2.8, 0.4], { bare: true }], [[[-20 + j(2), j(1)], [-6, j(0.6)], [0, 0], [14, j(1)], [n + 1, 0]], [1.4, 1.6, 1.6, 1.5, 1.4], { root: true }]], groove: `M${n + 3} 0H${l - 4}`, ties: [[n - 3.4, 0, 0.3], [n - 1.8, 0, 0.3], [n - 0.2, 0, 0.3]], buds: [[n - 4, -1.6, -2.4], [n - 4, 1.6, 2.4]] }; },
+  sceptre: (j) => { const x = 24 + j(1.5), r = 4.6 + j(0.4), q = r + 3; return { wood: [[[[x - q - 2, 0], [x - q + 1, -q * 0.75], [x, -q], [x + q * 0.7, -q * 0.75], [x + q * 0.85, -q * 0.3]], [1.9, 1.7, 1.4, 1.1, 0.7]], [[[x - q - 2, 0], [x - q + 1, q * 0.75], [x, q], [x + q * 0.7, q * 0.75], [x + q * 0.85, q * 0.3]], [1.9, 1.7, 1.4, 1.1, 0.7]], [[[-17 + j(1.5), j(1)], [-7, j(1)], [0, 0], [8, j(0.8)], [x - q - 0.5, 0]], [1.7, 1.8, 1.9, 1.9, 2.4], { root: true }]], gem: [x, 0, r], ties: [[x - q - 4.5, 0, 0.3], [x - q - 2.9, 0, 0.3]], buds: [[x - 1, -q - 1, -1.8], [x - 1, q + 1, 1.8]] }; },
+  baguette: (j) => { const l = 27 + j(1.8), c = j(1.6); return { wood: [[[[-8 + j(0.8), 0], [-6, 0], [-3.5, 0], [0, 0], [3, 0], [4.6, 0], [15, c], [l, c * 0.3]], [1.9, 2, 1.3, 1.4, 1.8, 1.1, 0.95, 0.6], { root: true }]], vine: [5, l - 3, c], gem: [l + 1.6, c * 0.3, 1.9], buds: [[9, c - 1, -1.1]] }; },
 };
 const f1 = (v) => v.toFixed(1);
-const curve = (p, sharp) => { // points → tracé, arrondi aux points du milieu
+const curve = (p) => { // points → tracé, arrondi aux points du milieu
   let d = `M${f1(p[0][0])} ${f1(p[0][1])}`;
-  for (let i = 1; i < p.length; i++) { const a = p[i], b = p[i + 1]; d += sharp || !b ? `L${f1(a[0])} ${f1(a[1])}` : `Q${f1(a[0])} ${f1(a[1])} ${b === p.at(-1) ? `${f1(b[0])} ${f1(b[1])}` : `${f1((a[0] + b[0]) / 2)} ${f1((a[1] + b[1]) / 2)}`}`; if (!sharp && b && b === p.at(-1)) break; }
+  for (let i = 1; i < p.length; i++) { const a = p[i], b = p[i + 1]; d += !b ? `L${f1(a[0])} ${f1(a[1])}` : `Q${f1(a[0])} ${f1(a[1])} ${b === p.at(-1) ? `${f1(b[0])} ${f1(b[1])}` : `${f1((a[0] + b[0]) / 2)} ${f1((a[1] + b[1]) / 2)}`}`; if (b && b === p.at(-1)) break; }
   return d;
 };
 
@@ -69,11 +64,11 @@ const MAIN = 11, woods = new Map();
 export function wild(seed) {
   if (woods.has(seed)) return woods.get(seed);
   const rng = dice(Math.imul(seed + 11, 2246822519)), j = (v) => (rng() * 2 - 1) * v, one = (l) => l[Math.floor(rng() * l.length)];
-  const thin = rng() < 0.22, style = one(["droite", "droite", "volute", "volute", "zigzag", "bosse"]), side = rng() < 0.5 ? 1 : -1, fat = thin ? 0.68 : 0.9 + rng() * 0.2;
+  const thin = rng() < 0.27, style = one(["droite", "droite", "courbe", "courbe", "volute", "bosse"]), side = rng() < 0.5 ? 1 : -1, fat = thin ? 0.68 : 0.9 + rng() * 0.2;
   const nodes = [{ x: 0, y: 0, p: -1, a: 0, r: 2.5 * fat }], add = (p, a, l, r) => { const o = nodes[p]; nodes.push({ x: o.x + Math.cos(a) * l, y: o.y + Math.sin(a) * l, p, a, r }); return nodes.length - 1; };
-  let a = 0;
+  let a = style === "courbe" ? -0.8 * side : 0;
   for (let i = 1; i <= MAIN; i++) {
-    if (style === "volute" && i > 7) a += side * 1.02; else if (style === "zigzag" && i > 4) a = (i % 2 ? 0.74 : -0.74) + j(0.12); else a = a * 0.55 + j(0.17);
+    if (style === "volute" && i > 7) a += side * 1.02; else if (style === "courbe") a += side * 0.16 + j(0.03); else a = a * 0.55 + j(0.17);
     add(i - 1, a, style === "volute" && i > 7 ? 3.7 : 4.6 + j(0.5), (2.4 - (1.25 * i) / MAIN) * fat);
   }
   const twig = (k, da, n) => { let p = k, b = nodes[k].a + da; for (let i = 0; i < n; i++) { p = add(p, b, 4.4 + j(0.6), nodes[k].r * (0.82 - i * 0.14)); b += j(0.16) - da * 0.1; } };
@@ -83,7 +78,8 @@ export function wild(seed) {
     peigne: () => { const k = spot(2), s = rng() < 0.5 ? 1 : -1; if (k) for (let q = 0; q < 3; q++) { twig(k + q, s * (1.15 + j(0.12)), 2); take(k + q); } }, balai: () => { const k = spot(0); if (k) { twig(k, 0.52 + j(0.1), 2); twig(k, -0.52 + j(0.1), 2); take(k); } },
     ergot: () => { const k = spot(0); if (k) { twig(k, (rng() < 0.5 ? 1 : -1) * (1.2 + j(0.15)), 2); take(k); } },
   };
-  const names = Object.keys(makes).sort(() => rng() - 0.5).slice(0, rng() < 0.65 ? 3 : 2); names.sort((x) => (x === "peigne" ? -1 : 1)).forEach((k) => makes[k]());
+  const all = Object.keys(makes); for (let i = 1; i < all.length; i++) for (let q = i; q && rng() < 0.5; q--) [all[q - 1], all[q]] = [all[q], all[q - 1]]; // mélange écrit à la main : `sort` au hasard donne un ordre différent selon le navigateur
+  const names = all.slice(0, rng() < 0.65 ? 3 : 2).sort((a, b) => (b === "peigne" ? 1 : 0) - (a === "peigne" ? 1 : 0)); names.forEach((k) => makes[k]());
   const q = rng(), left = [...GIFTS], knots = Array.from({ length: q < 0.34 ? 0 : q < 0.72 ? 1 : q < 0.93 ? 2 : 3 }, () => ({ n: 2 + Math.floor(rng() * (nodes.length - 2)), k: left.splice(Math.floor(rng() * left.length), 1)[0] }));
   const tips = nodes.map((_, i) => i).filter((i) => i && !nodes.some((o) => o.p === i)), leaves = tips.flatMap((n) => (rng() < 0.55 ? [{ n, a: rng() * 6.28, s: 2.4 + rng() * 1.5 }] : []));
   const [name, wood, light, green] = one(TREES), T = { seed, nodes, knots, leaves, thin, style, features: names, tree: name, wood, light, green, tale: one(TALES), burl: style === "bosse" ? MAIN : -1 };
@@ -100,12 +96,12 @@ export function read(T, cuts) {
     for (const k of kids[at]) if (k !== next) { const d = N[k].a - N[next].a; arms.push({ k, at, s: along.at(-1), l: deep[k] + seg(k), after, turn: Math.atan2(Math.sin(d), Math.cos(d)) }); }
     along.push(along.at(-1) + seg(next)); path.push(next); at = next;
   }
-  const L = along.at(-1), big = arms.filter((a) => a.l > 6), turns = path.slice(2).map((k, i) => { const d = N[k].a - N[path[i + 1]].a; return Math.atan2(Math.sin(d), Math.cos(d)); });
-  const pair = big.find((a) => big.some((b) => b !== a && b.at === a.at && Math.sign(b.turn) !== Math.sign(a.turn))), curl = Math.abs(turns.slice(-4).reduce((a, b) => a + b, 0)), zig = turns.filter((v, i) => Math.abs(v) > 0.8 && i && Math.sign(turns[i - 1]) === -Math.sign(v)).length;
-  const fork = big.find((a) => Math.abs(a.turn) < 1 && a.after < a.l * 1.75), sub = big.filter((a) => a.turn > 0.4).length > 2 || big.filter((a) => a.turn < -0.4).length > 2 ? "harpe"
-    : pair && Math.abs(pair.turn) > 0.88 ? "arbalete" : pair && pair.after < 14 ? "torche" : fork ? (fork.s < 17 ? "fronde" : "arc") : curl > 2.1 ? "sceptre" : zig > 1 ? "crosse"
-    : (T.burl > 0 && keep[T.burl]) || big.some((a) => a.after < 17) ? "hache" : T.thin && L < 36 ? "baguette" : L < 21 ? "dague" : L < 38 ? "epee" : "lance";
-  return { keep, path, along, arms, L, wood, sub, hold: (pair ?? fork)?.s };
+  const L = along.at(-1), big = arms.filter((a) => a.l > 6), turns = path.slice(2).map((k, i) => { const d = N[k].a - N[path[i + 1]].a; return Math.atan2(Math.sin(d), Math.cos(d)); }), sum = (l) => Math.abs(l.reduce((a, b) => a + b, 0)), sharp = Math.max(0, ...turns.map(Math.abs));
+  const pair = big.find((a) => big.some((b) => b !== a && b.at === a.at && Math.sign(b.turn) !== Math.sign(a.turn))), fork = big.find((a) => Math.abs(a.turn) < 1 && a.after < a.l * 1.75), blade = L < 26 ? "dague" : "epee";
+  const [sub, used] = pair && Math.abs(pair.turn) > 0.88 ? [pair.s < L * 0.36 ? blade : "arbalete", 2] // une croix : garde près de la main, arbalète plus haut
+    : pair && pair.after < 14 ? ["sceptre", 2] : fork ? ["fronde", 1] : sum(turns.slice(-4)) > 2.1 ? ["sceptre", 0] : L > 20 && sharp < 0.5 && sum(turns) > 0.7 ? ["arc", 0]
+    : big.some((a) => a.after < 17) ? ["hache", 1] : sharp > 0.8 || (T.burl > 0 && keep[T.burl]) ? ["hache", 0] : [T.thin && L < 36 ? "baguette" : L < 21 ? "dague" : L < 38 ? "epee" : "lance", 0];
+  return { keep, path, along, arms, L, wood, sub, vague: big.length - used > 1, hold: (pair ?? fork)?.s }; // vague : trop de rameaux pour y voir une arme
 }
 /** Les membres à dessiner : un par rameau, le tronc en dernier, et un moignon à chaque cassure. P : position des nœuds ; from : le morceau qui part du segment `from`. */
 export function limbs(T, P, cuts, z = 1, from = 0) {
@@ -119,7 +115,14 @@ export function limbs(T, P, cuts, z = 1, from = 0) {
   };
   walk(start, from || 1, true); return out;
 }
-const TYPICAL = { arc: [45, 34, 30], fronde: [32, 24, 26], arbalete: [52, 34, 31], harpe: [58, 40, 33], epee: [34, 30, 34], dague: [17, 17, 22], hache: [40, 34, 33], lance: [55, 48, 54], sceptre: [60, 46, 42], torche: [38, 28, 35], baguette: [32, 28, 27], crosse: [50, 44, 36] }; // bois, longueur, taille dessinée
+const TYPICAL = { arc: [45, 34], fronde: [32, 24], arbalete: [52, 34], epee: [34, 30], dague: [17, 17], hache: [40, 34], lance: [55, 48], sceptre: [60, 46], baguette: [32, 28] }; // bois, longueur
+/** L'arme taillée dans ce bois : tout ce qu'il faut pour la dessiner. `far` l'allonge, `heavy` l'épaissit. */
+function carved(k, seed, heavy, far) {
+  const rng = dice(seed), F = SHAPES[k]((v) => (rng() * 2 - 1) * v), parts = F.wood.map(([p, r, o = {}], i) => ({ p, r: r.map((v) => v * (1 + heavy * 0.6)), cut: false, flare: false, salt: (Math.abs(seed) % 997) + i, ...o })), main = parts.at(-1), g = F.gem;
+  const X = [...parts.flatMap((l) => l.p), ...(g ? [[g[0] - g[2], g[1] - g[2]], [g[0] + g[2], g[1] + g[2]]] : []), ...(F.over ? [F.over.slice(0, 2), F.over.slice(2)] : []), ...(F.cord?.bolt ? [[F.cord.bolt, 0]] : [])], q = (f, i) => f(...X.map((p) => p[i]));
+  const leaves = F.buds.flatMap(([x, y, a]) => (rng() < 0.6 ? [[x, y, a + rng() * 0.5, 2.3 + rng() * 1.1]] : []));
+  return { size: 1 + far, limbs: parts, main: curve(main.p), twigs: parts.slice(0, -1).map((l) => curve(l.p)).join(""), cord: F.cord, ties: F.ties ?? [], plates: F.plates ?? [], groove: F.groove, vine: F.vine, gem: g, leaves, tip: g ?? main.p.at(-1), at: main.p[1], end: F.buds[0], box: [q(Math.min, 0) - 2, q(Math.min, 1) - 2, q(Math.max, 0) + 2, q(Math.max, 1) + 2] };
+}
 /** « b-graine-cassures-écorce ôtée-entailles » : la branche sauvage et tout ce qu'on lui a fait. */
 export const wildId = (seed, cuts = [], bare = [], cutsKnife = []) => `b-${seed.toString(36)}-${cuts.map((i) => i.toString(36)).join("")}-${bare.reduce((a, i) => a + 2 ** i, 0).toString(36)}-${cutsKnife.map((i) => i.toString(36)).join("")}`;
 const WILD = /^b-([0-9a-z]{1,6})-([0-9a-z]{0,12})-([0-9a-z]{1,7})-([0-9a-z]{0,3})$/;
@@ -127,22 +130,18 @@ function made(id) {
   const m = WILD.exec(id); if (!m) return null;
   const seed = parseInt(m[1], 36), T = wild(seed), N = T.nodes, nums = (t) => [...t].map((c) => parseInt(c, 36)), cuts = nums(m[2]), cutsKnife = nums(m[4]), mask = parseInt(m[3], 36), bare = N.map((_, i) => Math.floor(mask / 2 ** i) % 2 === 1);
   if ([...cuts, ...cutsKnife].some((i) => i < 1 || i >= N.length) || cuts.some((i) => i < 4)) return null;
-  const V = read(T, cuts), S = SUBS[V.sub], [wood, long, size] = TYPICAL[V.sub], z = clamp(size / V.L, 0.45, 1.25);
-  // repère du héros : poignée en (0, 0), pointe vers la droite
+  const V = read(T, cuts), S = SUBS[V.sub], [wood, long] = TYPICAL[V.sub], z = clamp(34 / V.L, 0.45, 1.25);
+  // la branche brute, posée pointe vers la droite
   const far0 = N[V.path[Math.ceil(V.path.length * 0.6)] ?? V.path.at(-1)], turn = -Math.atan2(far0.y, far0.x), c = Math.cos(turn) * z, s = Math.sin(turn) * z, hold = S.fam === "arc" ? Math.max(0, (V.hold ?? V.L * 0.4) - 4) : Math.min(9, V.L * 0.27);
   const raw = ([x, y]) => [x * c - y * s, x * s + y * c], hi = Math.max(1, V.along.findIndex((v) => v >= hold)), f = (hold - V.along[hi - 1]) / (V.along[hi] - V.along[hi - 1]), A = N[V.path[hi - 1]], B = N[V.path[hi]], O = raw([A.x + (B.x - A.x) * f, A.y + (B.y - A.y) * f]);
-  const P = N.map((o) => { const q = raw([o.x, o.y]); return [q[0] - O[0], q[1] - O[1]]; }), chains = [];
-  const walk = (from, k) => { const l = [P[from]]; for (let at = k; at;) { l.push(P[at]); const next = N.map((_, i) => i).filter((i) => i && V.keep[i] && N[i].p === at); next.slice(1).forEach((q) => walk(at, q)); at = next[0]; } chains.push(l); };
-  V.arms.forEach((a) => walk(a.at, a.k));
+  const P = N.map((o) => { const q = raw([o.x, o.y]); return [q[0] - O[0], q[1] - O[1]]; });
   const spot = (i) => V.along[V.path.indexOf(i)] / V.L, notches = cutsKnife.filter((i) => V.keep[i]), zone = (i) => { const q = V.path.includes(i) ? spot(i) : 1; return q < 0.36 ? 0 : q < 0.7 ? 1 : 2; }, z3 = [0, 0, 0]; notches.forEach((i) => z3[zone(i)]++);
   const powers = {}, seen = T.knots.filter((k) => V.keep[k.n] && bare[k.n]).slice(0, 2); seen.forEach((k) => (powers[k.k] = 1));
-  const heavy = clamp((V.wood / wood - 1) * 0.4, -0.18, 0.18), far = clamp((V.L / long - 1) * 0.3, -0.1, 0.1), short = S.range < 900, reach = (1 + far) * (1 + 0.06 * z3[1]) * (WOODS[T.tree].fx === "elance" ? 1.12 : 1), tipN = V.path.at(-1);
+  const heavy = clamp((V.wood / wood - 1) * 0.4, -0.18, 0.18), far = clamp((V.L / long - 1) * 0.3, -0.1, 0.1), short = S.range < 900, reach = (1 + far) * (1 + 0.06 * z3[1]) * (WOODS[T.tree].fx === "elance" ? 1.12 : 1);
   const pts = P.filter((_, i) => V.keep[i]);
-  return { ...S, id, sub: V.sub, seed, care: 0, tree: T.tree, fx: WOODS[T.tree].fx, name: `${T.tree} ${T.tale}`, rare: seen.length * 2, powers, notches: z3, dmg: S.dmg * (1 + heavy) * (1 + 0.06 * z3[2]), cd: (S.cd * (1 + heavy)) / (1 + 0.06 * z3[0]), range: short ? S.range * reach : S.range, ...(S.speed ? { speed: S.speed * (short ? 1 : reach) } : {}),
-    temper: temper(V.sub, heavy, short ? far : 0), wood: T.wood, light: T.light, green: T.green, w: T.thin ? 2.6 : 3.4, main: curve(V.path.map((i) => P[i])), twigs: chains.map((l) => curve(l)).join(""), burl: V.keep[T.burl] ? [...P[T.burl], 4.6 * z + 1, 4 * z + 1] : undefined,
-    tip: V.sub === "sceptre" ? P[V.path.at(-3)] : [P[tipN][0] + 3, P[tipN][1]], dx: P[tipN][0] - ({ epee: 26, dague: 15, hache: 21, lance: 37 }[V.sub] ?? P[tipN][0]), leaves: T.leaves.filter((l) => V.keep[l.n]).map((l) => [...P[l.n], l.a, l.s]),
-    extra: "", at: P[V.path[1]], end: P[tipN], limbs: limbs(T, P, cuts, z * 0.9), marks: notches.map((i) => { const q = N[i].a + turn + 1.3, o = P[i]; return [o[0] - Math.cos(q) * 2.4, o[1] - Math.sin(q) * 2.4, o[0] + Math.cos(q) * 2.4, o[1] + Math.sin(q) * 2.4]; }),
-    box: [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))] };
+  return { ...S, id, sub: V.sub, vague: V.vague, seed, care: 0, tree: T.tree, fx: WOODS[T.tree].fx, name: `${T.tree} ${T.tale}`, rare: seen.length * 2, powers, notches: z3, dmg: S.dmg * (1 + heavy) * (1 + 0.06 * z3[2]), cd: (S.cd * (1 + heavy)) / (1 + 0.06 * z3[0]), range: short ? S.range * reach : S.range, ...(S.speed ? { speed: S.speed * (short ? 1 : reach) } : {}),
+    temper: temper(V.sub, heavy, short ? far : 0), wood: T.wood, light: T.light, green: T.green, extra: "", ...carved(V.sub, Math.imul(seed + 3, 2654435761) ^ cuts.reduce((a, i) => a * 37 + i, 1), heavy, far),
+    raw: { limbs: limbs(T, P, cuts, z * 0.9), burl: V.keep[T.burl] ? [...P[T.burl], 4.6 * z + 1, 4 * z + 1] : undefined, leaves: T.leaves.filter((l) => V.keep[l.n]).map((l) => [...P[l.n], l.a, l.s]), box: [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))] } };
 }
 const temper = (k, heavy, far) => [heavy > 0.07 ? ["lourde", "lourd"] : heavy < -0.07 ? ["légère", "léger"] : "", Math.abs(far) > 0.04 ? (far > 0 ? ["longue", "long"] : ["courte", "court"]) : ""].map((w) => w && w[["arc", "fronde", "sceptre"].includes(k) ? 1 : 0]).filter(Boolean).join(" et ");
 
@@ -166,18 +165,10 @@ export function branch(id) {
   // caractère : lourde = plus fort mais plus lent, à puissance égale ; portée à part
   const q = rng(), rare = seed === null ? 0 : q < 0.62 ? 0 : q < 0.92 ? 1 : 2, heavy = seed === null ? 0 : j(0.18), far = seed === null ? 0 : j(0.1), powers = {};
   while (Object.keys(powers).length < rare) powers[one(GIFTS)] = 1; // rare : elle offre un pouvoir dès le départ ; légendaire : deux
-  const [tree, wood, light, green] = one(TREES), F = SHAPES[k](j), twigs = [...F.twigs], ends = F.twigs.map((t) => t.at(-1));
-  for (let n = Math.floor(rng() * 3); n > 0; n--) { // petits rameaux au hasard
-    const i = Math.floor(rng() * (F.main.length - 1)), [a, b] = [F.main[i], F.main[i + 1]], t = rng(), x = a[0] + (b[0] - a[0]) * t, y = a[1] + (b[1] - a[1]) * t, side = rng() < 0.5 ? -1 : 1, l = 4 + rng() * 4, e = [x + l * 0.6, y + side * l * 0.8];
-    twigs.push([[x, y], e]); ends.push(e);
-  }
-  if (!ends.length) ends.push(F.main.at(-1));
-  const leaves = Array.from({ length: Math.floor(rng() * 4) + (rare === 2 ? 1 : 0) }, () => { const e = one(ends); return [e[0], e[1], rng() * 6.28, 2.8 + rng() * 1.6]; });
-  const X = [...F.main, ...twigs.flat()], fx = seed === null ? "" : WOODS[tree].fx, reach = fx === "elance" ? 1.12 : 1, b = { ...S, id, sub: k, seed, care, tree, fx, name: seed === null ? FAMILIES[S.fam] : `${tree} ${one(TALES)}`, rare: rare * 2, powers,
+  const [tree, wood, light, green] = one(TREES), fx = seed === null ? "" : WOODS[tree].fx, reach = fx === "elance" ? 1.12 : 1, b = { ...S, id, sub: k, seed, care, tree, fx, name: seed === null ? FAMILIES[S.fam] : `${tree} ${one(TALES)}`, rare: rare * 2, powers,
     dmg: S.dmg * (1 + heavy) * (1 + BONUS[care]), cd: S.cd * (1 + heavy), range: S.range > 900 ? S.range : S.range * (1 + far) * reach, ...(S.range > 900 ? { speed: S.speed * reach } : {}),
     temper: temper(k, heavy, S.range < 900 ? far : 0),
-    wood, light, green, w: (F.w ?? 3.4) + j(0.45), main: curve(F.main, F.sharp), twigs: twigs.map((t) => curve(t)).join(""), burl: F.burl, tip: F.tip ?? F.main.at(-1), leaves, limbs: [...twigs.map((t, i) => ({ p: t, r: t.map((_, q) => (F.w ?? 3.4) * (0.44 - (0.2 * q) / (t.length - 1))), cut: i % 3 === 1, flare: true, salt: i + 2 + ((seed ?? 1) % 997) })), { p: F.main, r: F.main.map((_, q) => (F.w ?? 3.4) * (0.62 - (0.2 * q) / (F.main.length - 1))), cut: true, root: true, salt: (seed ?? 1) % 997 }], extra: one(EXTRAS), ribbon: one(RIBBONS), at: F.main[1], end: one(ends),
-    box: [Math.min(...X.map((p) => p[0])), Math.min(...X.map((p) => p[1])), Math.max(...X.map((p) => p[0])), Math.max(...X.map((p) => p[1]))] };
+    wood, light, green, extra: one(EXTRAS), ribbon: one(RIBBONS), ...carved(k, s, heavy, far) };
   if (known.size > 2000) known.clear();
   known.set(id, b); return b;
 }

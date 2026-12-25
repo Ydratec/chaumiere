@@ -74,8 +74,8 @@ test("donjon : terrain spécial de chaque monde, et partie complète dans chacun
 
 test("donjon : branches uniques, identiques partout, et identifiants douteux refusés", () => {
   const ids = Object.keys(FAMILIES).flatMap((f) => Array.from({ length: 400 }, () => find(f)));
-  assert.equal(new Set(ids.map((i) => branch(i).main + branch(i).twigs)).size, new Set(ids).size);
-  assert.equal(new Set(ids.map((i) => branch(i).sub)).size, 12);
+  assert.equal(new Set(ids.map((i) => JSON.stringify([branch(i).main, branch(i).twigs, branch(i).leaves, branch(i).tree]))).size, new Set(ids).size);
+  assert.equal(new Set(ids.map((i) => branch(i).sub)).size, 9);
   for (const i of ids) { const b = branch(i), S = SUBS[b.sub as keyof typeof SUBS]; assert.equal(Object.keys(b.powers).length * 2, b.rare); assert.ok(Math.abs(b.dmg / b.cd / (S.dmg / S.cd) - 1) < 1e-9); assert.ok(!/NaN|undefined/.test(b.main + b.twigs)); }
   const raw = branch("lance-k3f9a"), cut = branch("lance-k3f9a-3"); assert.equal(cut.main, raw.main); assert.equal(cut.name, raw.name); assert.ok(Math.abs(cut.dmg / raw.dmg - 1.1) < 1e-9);
   for (const x of ["", "__proto__", "constructor", "arc-", "arc-ZZ", "arc-1234567", "arc-1-4", "arc-1-", "arc-1-2-3", "arc-1.5", "arc-1.0.1", "arc.", ".1", null, 3, {}]) assert.equal(branch(x), null);
@@ -85,16 +85,29 @@ test("donjon : chaque sous-groupe se bat à sa façon", () => {
   const fight = (stick: string, at: number[][]) => { const st = create({ players: [{ stick }], seed: 2 }), p = st.players[0]; st.walls = []; p.x = 160; p.y = 400; dummy(st, 0, 0); const f = st.foes[0]; st.foes = at.map(([x, y], i) => ({ ...f, id: 90 + i, x: 160 + x, y: 400 + y, cd: 99 })); run(st, 1.1); return st.foes.map((o: { hp: number }) => o.hp < 999); };
   assert.deepEqual(fight("epee", [[0, -140]]), [false]); assert.deepEqual(fight("lance", [[0, -140]]), [true]);
   assert.deepEqual(fight("arc", [[0, -100], [0, -150]]), [true, false]); assert.deepEqual(fight("arbalete", [[0, -100], [0, -150]]), [true, true]);
-  assert.deepEqual(fight("torche", [[0, -100], [40, -110]]), [true, true]); assert.deepEqual(fight("crosse", [[0, -100], [80, -110], [150, -110]]), [true, true, true]);
-  assert.deepEqual(fight("harpe", [[0, -160], [36, -160], [-36, -160]]), [true, true, true]);
 });
 
 test("donjon : casser une branche brute garde sa rareté et donne une arme jouable", () => {
   for (let i = 0; i < 200; i++) {
     const raw = drop(1), m = /^b-([0-9a-z]+)--0-\.(\d)$/.exec(raw)!, seed = parseInt(m[1], 36), T = wild(seed); assert.ok(branch(raw).dmg > 0);
-    for (const cut of [4 + (i % 8), T.nodes.length - 1]) { const b = branch(`${wildId(seed, [cut])}.${m[2]}`); assert.equal(b.rare, Number(m[2])); assert.ok(b.dmg > 0 && b.limbs.length); assert.ok(!/null|NaN/.test(JSON.stringify(b.limbs))); assert.ok(b.limbs.some((l: { cut: boolean }) => l.cut)); }
+    for (const cut of [4 + (i % 8), T.nodes.length - 1]) { const b = branch(`${wildId(seed, [cut])}.${m[2]}`); assert.equal(b.rare, Number(m[2])); assert.ok(b.dmg > 0 && b.limbs.length); assert.ok(!/null|NaN/.test(JSON.stringify(b.limbs))); assert.ok(b.raw.limbs.some((l: { cut: boolean }) => l.cut)); }
     const P = T.nodes.map((o: { x: number; y: number }) => [o.x, o.y]); assert.ok(limbs(T, P, [], 1, 5).length); // le morceau qui tombe
   }
+});
+
+test("donjon : une branche donne la même arme sur tous les appareils", () => { // valeurs figées : si elles bougent, les armes déjà gagnées changent
+  assert.deepEqual([7919, 15838, 23757, 31676, 39595, 47514].map((s) => { const b = branch(wildId(s, [7])); return `${b.sub} ${b.tree}`; }), ["lance Bouleau","hache Chêne","fronde Ébène","hache Olivier","hache Cerisier","epee Olivier"]);
+});
+
+test("donjon : la forme de la branche annonce son arme", () => {
+  let arcs = 0, vague = 0; const uncut: Record<string, number> = {};
+  for (let i = 1; i <= 600; i++) {
+    const T = wild(i * 7919), twigs = T.nodes.map((_: unknown, k: number) => k).filter((k: number) => k > 11 && T.nodes[k].p <= 11), bare = read(T, twigs), first = read(T, []);
+    assert.equal(bare.vague, false); // toute branche donne une arme une fois ses rameaux cassés
+    if (T.style === "courbe") { assert.equal(bare.sub, "arc"); arcs++; } else assert.notEqual(bare.sub, "arc"); // un arc vient d'une belle courbe, et de rien d'autre
+    if (first.vague) vague++; else uncut[first.sub] = (uncut[first.sub] ?? 0) + 1;
+  }
+  console.log(`branches entières : ${vague} trop touffues sur 600`, JSON.stringify(uncut)); assert.ok(arcs > 120 && Math.max(...Object.values(uncut)) < 200);
 });
 
 test("donjon : une branche sauvage devient l'arme que sa forme évoque", () => {
@@ -105,8 +118,8 @@ test("donjon : une branche sauvage devient l'arme que sa forme évoque", () => {
     got.forEach((k) => (all[k] = (all[k] ?? 0) + 1)); sum += got.size;
   }
   console.log(`armes possibles par branche : ${(sum / 150).toFixed(1)}`, JSON.stringify(all), tries);
-  assert.equal(Object.keys(all).length, 12); assert.ok(sum / 150 >= 4);
-  for (let i = 0; i < 300; i++) { const s = i * 7919, T = wild(s), b = branch(wildId(s, [5 + (i % 6)], T.nodes.map((_: unknown, k: number) => k).slice(1), [2, 3])); assert.ok(b && b.dmg > 0 && b.cd > 0 && !/NaN|undefined|Infinity/.test(JSON.stringify([b.main, b.twigs, b.box, b.tip, b.dx, b.at]))); }
+  assert.equal(Object.keys(all).length, 9); assert.ok(sum / 150 >= 4);
+  for (let i = 0; i < 300; i++) { const s = i * 7919, T = wild(s), b = branch(wildId(s, [5 + (i % 6)], T.nodes.map((_: unknown, k: number) => k).slice(1), [2, 3])); assert.ok(b && b.dmg > 0 && b.cd > 0 && !/NaN|undefined|Infinity/.test(JSON.stringify([b.main, b.twigs, b.box, b.tip, b.raw, b.at]))); }
   const s = Array.from({ length: 200 }, (_, i) => i).find((i) => wild(i).knots.some((k: { n: number }) => k.n < 4))!, T = wild(s), k = T.knots.find((q: { n: number }) => q.n < 4)!;
   assert.ok(!(k.k in branch(wildId(s)).powers)); assert.ok(k.k in branch(wildId(s, [], [k.n])).powers); // caché sous l'écorce, puis découvert
   for (const x of ["b-", "b-1", "b-1-1-0-", "b-1-zz-0-", "b-1--0-1111", "b-1--0-z", "b-1--99999999-"]) assert.equal(branch(x), null);

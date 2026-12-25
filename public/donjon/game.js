@@ -166,7 +166,7 @@ function describe(e, id) {
 /** La vignette d'une branche dans une liste : son dessin, sa force, et si elle vaut mieux que celle qu'on tient. */
 function tile(id, size, pressed) {
   const b = document.createElement("button"), B = branch(id), n = document.createElement("span"), d = force(id) - force(stick); b.setAttribute("aria-pressed", pressed); b.setAttribute("aria-label", `${B.name}, ${B.dream}, ${RARITY[B.rare]}`);
-  n.textContent = force(id); n.className = d > 0 ? "plus" : ""; b.append(stickPicture(id, size, pressed ? 1 : 0), n); b.classList.add(`t${B.rare}`); return b;
+  n.textContent = force(id); n.className = d > 0 ? "plus" : ""; b.append(stickPicture(id, size), n); b.classList.add(`t${B.rare}`); return b;
 }
 const order = Object.keys(SUBS), ranked = (l) => l.sort((a, b) => branch(b).rare - branch(a).rare || order.indexOf(branch(a).sub) - order.indexOf(branch(b).sub));
 /** Peut-on forger quelque chose ? */
@@ -184,7 +184,7 @@ function showHero() {
 const MANY = ["communes", "belles", "rares", "épiques"];
 function showForge(first) {
   let main = first && branch(first).rare < 4 ? first : null, gifts = [], busy = false; const hands = () => Object.values(held);
-  const slot = (e, id, hint, off) => { e.replaceChildren(id ? stickPicture(id, e.id === "enclume" ? 104 : 72, e.id === "enclume" ? 1 : 0) : Object.assign(document.createElement("span"), { textContent: hint })); e.className = `pose ${id ? `plein t${branch(id).rare}` : ""}`; e.disabled = !id; e.setAttribute("aria-label", id ? `Retirer ${branch(id).name}` : hint); e.onclick = () => { if (busy) return; off(); show(); }; };
+  const slot = (e, id, hint, off) => { e.replaceChildren(id ? stickPicture(id, e.id === "enclume" ? 104 : 72) : Object.assign(document.createElement("span"), { textContent: hint })); e.className = `pose ${id ? `plein t${branch(id).rare}` : ""}`; e.disabled = !id; e.setAttribute("aria-label", id ? `Retirer ${branch(id).name}` : hint); e.onclick = () => { if (busy) return; off(); show(); }; };
   function show(done = null) {
     const rare = main ? branch(main).rare : -1, can = main && bundle.filter((o) => o !== main && !hands().includes(o) && branch(o).rare === rare).length, left = 2 - gifts.length, ok = main && !left, up = ok && raised(main);
     slot($("enclume"), main, "Arme à améliorer", () => { main = null; gifts = []; }); slot($("feu1"), gifts[0], "À brûler", () => gifts.splice(0, 1)); slot($("feu2"), gifts[1], "À brûler", () => gifts.splice(1, 1));
@@ -211,10 +211,10 @@ function showForge(first) {
 function carve(raw, back) {
   let x = 150, y = 150; if (st) { const p = st.players[me], ok = (o) => !blocked(st, o[0], o[1], 34), l = [[p.x, p.y - 140], [p.x, p.y + 90], [W / 2, H * 0.4], [W / 2, H * 0.7], [90, H * 0.55], [230, H * 0.55]]; [x, y] = l.find(ok) ?? l[2]; }
   panel("taille"); $("tete").hidden = true; note("", 0); dive = 0; const leave = (id) => { bare = null; back(id); };
-  const form = (id, trying) => { $("taetat").textContent = trying ? "Si tu casses ici :" : raw === id && !open(raw).cuts.length ? "Plie un rameau jusqu'à ce qu'il casse" : "Ton arme"; $("tabas").className = trying ? "essai" : ""; $("taimage").replaceChildren(stickPicture(id, 136, 1)); describe($("tadesc"), id); $("tarecoller").hidden = !open(raw).cuts.length; };
+  const form = (id, trying) => { $("taetat").textContent = trying ? "Si tu casses ici :" : raw === id && !open(raw).cuts.length ? "Plie un rameau jusqu'à ce qu'il casse" : "Ton arme"; $("tabas").className = trying ? "essai" : ""; const no = branch(id).vague; $("taprendre").disabled = $("taranger").disabled = no; $("taplus").disabled = false; if (no) { $("taimage").replaceChildren(); $("tadesc").replaceChildren("Trop de rameaux pour y voir une arme."); } else { $("taimage").replaceChildren(stickPicture(id, 136)); describe($("tadesc"), id); } $("tarecoller").hidden = !open(raw).cuts.length; };
   bare = breaker(raw, x, y, spray, form, (id, back) => { raws[raws.indexOf(raw)] = raw = id; if (back) return keep(); met.casse = 1; save("vus", met); keep(); shake = Math.max(shake, 0.25); });
   const done = (own) => { const id = bare.id(); raws.splice(raws.indexOf(raw), 1); if (own) { take(id); net?.ws?.send(JSON.stringify({ t: "stick", stick: id, rune: runeOf(id), arbre: tree })); } else { bundle.push(id); news.push(id); keep(); } leave(id); };
-  $("taprendre").onclick = () => done(true); $("taranger").onclick = () => done(false); $("taplus").onclick = () => leave(null); $("tarecoller").onclick = () => { finger = null; bare?.undo(); };
+  const turn = (own) => { for (const k of ["taprendre", "taranger", "taplus"]) $(k).disabled = true; $("tarecoller").hidden = true; if (CALM) done(own); else bare.become(() => done(own)); }; $("taprendre").onclick = () => turn(true); $("taranger").onclick = () => turn(false); $("taplus").onclick = () => leave(null); $("tarecoller").onclick = () => { finger = null; bare?.undo(); };
 }
 { const z = $("taplan"), at = (e) => [(e.clientX - view[0]) / view[2], (e.clientY - view[1]) / view[2]], end = (e) => { if (finger === e.pointerId) { finger = null; bare?.release(); } };
   z.onpointerdown = (e) => { if (finger !== null || !bare || dive < 0.9) return; finger = e.pointerId; z.setPointerCapture(e.pointerId); if (!bare.grab(...at(e))) finger = null; };
@@ -306,7 +306,7 @@ function showBook() {
   if (arms) {
     const S = SUBS[arm_], [m, rest] = skill(arm_), rows = [[GESTE, ...GESTES[arm_]], [STYLE, ...STYLES[S.fam]], [VITE, "Main sûre", `${GESTES[arm_][0].toLowerCase()} une attaque sur trois`]];
     $("betefiche").replaceChildren(el("div", "", el("b", "", `${S.dream}, maîtrise ${m}`), `Dégâts +${m * 2} %. Encore ${lesson(m) - rest} monstres à vaincre pour la suivante.`, ...rows.map(([at, a, d]) => el("p", m >= at ? "" : "dort", `${at}. ${a} : ${d}`))));
-    return $("betes").replaceChildren(...Object.keys(SUBS).map((k) => { const e = el("button", "", stickPicture(find_(k), 84, 1), SUBS[k].dream, el("b", "", skill(k)[0])); e.setAttribute("aria-pressed", k === arm_); e.onclick = () => { arm_ = k; showBook(); }; return e; }));
+    return $("betes").replaceChildren(...Object.keys(SUBS).map((k) => { const e = el("button", "", stickPicture(find_(k), 84), SUBS[k].dream, el("b", "", skill(k)[0])); e.setAttribute("aria-pressed", k === arm_); e.onclick = () => { arm_ = k; showBook(); }; return e; }));
   }
   const n = bilan.tues[beast] ?? 0; $("betefiche").replaceChildren(el("div", "", el("b", "", n ? all[beast][0] : "Inconnue"), n ? `${all[beast][1].replace(/^./, (c) => c.toUpperCase())}. ` : "Tu ne l'as pas encore vaincue. ", n ? `${n} victoire${n > 1 ? "s" : ""}.` : ""));
   $("betes").replaceChildren(...Object.keys(all).map((k) => { const known = !!bilan.tues[k], e = el("button", known ? "" : "cle", portrait(k), known ? all[k][0] : "?"); e.setAttribute("aria-pressed", k === beast); e.onclick = () => { beast = k; showBook(); }; return e; }));
@@ -333,7 +333,7 @@ function solo(abime = false) {
 function pause(v) { if (!st || (st.phase !== "fight" && st.phase !== "exit")) return; paused = v; showPowers(st.players[me]); panel(v ? "arret" : undefined); ears(); }
 function showPowers(p) {
   const f = Object.entries(FUSIONS).filter(([, F]) => F.of.every((o) => p.powers[o]));
-  const B = branch(p.stick), can = [[GESTE, GESTES[B.sub]], [STYLE, STYLES[B.fam]]].filter(([at]) => p.mait >= at).map(([, [n, d]]) => { const e = line("graine-or", n, d.replace(/^./, (c) => c.toUpperCase()) + "."); e.firstChild.replaceWith(el("span", "logo", stickPicture(p.stick, 54, 1))); return e; });
+  const B = branch(p.stick), can = [[GESTE, GESTES[B.sub]], [STYLE, STYLES[B.fam]]].filter(([at]) => p.mait >= at).map(([, [n, d]]) => { const e = line("graine-or", n, d.replace(/^./, (c) => c.toUpperCase()) + "."); e.firstChild.replaceWith(el("span", "logo", stickPicture(p.stick, 54))); return e; });
   $("mespouvoirs").replaceChildren(...can, ...(p.rune ? [line(p.rune, `Rune : ${RUNES[p.rune].name}`, RUNES[p.rune].desc.split(" À l'épée : ")[branch(p.stick).speed ? 0 : RUNES[p.rune].desc.includes(" À l'épée : ") ? 1 : 0].replace(/^./, (c) => c.toUpperCase()))] : []), ...f.map(([k, F]) => line(k, F.name, F.desc)), ...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => line(k, POWERS[k].name + (v > 1 ? ` ×${v}` : ""), POWERS[k].desc.split(" À l'épée : ")[0])));
 }
 /** Garde le carnet, et le palier atteint même si on s'arrête en route. */
@@ -376,7 +376,7 @@ function windows() {
   $("gagnes").replaceChildren(...owned().filter((k) => !had.includes(k)).map((k) => line(k, `Nouveau charme : ${CHARMES[k].name}`, CHARMES[k].desc))); had = owned(); if (spare() && !st.defi) { const n = spare(), b = el("button", "", `${n} point${n > 1 ? "s" : ""} à placer dans ton arbre`); b.onclick = () => { quit(); showTree(); }; $("gagnes").append(b); }
   $("gagnes").append(...freshRunes().map((k) => line(k, `Nouvelle rune : ${RUNES[k].name}`, runeText(k))));
   { const { abime, defi } = st; $("suite").onclick = () => (defi ? (menu(), showDefi()) : net ? net.ws?.send(JSON.stringify({ t: "again", next })) : solo(abime)); }
-  $("trouvailles").replaceChildren(...st.found.slice(-4).map((raw) => { const e = document.createElement("button"), t = document.createElement("b"), size = st.found.length > 1 ? 86 : 130; t.className = `r${branch(raw).rare}`; t.textContent = RARITY[branch(raw).rare]; e.append(stickPicture(raw, size, 0, true), t, el("span", "", "Casser")); e.onclick = () => { const now = raws.find((o) => open(o).seed === open(raw).seed); if (now) carve(now, (id) => { panel("fin"); if (id) { t.textContent = branch(id).dream; e.replaceChildren(stickPicture(id, size, 1), t); e.disabled = true; } }); }; return e; }));
+  $("trouvailles").replaceChildren(...st.found.slice(-4).map((raw) => { const e = document.createElement("button"), t = document.createElement("b"), size = st.found.length > 1 ? 86 : 130; t.className = `r${branch(raw).rare}`; t.textContent = RARITY[branch(raw).rare]; e.append(stickPicture(raw, size, true), t, el("span", "", "Casser")); e.onclick = () => { const now = raws.find((o) => open(o).seed === open(raw).seed); if (now) carve(now, (id) => { panel("fin"); if (id) { t.textContent = branch(id).dream; e.replaceChildren(stickPicture(id, size), t); e.disabled = true; } }); }; return e; }));
   panel("fin");
 }
 
@@ -628,11 +628,9 @@ function drawShot(s, C, dt) {
   if (s.leaf) { g.rotate(Math.sin(clock * 20 + s.id) * 0.5); shape(g, "M-9 0Q-2 -6 10 0Q-2 6 -9 0Z", "#8fbf5c", 1.1); stroke(g, "M-8 0H7", "#e4f2c0", 1); }
   else if (s.k === "epee") { glow(16); shape(g, "M12 0Q8 -17 -8 -21Q3 -9 3 0Q3 9 -8 21Q8 17 12 0Z", "#ffffff", 0); stroke(g, "M12 0Q8 -17 -8 -21Q3 -9 3 0Q3 9 -8 21Q8 17 12 0Z", c, 1.6); }
   else if (s.k === "lance") { shape(g, "M-30 -1.600H10V1.600H-30Z", "#8a6248", 0.9); shape(g, "M8 -5L26 0L8 5L12 0Z", "#ffffff", 0); stroke(g, "M8 -5L26 0L8 5L12 0ZM-34 -4L-10 -3M-38 4L-12 3", c, 1.4); }
-  else if (s.k === "arc" || s.k === "harpe" || s.k === "arbalete") { const z = ({ harpe: 0.8, arbalete: 1.45 }[s.k] ?? 1) * (s.r > 8 || s.boom ? 1.5 : 1); if (z > 1.45) glow(12); g.scale(z, z); stroke(g, "M-16 0H9", c, 4.4); stroke(g, "M-14 0H9", "#ffffff", 1.8); shape(g, "M14 0L5 -4.6L7 0L5 4.6Z", "#ffffff", 0); stroke(g, "M14 0L5 -4.6L7 0L5 4.6Z", c, 1.3); }
+  else if (s.k === "arc" || s.k === "arbalete") { const z = (s.k === "arc" ? 1 : 1.45) * (s.r > 8 || s.boom ? 1.5 : 1); if (z > 1.45) glow(12); g.scale(z, z); stroke(g, "M-16 0H9", c, 4.4); stroke(g, "M-14 0H9", "#ffffff", 1.8); shape(g, "M14 0L5 -4.6L7 0L5 4.6Z", "#ffffff", 0); stroke(g, "M14 0L5 -4.6L7 0L5 4.6Z", c, 1.3); }
   else if (s.k === "fronde") { glow(9); g.rotate(clock * 12); shape(g, "M-5 -2L-1 -5L4 -3L5 2L0 5L-4 3Z", "#e9d8b0", 1.3); }
-  else if (s.k === "torche") { glow(14); shape(g, "M10 0Q6 -9 -5 -7L-16 -3L-11 0L-17 4L-5 7Q6 9 10 0Z", c, 0); g.fillStyle = "#ffd27d"; g.fill(ell(2, 0, 6.5, 5)); g.fillStyle = "#ffffff"; g.fill(ell(4, 0, 3, 2.4)); }
   else if (s.k === "baguette") { glow(9); g.rotate(clock * 5); shape(g, "M8 0L2 2L0 8L-2 2L-8 0L-2 -2L0 -8L2 -2Z", "#ffffff", 0); stroke(g, "M8 0L2 2L0 8L-2 2L-8 0L-2 -2L0 -8L2 -2Z", c, 1.3); }
-  else if (s.k === "crosse") { glow(11); const d = "M-14 0L-6 -5L-3 3L5 -4L12 0"; stroke(g, d, c, 5); stroke(g, d, "#ffffff", 2.2); }
   else if (s.k === "sceptre") { g.globalAlpha = 0.35; g.fillStyle = c; g.fill(ell(0, 0, 15, 15)); g.globalAlpha = 1; g.rotate(clock * 9); let d = ""; for (let i = 0; i <= 10; i++) { const r = i % 2 ? 4.4 : 11; d += `${i ? "L" : "M"}${(Math.cos((i * Math.PI) / 5) * r).toFixed(1)} ${(Math.sin((i * Math.PI) / 5) * r).toFixed(1)}`; } shape(g, d, "#ffffff", 0); stroke(g, d, c, 1.7); }
   else if (s.k === "acide") { glow(11); shape(g, "M10 0Q4 -10 -6 -7L-14 -3L-9 0L-15 4L-6 7Q4 10 10 0Z", "#b9cf4a", 1.2); g.fillStyle = "#f3ffa8"; g.fill(ell(3, -3, 2.6, 1.8)); }
   else if (s.k === "encre") { shape(g, "M10 0Q4 -10 -6 -7L-14 -3L-9 0L-15 4L-6 7Q4 10 10 0Z", "#2b4152", 1.2); g.fillStyle = "#7f9fb2"; g.fill(ell(3, -3, 2.4, 1.6)); }
@@ -647,7 +645,7 @@ function drawLoot(l, C) {
   g.globalAlpha = 0.3; g.fillStyle = C.sky[5]; g.fill(ell(x - 2, l.y + 3, big ? 13 : 4.5, big ? 4 : 1.8)); g.globalAlpha = 1;
   if (big) {
     const b = branch(l.b), c = TINT[b.rare], k = Math.min(1, l.t * 2), tall = 70 + b.rare * 22, f = g.createLinearGradient(0, l.y - tall, 0, l.y + 4); f.addColorStop(0, `${c}00`); f.addColorStop(1, `${c}cc`); g.fillStyle = f; g.globalAlpha = k * (0.75 + 0.2 * Math.sin(l.t * 4)); g.beginPath(); g.moveTo(x - 7, l.y - tall); g.lineTo(x + 7, l.y - tall); g.lineTo(x + 15, l.y + 3); g.lineTo(x - 15, l.y + 3); g.fill(); g.strokeStyle = c; g.lineWidth = 2; g.stroke(ell(x, l.y + 3, 16, 5.5)); g.globalAlpha = 1;
-    g.translate(x, y - 4); g.rotate(-0.8 + Math.sin(l.t * 2) * 0.08); const [x0, y0, x1, y1] = b.box, z = Math.min(1, 34 / Math.hypot(x1 - x0, y1 - y0)); g.scale(z, z); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); drawStick(g, l.b, 0, 0, true);
+    g.translate(x, y - 4); g.rotate(-0.8 + Math.sin(l.t * 2) * 0.08); const [x0, y0, x1, y1] = (b.raw ?? b).box, z = Math.min(1, 34 / Math.hypot(x1 - x0, y1 - y0)); g.scale(z, z); g.translate(-(x0 + x1) / 2, -(y0 + y1) / 2); drawStick(g, l.b, 0, 0, true);
   } else if (l.k === "xp") { g.fillStyle = "#e9ffb8"; g.globalAlpha = 0.45; g.fill(ell(x, y, 6.5, 6.5)); g.globalAlpha = 1; g.translate(x, y); g.rotate(l.t * 2 + l.id); shape(g, "M0 -5L1.500 -1.500L5 0L1.500 1.500L0 5L-1.500 1.500L-5 0L-1.500 -1.500Z", "#8fcf4a", 1.2); g.fillStyle = "#fbffe6"; g.fill(ell(0, 0, 1.6, 1.6)); }
   else if (l.k === "seve") { shape(g, `M${x} ${y - 6.5}Q${x + 1.5} ${y - 2.5} ${x + 4} ${y + 0.5}A4.200 4.200 0 1 1 ${x - 4} ${y + 0.5}Q${x - 1.5} ${y - 2.5} ${x} ${y - 6.5}Z`, "#f0a42c", 1.3); g.fillStyle = "#fff0bf"; g.fill(ell(x - 1.6, y + 1.2, 1, 1.7)); }
   else { shape(g, `M${x} ${y + 5}C${x - 9} ${y - 1} ${x - 5} ${y - 7} ${x} ${y - 3}C${x + 5} ${y - 7} ${x + 9} ${y - 1} ${x} ${y + 5}Z`, "#e5505c", 1.3); g.fillStyle = "#ffd3cf"; g.fill(ell(x - 2.4, y - 1.8, 1.2, 1)); }

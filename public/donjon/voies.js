@@ -12,9 +12,9 @@ export const spentOn = (v) => Object.values(v).reduce((a, b) => a + b, 0);
 
 /** Ce que chaque arme apprend à faire, une attaque sur quatre (une sur trois à partir du niveau 12). */
 export const GESTES = {
-  arc: ["Flèche lourde", "traverse tout, et frappe deux fois plus fort"], fronde: ["Poignée de cailloux", "deux pierres de plus"], arbalete: ["Carreau de foudre", "explose sur sa cible"], harpe: ["Accord", "des notes partent tout autour"],
+  arc: ["Flèche lourde", "traverse tout, et frappe deux fois plus fort"], fronde: ["Poignée de cailloux", "deux pierres de plus"], arbalete: ["Carreau de foudre", "explose sur sa cible"],
   epee: ["Lame de vent", "le coup s'envole devant toi"], dague: ["Valse", "deux coups tout autour, sans rien craindre"], hache: ["Fente", "la terre se fend devant toi"], lance: ["Javelot", "la lance part et traverse tout"],
-  sceptre: ["Constellation", "deux étoiles de plus"], torche: ["Braises", "le sol brûle là où ça tombe"], baguette: ["Nuée", "trois lueurs de plus"], crosse: ["Orage", "la foudre tombe sur trois monstres"],
+  sceptre: ["Constellation", "deux étoiles de plus"], baguette: ["Nuée", "trois lueurs de plus"],
 };
 export const STYLES = { arc: ["Œil sûr", "+25 % sur les monstres éloignés"], epee: ["Garde haute", "15 % de dégâts en moins"], baton: ["Engourdir", "tes sorts ralentissent les monstres"] };
 export const GESTE = 3, STYLE = 7, VITE = 12, FORT = 6; // paliers de maîtrise ; ensuite, le geste gagne 25 % tous les FORT niveaux

@@ -293,7 +293,7 @@ function begin(st) {
   const D = hard(st);
   if (quiet(st)) return unlock(st); st.phase = "fight";
   if (st.boss) { const f = spawn(st, st.boss, W / 2, 120, D, D.boss); f.lot = 5; f.dmg *= D.bossDmg; }
-  else if (st.kind === "rival") { const f = spawn(st, "rival", W / 2, 130, D, D.boss * (1 + 0.07 * st.duel)); f.lot = 5; f.dmg *= D.bossDmg; f.sub = Object.keys(SUBS)[(st.duel * 5 + st.world) % 12]; }
+  else if (st.kind === "rival") { const f = spawn(st, "rival", W / 2, 130, D, D.boss * (1 + 0.07 * st.duel)); f.lot = 5; f.dmg *= D.bossDmg; f.sub = Object.keys(SUBS)[(st.duel * 5 + st.world) % Object.keys(SUBS).length]; }
   else wave(st, D);
 }
 function spawn(st, k, x, y, D, extra = 1) {
@@ -443,7 +443,6 @@ function attack(st, p, S, foe) {
   if (p.echo) { p.echo = false; p.cd = 0.1; }
   const mates = targets(st).filter((q) => q !== p), shot = (a, v, o) => st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5, dmg: dmg * 0.5 * G, life: 0.8, bounce: 0, pass: 0, hit: [], boost: false, ret: false, ...o });
   if (p.voies.bois >= 15 && (p.ech = (p.ech ?? 0) + 1) % 4 === 0) for (let i = 0; i < 6; i++) shot(i * 1.047 + p.a, 330, { k: "arc", dmg: 9, life: 0.45, leaf: 1 });
-  if (move && S.sub === "crosse") { const l = st.foes.filter((f) => reachable(f)).sort((a, b) => dist(b, p) - dist(a, p)).slice(0, 3); for (const f of l) { hitFoe(st, p, f, dmg * 0.8 * G); st.ev.push({ k: "bolt", x: f.x, y: f.y, l: [[f.x + 8, f.y - 190], [f.x, f.y]] }); } }
   if (n(p, "foudre") && ++p.atk % (6 - n(p, "foudre")) === 0) { const l = st.foes.filter((f) => reachable(f) && dist(f, p) < 300).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, 1 + n(p, "foudre")); for (const f of l) { hitFoe(st, p, f, 15); if (fusion(p, "grele")) f.slow = Math.max(f.slow, 2.5); } if (l.length) st.ev.push({ k: "bolt", x: p.x, y: p.y, l: [[p.x, p.y - 20], ...l.map((f) => [f.x, f.y])] }); }
   if (!S.speed) { // épée : balayage devant soi, casse les tirs ennemis ; dos à dos avec l'ami, +50 %
     const R = S.range * (1 + 0.25 * n(p, "rebond")), boost = mates.some((q) => dist(p, q) < 60), spin = move && S.sub === "dague", wide = n(p, "dos") || spin ? 3.2 : S.wide;
@@ -459,17 +458,16 @@ function attack(st, p, S, foe) {
     st.ev.push({ k: "slash", x: p.x, y: p.y, a: p.a, r: R, w: wide, s: S.sub });
     return;
   }
-  const fan = S.fan ?? 1, front = fan + n(p, "double"), a0 = Math.atan2(foe.y - p.y, foe.x - p.x);
+  const front = 1 + n(p, "double"), a0 = Math.atan2(foe.y - p.y, foe.x - p.x);
   if (move) {
     if (S.sub === "fronde") for (const q of [-0.22, 0.22]) shot(a0 + q, S.speed, { dmg: dmg * 0.9 * G, life: (S.range + 30) / S.speed, bounce: 1 + n(p, "rebond") });
-    if (S.sub === "harpe") for (let i = 0; i < 10; i++) shot(a0 + i * 0.628, 300, { dmg: dmg * 0.7 * G });
     if (S.sub === "sceptre") for (const q of [-0.42, 0.42]) shot(a0 + q, S.speed, { r: 8, dmg: dmg * 0.7 * G, life: 2 });
     if (S.sub === "baguette") for (const q of [-0.9, 0.9, 2.6]) shot(a0 + q, S.speed, { r: 6, dmg: dmg * 0.6 * G, life: 1.8 });
   }
-  const heavy = move && S.sub === "arc" ? 2 * G : 1, extra = move && S.sub === "arbalete" ? { boom: 60, bG: G } : move && S.sub === "torche" ? { braise: G } : {};
+  const heavy = move && S.sub === "arc" ? 2 * G : 1, extra = move && S.sub === "arbalete" ? { boom: 60, bG: G } : {};
   for (let i = 0; i < front + n(p, "dos"); i++) {
-    const back = i >= front, c = front, k = back ? 0 : i - (c - 1) / 2, a = a0 + (back ? Math.PI : fan > 1 ? k * 0.2 : 0), off = fan > 1 ? 0 : k * (S.r * 2 + 4);
-    st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x - Math.sin(a) * off, y: p.y + Math.cos(a) * off, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: heavy > 1 ? 9 : S.r, dmg: dmg * heavy * (i >= fan ? 0.75 : 1), life: Math.min(3, (S.range + 30) / S.speed), bounce: n(p, "rebond") + (S.bounce ?? 0), pass: third || heavy > 1 ? 99 : n(p, "perce"), hit: [], boost: false, ret: third, ...extra });
+    const back = i >= front, c = front, k = back ? 0 : i - (c - 1) / 2, a = a0 + (back ? Math.PI : 0), off = k * (S.r * 2 + 4);
+    st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x - Math.sin(a) * off, y: p.y + Math.cos(a) * off, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: heavy > 1 ? 9 : S.r, dmg: dmg * heavy * (i ? 0.75 : 1), life: Math.min(3, (S.range + 30) / S.speed), bounce: n(p, "rebond") + (S.bounce ?? 0), pass: third || heavy > 1 ? 99 : n(p, "perce"), hit: [], boost: false, ret: third, ...extra });
   }
 }
 function heroStep(st, p, inp) {
@@ -657,8 +655,6 @@ function fireStep(st) {
   for (const o of st.fires) { o.t -= DT; for (const f of st.foes) if (reachable(f) && f.hp > 0 && !FOES[f.k].fly && !(f.fireT > st.t) && dist(o, f) < o.r + f.r) { f.fireT = st.t + 0.4; hitFoe(st, st.players[o.by], f, 6); } }
   st.fires = st.fires.filter((o) => o.t > 0);
 }
-/** Les braises que la torche apprend à laisser. */
-const ember = (st, s) => { if (s.braise) { for (let i = 0; i < 3; i++) burn(st, st.players[s.by], "feu", clamp(s.x + Math.cos(i * 2.1) * 20, 10, W - 10), clamp(s.y + Math.sin(i * 2.1) * 13, 10, H - 10), 20 * s.braise ** 0.5, 2.6); s.braise = 0; } };
 /** La rune Retour : le tir fait demi-tour, traverse tout et revient dans la main. */
 function turn(s) { if (!s.ret) return false; Object.assign(s, { ret: false, back: true, life: 2.5, hit: [] }); return true; }
 /** L'encre s'étale : on y patauge. */
@@ -678,7 +674,7 @@ function shotStep(st, s) {
   if (hx || hy || blocked(st, nx, ny, r)) {
     if ((s.k === "encre" || s.k === "acide")) return splash(st, s);
     const w = s.by >= 0 && st.walls.find((o) => o.fente && nx > o.x - 7 && nx < o.x + o.w + 7 && ny > o.y - 7 && ny < o.y + o.h + 7); if (w) chip(st, w);
-    if (s.bounce <= 0) { if (!turn(s)) { ember(st, s); s.life = 0; } return; }
+    if (s.bounce <= 0) { if (!turn(s)) { s.life = 0; } return; }
     s.bounce--; s.hit = [];
     if (hx || !hy) s.vx = -s.vx;
     if (hy || !hx) s.vy = -s.vy;
@@ -688,18 +684,12 @@ function shotStep(st, s) {
   if (s.by < 0) { for (const p of targets(st)) if (dist(s, p) < s.r + HERO_R - 2) { hurtHero(st, p, s.dmg, s.fx); if ((s.k === "encre" || s.k === "acide")) splash(st, s); s.life = 0; } return; }
   const p = st.players[s.by];
   if (st.foes.length) for (const f of st.foes) if (f.k === "porteur" && f.n < SHIELD.porteur && reachable(f) && !s.hit.includes(-f.id) && hyp(s.x - f.x - Math.cos(f.a) * 17, s.y - f.y - Math.sin(f.a) * 15) < 19 && s.vx * Math.cos(f.a) + s.vy * Math.sin(f.a) < 0) { // son bouclier arrête aussi ce qui visait les autres
-    f.n++; st.ev.push({ k: f.n >= SHIELD.porteur ? "brise" : "bloc", x: f.x + Math.cos(f.a) * 17, y: f.y + Math.sin(f.a) * 12 }); if (s.pass < 99 && !S.pierce) { if (!turn(s)) { ember(st, s); s.life = 0; } return; } s.hit.push(-f.id);
+    f.n++; st.ev.push({ k: f.n >= SHIELD.porteur ? "brise" : "bloc", x: f.x + Math.cos(f.a) * 17, y: f.y + Math.sin(f.a) * 12 }); if (s.pass < 99 && !S.pierce) { if (!turn(s)) { s.life = 0; } return; } s.hit.push(-f.id);
   }
   if (!s.boost) for (const q of targets(st)) if (q.i !== s.by && dist(s, q) < s.r + 18) { s.boost = true; s.dmg *= 1.5; st.ev.push({ k: "cross", x: s.x, y: s.y }); } // tir croisé
   for (const f of st.foes) if (reachable(f) && !s.hit.includes(f.id) && dist(s, f) < s.r + f.r) {
     hitFoe(st, p, f, s.dmg, s.boost, { x: f.x - s.vx, y: f.y - s.vy });
-    const wide = S.splash ?? s.boom; if (wide) { st.ev.push({ k: "boom", x: s.x, y: s.y, r: wide }); for (const o of st.foes) if (o !== f && reachable(o) && dist(o, s) < wide + o.r) hitFoe(st, p, o, s.dmg * 0.6 * (s.bG ?? 1), s.boost); }
-    ember(st, s);
-    if (S.chain) {
-      const seen = [f];
-      for (let i = 0; i < S.chain; i++) { const at = seen.at(-1), o = st.foes.filter((q) => reachable(q) && !seen.includes(q) && dist(q, at) < 120).sort((a, b) => dist(a, at) - dist(b, at))[0]; if (!o) break; seen.push(o); hitFoe(st, p, o, s.dmg * 0.6, s.boost); }
-      if (seen.length > 1) st.ev.push({ k: "bolt", x: f.x, y: f.y, l: seen.map((o) => [o.x, o.y]) });
-    }
+    const wide = s.boom; if (wide) { st.ev.push({ k: "boom", x: s.x, y: s.y, r: wide }); for (const o of st.foes) if (o !== f && reachable(o) && dist(o, s) < wide + o.r) hitFoe(st, p, o, s.dmg * 0.6 * (s.bG ?? 1), s.boost); }
     if (!S.pierce && s.pass-- <= 0) { s.life = 0; return; }
     s.hit.push(f.id);
   }

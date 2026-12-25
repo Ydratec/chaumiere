@@ -34,10 +34,10 @@ const w = (k = 0.08) => 1 + (R() - 0.5) * 2 * k; // jamais deux fois exactement 
 /** Ce que chaque arme fait entendre. */
 const SHOTS = {
   arc: () => { tone(330 * w(), 120, 0.1, 0.16, { type: "triangle" }); air(2600, 900, 0.09, 0.16); }, fronde: () => { air(1500 * w(), 500, 0.07, 0.24); tone(210 * w(), 90, 0.06, 0.14, { type: "triangle" }); },
-  arbalete: () => { tone(170 * w(0.04), 55, 0.13, 0.3, { type: "triangle" }); air(3200, 1200, 0.05, 0.3); }, harpe: () => [523, 659, 784].forEach((f, i) => tone(f * w(0.01), f, 0.3, 0.09, { type: "triangle", at: i * 0.03 })),
+  arbalete: () => { tone(170 * w(0.04), 55, 0.13, 0.3, { type: "triangle" }); air(3200, 1200, 0.05, 0.3); },
   epee: () => air(900 * w(), 3000, 0.13, 0.28, { q: 1.6, rise: 0.03 }), dague: () => air(2200 * w(), 4200, 0.07, 0.18, { q: 2, rise: 0.015 }), hache: () => { air(300 * w(), 1300, 0.22, 0.42, { rise: 0.06 }); tone(90, 50, 0.16, 0.2); }, lance: () => air(1500 * w(), 2600, 0.1, 0.26, { q: 3, rise: 0.02 }),
-  sceptre: () => { tone(392 * w(0.02), 784, 0.3, 0.1); tone(588 * w(0.02), 1176, 0.25, 0.06, { at: 0.04 }); }, torche: () => { air(500 * w(), 180, 0.3, 0.42, { q: 0.7, rise: 0.03 }); tone(130, 60, 0.18, 0.14); },
-  baguette: () => tone(880 * w(0.06), 1320, 0.12, 0.08), crosse: () => { tone(1500 * w(), 240, 0.09, 0.07, { type: "sawtooth" }); air(4200, 1800, 0.08, 0.2); },
+  sceptre: () => { tone(392 * w(0.02), 784, 0.3, 0.1); tone(588 * w(0.02), 1176, 0.25, 0.06, { at: 0.04 }); },
+  baguette: () => tone(880 * w(0.06), 1320, 0.12, 0.08),
 };
 const SOUNDS = {
   ...SHOTS,
