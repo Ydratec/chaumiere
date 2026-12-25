@@ -1,5 +1,6 @@
 // Le héros : une petite sentinelle masquée, cape sombre doublée d'or, dessiné et animé par le code (aucune image, net à toutes les tailles).
 // Repère : pieds en (0, 0), environ 54 de haut. Il regarde vers l'angle `a`, dans toutes les directions.
+import { drawLife, drawSoil, trunkTall } from "./arbre.js";
 import { carveWood, drawGrip, drawLeaf, drawWood } from "./bois.js";
 import { branch } from "./branches.js";
 export let LINE = "#4a2f2a"; // couleur des creux, reprise du monde
@@ -77,38 +78,10 @@ export function stickPicture(id, size, dream = 0, raw = false) {
 export const STAGES = [[0, "Germe"], [2, "Pousse"], [5, "Jeune plant"], [9, "Arbuste"], [14, "Arbrisseau"], [20, "Jeune arbre"], [26, "Arbre feuillu"], [33, "Arbre en fleurs"], [41, "Arbre fruitier"], [50, "Grand arbre"], [59, "Arbre étoilé"]];
 export const stageOf = (level) => STAGES.findLastIndex(([l]) => level >= l);
 export const leafCount = (level) => 3 + Math.floor(level * 0.46);
-const CROWN = [[1, 3, -8, 0], [0.55, -8, -5, 1], [0.74, 9, -6, 4], [0.86, -10, -6, 7], [0.62, 13, -5, 11], [0.44, -13, -5, 16], [0.93, 10, -9, 21], [0.5, 17, -3, 27], [0.78, -16, -8, 33], [1, -7, -10, 41]]; // rameaux : départ le long du tronc, bout, niveau où il sort
-const LEAF = new Path2D("M-1 0Q4 -5.4 10 0Q4 5.4 -1 0Z"), GLOSS = new Path2D("M0 -.3Q4 -4.300 8.600 -.4Z"), VEINS = new Path2D("M0 0H7.500M2.600 0L4.200 -1.800M4.800 0L6.300 -1.300M3 0L4.600 1.700"), dot = (x, y, r) => ell(x, y, r, r);
-const line = (g, p, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.stroke(p); };
-function drawTree(g, o, lean, C) {
-  const level = o.level ?? 0, n = o.leaves, G = level / 59, tall = 9 + 27 * G ** 0.62, fat = 0.5 + 0.62 * G ** 0.7, tx = lean * (0.35 + 0.65 * G) + (o.sx ?? 0) * (0.4 + 0.7 * G) + Math.sin(o.t * 1.9) * (0.6 + G), ty = -tall + (o.sy ?? 0) * 0.6, at = (q) => [2 * q * (1 - q) * lean * 0.15 + q * q * tx, -2 * q * (1 - q) * tall * 0.63 + q * q * ty];
-  const trunk = `M0 0Q${lean * 0.15} ${-tall * 0.63} ${tx} ${ty}`, twigs = new Path2D(), tips = [], mids = [], twins = [];
-  for (const [i, [q, dx, dy, from]] of CROWN.entries()) {
-    if (level < from) break; const z = i ? Math.min(1, 0.4 + (level - from) * 0.075) : 0.35 + 0.65 * G ** 0.4, [x, y] = at(q), w = Math.sin(o.t * 3 + i * 1.7) * 0.9 * z, u = dx * z, v = dy * z, ex = x + u + w, ey = y + v;
-    twigs.moveTo(x, y); twigs.quadraticCurveTo(x + u * 0.6, y, ex, ey); tips.push([ex, ey, Math.atan2(v, u)]); mids.push([x + u * 0.55, y + v * 0.35, u < 0 ? 2.6 : 0.5]); twins.push([ex, ey, Math.atan2(v, u) + (u < 0 ? 1.3 : -1.3)]);
-  }
-  const foot = level > 13 ? (level > 49 ? "M0 0Q-6 1 -11 7M0 0Q6 1 10 8M-2 1Q-3 5 -5 10M1 1Q3 5 4 10" : "M0 0Q-5 2 -8 6M0 0Q4 2 7 7M0 0Q-1 4 0 8") : level > 4 ? "M0 0Q-3 1 -5 3M0 0Q3 1 5 3M0 0V4" : "", bark = level < 5 ? "#7d9a45" : level < 14 ? "#8a7040" : "#8a5a36", T = new Path2D(trunk), F = new Path2D(foot); // jeune, la tige est verte
-  if (level < 2) shape(g, "M-3.400 0Q-3.600 -3.600 0 -3.800Q3.600 -3.600 3.400 0Q0 2.600 -3.400 0Z", "#a8703f", 1); // la graine, encore là
-  for (const [p, w] of [[F, 2.5], [twigs, 1.1 + 1.5 * fat], [T, 3 * fat + 0.3]]) { line(g, p, edge(bark), w + 1.2); } for (const [p, w] of [[F, 2.5], [twigs, 1.1 + 1.5 * fat], [T, 3 * fat + 0.3]]) line(g, p, bark, w);
-  if (level > 8) { g.save(); g.translate(0.5, -0.5); line(g, T, "#c08a58", 0.7); g.restore(); let d = ""; for (const q of [0.14, 0.3, 0.52, 0.7]) { const [x, y] = at(q); d += `M${x - 1.1} ${y}q1 -.8 1.800 .2`; } line(g, new Path2D(d), "#4f3020", 0.55); }
-  if (level > 19) { const [x, y] = at(0.36); line(g, ell(x + 0.2, y, 0.7, 1), "#4f3020", 0.5); for (const [u, v] of [[-2.4, 1], [1.8, 0.6], [-0.6, -1.6]]) { g.fillStyle = "#8fb65a"; g.fill(ell(u, v, 1.7, 1)); } } // nœud, et mousse au pied
-  const dry = n.reduce((a, b) => a + b, 0) < n.length * 0.34, m = g.getTransform(), close = Math.hypot(m.a, m.b) > 3.2, size = 0.6 + 0.3 * Math.min(1, level / 16), gold = level > 58, spots = [...tips, ...mids, ...twins], N = Math.min(n.length, spots.length); // presque nu : couleurs d'automne
-  for (let i = 0; i < N; i++) {
-    const k = n[i] * size; if (n[i] < 0.05) continue; const [x, y, r] = spots[i], c = dry ? "#e2703a" : gold && i % 3 === 0 ? "#ffd25e" : C.leaf[i % 2];
-    g.save(); g.translate(x, y); g.rotate(r + Math.sin(o.t * 4 + i * 2) * 0.16); g.scale(k, k); shape(g, LEAF, c, 1.1); g.fillStyle = "rgb(255 255 225 / .28)"; g.fill(GLOSS); if (close || N < 15) line(g, VEINS, dry ? "#a8451f" : edge(c), 0.42); g.restore();
-  }
-  const life = N ? n.reduce((a, b) => a + b, 0) / n.length : 0;
-  if (o.win || level > 32) tips.forEach(([x, y], i) => { // fleurs : une par bout de rameau
-    if (!o.win && (i % 2 || i / tips.length > life)) return; g.fillStyle = i % 4 ? "#ffe3ea" : "#ffffff"; for (let j = 0; j < 5; j++) g.fill(dot(x + Math.cos(j * 1.257) * 1.9, y + Math.sin(j * 1.257) * 1.9, 1.5)); g.fillStyle = "#f3b63f"; g.fill(dot(x, y, 1.1));
-  });
-  if (level > 40) mids.forEach(([x, y], i) => { if (i % 2 === 0 || i / mids.length > life) return; const s = Math.sin(o.t * 2.4 + i) * 0.5; line(g, new Path2D(`M${x} ${y}L${x + s} ${y + 3}`), "#6b4a2a", 0.6); shape(g, dot(x + s, y + 4.8, 2.1), gold ? "#ffcf4a" : "#e2632f", 0.9); g.fillStyle = "#fff1c4"; g.fill(dot(x + s - 0.7, y + 4.1, 0.6)); }); // fruits
-  if (gold) for (let i = 0; i < 5; i++) { const a = o.t * 0.7 + i * 1.257, z = 0.6 + 0.4 * Math.sin(o.t * 3 + i * 2); g.save(); g.translate(tx + Math.cos(a) * 17, ty - 2 + Math.sin(a) * 9); g.scale(z, z); g.fillStyle = "#fff0b0"; g.fill(TWINKLE); g.restore(); }
-}
-const TWINKLE = new Path2D(star(2.8, 0.8, 4));
 /** Portrait de l'arbre à ce niveau, pour les menus. */
 export function treePicture(level, size, dark = false) {
-  const c = document.createElement("canvas"), g = c.getContext("2d"), tall = 9 + 27 * (level / 59) ** 0.62, high = tall + 22, z = 1 / Math.max(28, high + 8); c.width = c.height = size * 3; c.style.width = c.style.height = `${size}px`; if (dark) c.style.filter = "brightness(0) opacity(.22)";
-  g.scale(size * 3 * z, size * 3 * z); g.translate(0.5 / z, 1 / z - 11); shape(g, "M-15 4Q-12 -2.500 -3 -2Q8 -3 14 3Q16 7 9 8Q-4 10 -12 8Q-17 7 -15 4Z", "#9a7048", 1); drawTree(g, { t: 0.4, level, leaves: Array(leafCount(level)).fill(1) }, 3, ROBES[0]); shape(g, "M-13 5Q-6 2.500 0 4Q7 2.500 13 5Q12 8 5 8.500Q-6 9.500 -13 5Z", "#8a623d", 0); return c;
+  const c = document.createElement("canvas"), g = c.getContext("2d"), high = trunkTall(level) + 24, z = 1 / Math.max(36, high + 10); c.width = c.height = size * 3; c.style.width = c.style.height = `${size}px`; if (dark) c.style.filter = "brightness(0) opacity(.3)";
+  g.scale(size * 3 * z, size * 3 * z); g.translate(0.5 / z, 1 / z - 11.5); drawSoil(g, false, LINE); drawLife(g, { t: 0.4, level, leaves: Array(leafCount(level)).fill(1) }, 1, ROBES[0], LINE); drawSoil(g, true, LINE); return c;
 }
 
 /**
@@ -162,7 +135,7 @@ export function drawHero(g, o) {
   const armL = () => sleeve([-rx * 6.4, -27 + bob - ry], off);
   const behind = (h) => h[1] < -27 + bob && fy < 0.2 || fy < -0.35;
 
-  const tree = () => { if (!o.leaves) return; const lean = -fx * 13 + fy * 11 * (1 - Math.abs(fx)), G = (o.level ?? 0) / 59, tall = 9 + 27 * G ** 0.62; g.save(); g.translate(-fx * 6 + lean * 0.25 * (1 - G), Math.min(-24, tall - 57 - 4 * G) + bob); drawTree(g, o, lean, C); g.restore(); }; // la cime dépasse toujours de la capuche, même quand ce n'est qu'un germe
+  const tree = () => { if (!o.leaves) return; const lean = -fx * 13 + fy * 11 * (1 - Math.abs(fx)), G = (o.level ?? 0) / 59, tall = trunkTall(o.level ?? 0); g.save(); g.translate(-fx * 6 + lean * 0.25 * (1 - G), Math.min(-24, tall - 57 - 4 * G) + bob); drawLife(g, o, lean, C, LINE); g.restore(); }; // la cime dépasse toujours de la capuche, même quand ce n'est qu'un germe
 
   if (!back) { tree(); cape(); }
   if (behind(hand)) armR();

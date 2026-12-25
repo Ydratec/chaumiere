@@ -1,5 +1,5 @@
 // Affichage, commandes et réseau. Les règles : sim.js. Le paysage et les particules : decor.js. Les mondes et créatures : mondes.js. Le héros : hero.js.
-import { AUTEL, blocked, bossName, CHARMES, climb, crans, create, dashWait, DT, FOES, FUSIONS, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, POWERS, need, stage, step, STORY, MAX_TREE, treeCost, W, WORLDS } from "./sim.js";
+import { AUTEL, blocked, bossName, CHARMES, climb, crans, create, dashWait, DT, FOES, FUSIONS, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, POWERS, need, stage, step, STORY, MAX_TREE, PACTES, reroll, treeCost, W, WORLDS } from "./sim.js";
 import { awake, BONUS, branch, drop, FAMILIES, find, forge, graft, raised, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
 import { drawAnimal } from "./animaux.js";
 import { breaker, noise, open } from "./casse.js";
@@ -266,7 +266,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) retu
 /** Fenêtres de choix et de fin, selon l'état de la partie. */
 function windows() {
   if (paused) { if (st.phase === "fight" || st.phase === "exit") return; paused = false; }
-  const c = st.picks?.[me], key = st.phase === "pick" ? `pick${st.lvl}.${st.due}${st.altar}${c.done}` : st.phase;
+  const c = st.picks?.[me], key = st.phase === "pick" ? `pick${st.lvl}.${st.due}${st.altar}${c.done}${c.of}` : st.phase;
   if (st.phase === "pick" && st.players.length > 1 && !c.done) $("choixinfo").textContent = `Choisis un bonus (${Math.ceil(st.pickT)})`;
   if (key === shown) return;
   if (st.phase === "won" || st.phase === "lost") { if (st.players[me].downT < 1.4) return; } // laisser voir l'animation
@@ -274,11 +274,12 @@ function windows() {
   if (st.phase === "fight" || st.phase === "exit" || st.phase === "enter") return panel();
   if (st.phase === "pick") {
     panel("choix"); note("", 0);
-    $("choixtitre").textContent = st.altar ? "Le sanctuaire" : "Nouveau bonus"; if (st.players.length < 2) $("choixinfo").textContent = st.altar ? "L'arbre pâle t'offre une chose" : "Choisis-en un pour cette partie";
+    const pact = st.altar === "pacte"; $("relancer").hidden = !!st.altar || !!c.done || !(st.players[me].relance > 0); $("relancer").onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "relance" })) : reroll(st, me));
+    $("choixtitre").textContent = pact ? "Le pacte" : st.altar ? "Le sanctuaire" : "Nouveau bonus"; if (st.players.length < 2) $("choixinfo").textContent = pact ? "Pas une égratignure : une ombre te propose un marché" : st.altar ? "L'arbre pâle t'offre une chose" : "Choisis-en un pour cette partie";
     if (c.done) { $("choixinfo").textContent = "Ton ami choisit encore…"; return $("cartes").replaceChildren(); }
     return $("cartes").replaceChildren(...c.of.map((k) => {
-      const b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span"), had_ = st.players[me].powers, has = had_[k], P = POWERS[k] ?? AUTEL[k], F = !has && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || had_[o]));
-      b.className = "carte"; t.textContent = P.name + (has ? ` ×${has + 1}` : ""); { const [far, near] = P.desc.split(" À l'épée : "); s.textContent = near && !branch(st.players[me].stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far; } t.append(s); if (F) t.append(el("em", "", `Donne aussi « ${F.name} » : ${F.desc.replace(/^./, (c) => c.toLowerCase())}`)); b.append(icon(k), t);
+      const b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span"), had_ = st.players[me].powers, has = had_[k], P = POWERS[k] ?? AUTEL[k] ?? PACTES[k], F = !has && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || had_[o]));
+      b.className = "carte"; t.textContent = P.name + (has ? ` ×${has + 1}` : ""); { const [far, near] = P.desc.split(" À l'épée : "); s.textContent = near && !branch(st.players[me].stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far; } t.append(s); if (P.prix) t.append(el("em", "prix", `En échange : ${P.prix.replace(/^./, (c) => c.toLowerCase())}`)); if (F) t.append(el("em", "", `Donne aussi « ${F.name} » : ${F.desc.replace(/^./, (c) => c.toLowerCase())}`)); b.append(icon(k), t);
       b.onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "pick", k })) : pick(st, me, k));
       return b;
     }));
@@ -360,6 +361,9 @@ function effect(e) {
   else if (e.k === "fleur") { ring(e.x, y, 58, "#f6b4c6", 0.4); spray(16, { x: e.x, y, v: 130, life: 0.6, size: 6, color: ["#f6b4c6", "#ffe3ea", "#ffe08a"], shape: SHAPE.petal, drag: 3, spin: 5 }); }
   else if (e.k === "decharge") { ring(e.x, y, e.r, "#eafff6", 0.35); spray(16, { x: e.x, y, v: 170, life: 0.3, size: 6, color: ["#ffffff", "#8fe0d0"], shape: SHAPE.spark, drag: 3 }); }
   else if (e.k === "rage") { ring(e.x, y, 90, C.accent, 0.7); if (!CALM) shake = 0.45; spray(30, { x: e.x, y, v: 150, life: 0.9, size: 7, color: [C.accent, "#ffd98a"], shape: SHAPE.petal, drag: 2, spin: 5 }); }
+  else if (e.k === "souffle") { say(e.x, e.y - 58, "à bout de souffle !", "#b8860b", 20, 1.4); }
+  else if (e.k === "pacte") { ring(e.x, y, 60, "#c2314f", 0.9); spray(24, { x: e.x, y, v: 70, wy: -30, life: 1.2, size: 6, color: ["#c2314f", "#f0677a"], shape: SHAPE.petal, drag: 2, spin: 4 }); note("Salle parfaite ! Un pacte t'attend près de l'arbre rouge.", 3200); }
+  else if (e.k === "don") { if (e.i === me) note(`Tu reçois : ${e.l.map((k) => POWERS[k].name).join(" et ")}.`, 3600); }
   else if (e.k === "fusion") { if (e.i === me) note(`Deux bonus s'unissent : ${FUSIONS[e.f].name}. ${FUSIONS[e.f].desc}`, 4200); }
   else if (e.k === "die") { // il se défait en sable et en étoffe, et une lueur s'élève
     bilan.tues[e.f] = (bilan.tues[e.f] ?? 0) + 1; const big = e.r > 18; spray(big ? 90 : 22, { x: e.x, y, wide: e.r * 1.6, v: big ? 150 : 60, wx: 22, wy: -14, life: big ? 1.8 : 1.1, size: big ? 6 : 4, color: C.burst, shape: SHAPE.petal, drag: 1.6, spin: 3, sway: 12 });
@@ -541,6 +545,7 @@ function foeAir(f, m, C, dt) {
   if (f.burn > 0 && R() < dt * 22) decor.emit({ x: f.x + (R() - 0.5) * f.r, y: f.y - 8 - R() * 12, vy: -42, life: 0.5, size: 7, end: 1, color: R() < 0.5 ? "#ff9d4d" : "#ffd27d", glow: 0.3 });
   if (f.slow > 0 && R() < dt * 9) decor.emit({ x: f.x + (R() - 0.5) * f.r * 2, y: f.y - R() * 20, vy: 12, life: 0.6, size: 4, color: "#e8f4ff", shape: SHAPE.spark });
   if (f.k === "fantome" && R() < dt * 5) decor.emit({ x: f.x, y: f.y - 8, life: 0.9, size: 3.4, color: C.mask, alpha: 0.7, shape: SHAPE.petal, rot: R() * 6, sway: 10 });
+  if (f.act === "souffle" && R() < dt * 14) { const a = R() * 6.28; decor.emit({ x: f.x + Math.cos(a) * f.r, y: f.y - f.r - 22 + Math.sin(a) * 6, vx: -Math.sin(a) * 26, vy: -6, life: 0.8, size: 5, color: "#ffe08a", shape: SHAPE.spark, glow: 0.3 }); } // il voit des étoiles
   if (f.act === "gonfle" && R() < dt * 60) { const a = R() * 6.28, d = 50 + R() * 20; decor.emit({ x: f.x + Math.cos(a) * d, y: f.y - 14 + Math.sin(a) * d, vx: -Math.cos(a) * 90, vy: -Math.sin(a) * 90, life: 0.5, size: 5, color: C.accent, alpha: 0.8 }); } // il aspire la lumière
 }
 let place_ = 0, litter = [], room = -1, noting = 0, scroll = 0, gate = 0, tail = 0, prev = { walls: [], zones: [] }, now_ = prev; // scroll : la vue glisse d'une salle à l'autre ; prev : la salle quittée

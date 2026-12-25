@@ -43,7 +43,7 @@ h1 { padding:max(18px,env(safe-area-inset-top)) 22px 0; font-size:74px; }
 .voile > * { width:100%; max-width:420px; flex:none; } .voile.page { justify-content:flex-start; padding-bottom:calc(84px + env(safe-area-inset-bottom)); background:var(--nuit); }
 @keyframes vient { from { opacity:0; } }
 #cartes { display:grid; gap:12px; } .carte { width:100%; display:flex; align-items:center; gap:16px; padding:16px 18px 18px 14px; text-align:left; }
-.carte .logo { width:72px; height:72px; } .carte b { font-weight:800; font-size:25px; line-height:1.1; } .carte b span { display:block; font-weight:500; font-size:19px; line-height:1.25; margin-top:4px; } .carte b em { display:block; margin-top:5px; font-style:normal; font-size:18px; color:var(--clair); }
+.carte .logo { width:72px; height:72px; } .carte b { font-weight:800; font-size:25px; line-height:1.1; } .carte b span { display:block; font-weight:500; font-size:19px; line-height:1.25; margin-top:4px; } .carte b em.prix { color:var(--accent); } .carte b em { display:block; margin-top:5px; font-style:normal; font-size:18px; color:var(--clair); }
 #mespouvoirs,#gagnes { display:grid; gap:14px; } #mespouvoirs > div,#gagnes > div { display:flex; align-items:center; gap:14px; } .ligne b { display:block; font-weight:800; font-size:21px; line-height:1.15; } .ligne span { font-size:19px; line-height:1.25; } .ligne .logo { width:52px; height:52px; }
 .gain { display:flex; align-items:center; gap:9px; font-size:24px; font-weight:700; } .gain svg { height:32px; } #recitexte,#finmot { font-size:23px; line-height:1.38; } #recititre { font-size:52px; }
 #trouvailles { display:flex; flex-wrap:wrap; gap:6px 16px; } #trouvailles button { display:grid; justify-items:center; padding:0 0 10px; } #trouvailles button::before { inset:auto 0 0; height:6px; background:var(--vif); clip-path:none; -webkit-mask:var(--gouge) 0/100% 100% no-repeat; mask:var(--gouge) 0/100% 100% no-repeat; } #trouvailles button:disabled { opacity:1; } #trouvailles button:disabled::before { content:none; }
@@ -117,7 +117,7 @@ b.r1 { color:#a9d98c; } b.r2 { color:#93c4f5; } b.r3 { color:#d3b0f7; } b.r4 { c
 <section class="voile" id="recit" hidden><h2 id="recititre"></h2><p id="recitexte"></p><button class="fort" id="recisuite">Continuer</button></section>
 <section class="voile page" id="seve" hidden><h2 id="sevetitre"></h2><p id="sevenom"></p><div id="sevedessin"></div><span class="jauge"><i id="sevejauge"></i></span><p id="sevegain"></p><p id="sevesuite"></p><div id="etapes"></div></section>
 <section class="voile" id="attente" hidden><h2>Ton code</h2><div class="code" id="moncode"></div><button data-quitter>Annuler</button></section>
-<section class="voile" id="choix" hidden><h2 id="choixtitre"></h2><p id="choixinfo"></p><div id="cartes"></div></section>
+<section class="voile" id="choix" hidden><h2 id="choixtitre"></h2><p id="choixinfo"></p><div id="cartes"></div><button id="relancer" hidden>Relancer les bonus (1 fois)</button></section>
 <section class="voile" id="fin" hidden><h2 id="fintitre"></h2><p id="finmot"></p><div class="gain" id="fingain"></div><div id="gagnes"></div><div id="trouvailles"></div><button class="fort" id="suite"></button><button data-quitter>Menu</button></section>
 <section class="voile" id="arret" hidden><h2>Pause</h2><div id="mespouvoirs"></div><button class="fort" id="reprendre">Reprendre</button><button data-quitter>Abandonner</button></section>
 <section class="voile clair" id="tas" hidden>
