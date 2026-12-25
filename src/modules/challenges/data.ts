@@ -21,7 +21,7 @@ export const challengeDay = (at = new Date()) => paris(at).date;
 export const yesterdayOf = (day: string) => new Date(Date.parse(`${day}T12:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
 
 /** Graine de la grille : secrète (le poivre du serveur), propre à la salle et au jour. */
-function seedOf(roomId: string, day: string, kind = "orapa") {
+export function seedOf(roomId: string, day: string, kind = "orapa") {
   const h = createHash("sha256").update(`${process.env.AUTH_PEPPER ?? ""}:${kind}:${roomId}:${day}`).digest();
   return h.readInt32LE(0);
 }

@@ -57,5 +57,26 @@ const ICONS = {
   couronne: ["", fill("M6 38L5 14L16 24L24 7L32 24L43 14L42 38Z", "#e8b84e") + '<circle cx="24" cy="31" r="3.600" fill="#0c0a14"/>' + line("M8 38H40", "#fff0bf", 2.4)],
   masque: ["", fill("M24 44C12 38 8 28 9 17Q10 6 24 6T39 17C40 28 36 38 24 44Z", "#f4ead6") + fill("M15 18Q22 19 21 27Q15 28 15 18Z", "#0c0a14") + fill("M33 18Q26 19 27 27Q33 28 33 18Z", "#0c0a14") + line("M25 6L22 13L26 18L23 24", "#c4452f", 2.4)],
   graine: ["", fill("M24 44Q9 38 11 24Q13 13 24 12Q35 13 37 24Q39 38 24 44Z", "#a8703f") + line("M17 24Q18 34 24 38", "#e8c090", 2.4) + leaf(24, 13, -120) + leaf(24, 13, -50)],
+  // marchand, paris, chemins
+  "m-vie": ["", fill("M6 24H42Q41 40 24 42Q7 40 6 24Z", "#8a5a36") + fill("M8 24Q24 17 40 24Q24 30 8 24Z", "#e8a032") + line("M17 15Q13 11 17 6M25 15Q21 10 25 5M33 15Q29 11 33 6", "#f4ead6", 2.4)],
+  "m-force": ["", fill("M5 32L36 24L43 31L13 41Z", "#8c9ac4") + fill("M5 32L36 24L36 18L6 25Z", "#c4cee8") + line("M14 20L20 9M25 17L29 8M8 17L9 10", "#ffe6a6", 2.4)],
+  "m-bonus": ["", fill("M14 17Q6 30 9 38Q24 47 39 38Q42 30 34 17Z", "#b98552") + fill("M12 8Q24 15 36 8L33 18H15Z", "#d6a874") + line("M14 18H34", "#c4452f", 3.4) + leaf(24, 34, -90) + leaf(24, 34, -30) + leaf(24, 34, 205)],
+  "m-branche": ["", wood("M8 41L28 20L41 9M28 20L25 6M19 29L36 31") + leaf(41, 9, -60) + leaf(36, 31, 10)],
+  "p-sang": ["", fill("M24 4C29 16 38 21 37 31C36 39 30 43 24 43S12 39 11 31C10 21 19 16 24 4Z", "#c9364a") + line("M19 30Q20 36 25 37", "#ffc4c4", 2.4)],
+  "p-union": ["", fill("M24 16Q40 12 41 27Q39 43 24 43Q9 43 7 27Q8 12 24 16Z", "#3a2440") + line("M13 25Q14 34 20 37", "#a583d6", 2.6) + wood("M24 16V7") + leaf(24, 8, -10)],
+  "p-os": ["", fill("M12 30Q4 30 6 37Q8 40 12 38Q12 45 18 43Q21 41 19 36L35 19Q43 20 42 13Q40 9 36 11Q36 3 30 5Q27 8 29 13Z", "#f4ead6") + line("M16 33L32 16", "#cbb893", 2)],
+  rien: ["", line("M10 24H36M27 13L38 24L27 35", "#cbb893", 4)],
+  elite: ["", wood("M9 40L37 9M39 40L11 9") + fill("M30 4L43 3L41 16Z", "#dfe6fb") + fill("M18 4L5 3L7 16Z", "#dfe6fb")],
+  marchand: ["", fill("M24 5C27 14 36 21 35 31C34 39 29 43 24 43S14 39 13 31C12 21 21 14 24 5Z", "#e9a432") + line("M18 30Q19 36 24 38", "#fff0bf", 2.8)],
+  pari: ["", fill("M24 44C12 38 8 28 9 17Q10 6 24 6T39 17C40 28 36 38 24 44Z", "#3a2440") + fill("M15 18Q22 19 21 27Q15 28 15 18Z", "#ef6a45") + fill("M33 18Q26 19 27 27Q33 28 33 18Z", "#ef6a45")],
+  // runes : un signe taillé dans un galet
+  ...Object.fromEntries(Object.entries({
+    sillage: "M12 33Q20 33 22 25T34 15M27 34Q30 30 27 26M34 33Q38 28 34 22", echo: "M16 34V14L26 24M26 34V14L36 24", marche: "M24 10V25M24 25L14 38M24 25L34 38M15 18L24 22L33 18", germe: "M24 38V20M24 28Q14 27 13 16Q23 16 24 26M24 22Q26 12 35 11Q35 21 24 23",
+    patience: "M14 11H34L14 37H34Z", renvoi: "M12 16H30Q37 17 36 24T29 32H13M19 25L12 32L19 39", sceau: "M24 10V38M10 24H38M14 14L34 34M34 14L14 34", ancre: "M24 11V37M16 18H32M12 27Q14 37 24 37T36 27",
+    retour: "M35 14Q36 34 20 33H13M20 26L13 33L20 40", moisson: "M16 38L30 13M30 13Q14 9 11 24", meute: "M12 34L17 16L22 34M26 34L31 16L36 34M14 28H34", jumelle: "M17 11V37M31 11V37M17 17L31 31",
+  }).map(([k, d]) => [k, ["", fill("M9 13Q17 3 30 5Q43 9 43 24Q42 40 27 43Q10 44 6 31Q4 20 9 13Z", "#8d8578") + line("M12 14Q18 7 28 8", "#c9c1b0", 2.4) + line(d, "#1d1614", 5) + line(d, "#ffd98a", 2.6)]])),
 };
+const seals = new Map();
+/** La même icône, à dessiner sur le terrain (vide le temps qu'elle se charge). */
+export function seal(g, k, x, y, z) { let i = seals.get(k); if (!i) { i = new Image(); i.src = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="144" height="144" viewBox="0 0 48 48">${ICONS[k][1]}</svg>`)}`; seals.set(k, i); } if (i.complete && i.naturalWidth) g.drawImage(i, x - z / 2, y - z / 2, z, z); }
 export const icon = (k) => { const [, d] = ICONS[k], e = document.createElement("span"); e.className = "logo"; e.innerHTML = `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`; return e; }; // innerHTML : uniquement les dessins ci-dessus

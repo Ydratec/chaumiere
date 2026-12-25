@@ -9,7 +9,6 @@ import { GAME_TYPES, isGameType } from "@/src/modules/games/labels";
 import { GamesLive } from "@/src/modules/games/live";
 import { GameResult } from "@/src/modules/games/result";
 import { adminDb } from "@/src/lib/db/server";
-import { isSuperAdmin } from "@/src/modules/admin/guard";
 import { getRoomContext } from "@/src/modules/rooms/context";
 import { loadPending } from "@/src/modules/scratch/data";
 import { ScratchShop } from "@/src/modules/scratch/shop";
@@ -71,15 +70,13 @@ export default async function GamesPage({ params }: { params: Promise<{ roomId: 
           <span className="absolute inset-0 flex items-center justify-center text-center font-display text-xs font-extrabold leading-none">Défi<br />du jour</span>
         </span>
       </div>
-      {isSuperAdmin(ctx.user) && (
-        <Link href={`/r/${roomId}/donjon`} className="sticker flex items-center gap-3 px-4 py-3.5">
-          <span className="min-w-0 flex-1">
-            <span className="block font-display text-[1.2rem] font-extrabold leading-tight">Sylve</span>
-            <span className="mt-0.5 block text-[13px] font-bold">En test, visible par toi seul</span>
-          </span>
-          <span className="rounded-full bg-ink px-3.5 py-1.5 font-display font-bold text-white">Jouer</span>
-        </Link>
-      )}
+      <Link href={`/r/${roomId}/donjon`} className="sticker flex items-center gap-3 px-4 py-3.5">
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-[1.2rem] font-extrabold leading-tight">Sylve</span>
+          <span className="mt-0.5 block text-[13px] font-bold">Des monstres, des bouts de bois et un défi par jour</span>
+        </span>
+        <span className="rounded-full bg-ink px-3.5 py-1.5 font-display font-bold text-white">Jouer</span>
+      </Link>
       <form action={createGame} className="space-y-4">
         <input type="hidden" name="room_id" value={roomId} />
         <h2 className="tape tape-sky">Lancer un défi</h2>

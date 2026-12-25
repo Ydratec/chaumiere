@@ -20,7 +20,7 @@ export default async function StandingsPage({ params, searchParams }: { params: 
   const quiz = quizVisible(ctx.user);
   const [{ data: games }, { data: daily }, { data: usine }, { data: quizRows }] = await Promise.all([
     ctx.sb.from("games").select("type, creator, opponent, state->winner").eq("room_id", roomId).eq("status", "finished"),
-    adminDb().from("daily_challenges").select("user_id, day, score, solved_at").eq("room_id", roomId), // tous les défis : un seul jeu par jour
+    adminDb().from("daily_challenges").select("user_id, day, score, solved_at").eq("room_id", roomId).neq("kind", "sylve"), // tous les défis : un seul jeu par jour (Sylve a son propre classement)
     // Usine de Noël : étoiles des contrats, puis étape, puis pièces gagnées (même ordre que dans le jeu)
     adminDb().from("usine_saves").select("user_id, stage:state->stage, stars:state->stars, earned:state->earned").eq("room_id", roomId),
     // Quiz (réservé à l'admin pendant les tests) : sans la migration 0033, la requête échoue et l'onglet reste vide

@@ -1,15 +1,16 @@
 // Affichage, commandes et réseau. Les règles : sim.js. Le paysage et les particules : decor.js. Les mondes et créatures : mondes.js. Le héros : hero.js.
-import { AUTEL, blocked, bossName, CHARMES, climb, crans, create, dashWait, DT, FOES, FUSIONS, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, POWERS, need, stage, step, STORY, MAX_TREE, treeCost, W, WORLDS } from "./sim.js";
+import { AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, shut, climb, crans, create, dashWait, DT, FOES, FUSIONS, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, POWERS, need, stage, step, STORY, MAX_TREE, treeCost, W, WORLDS } from "./sim.js";
 import { awake, BONUS, branch, drop, FAMILIES, find, forge, graft, raised, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
 import { drawAnimal } from "./animaux.js";
-import { breaker, noise, open } from "./casse.js";
+import { breaker, open } from "./casse.js";
+import { meter, noise, play, setScene, tick, volume, wake } from "./son.js";
 import { createDecor, SHAPE } from "./decor.js";
 import { drawHero, drawStick, ell, leafCount, ROBES, setMood, shape, STAGES, stageOf, stickPicture, stroke, treePicture } from "./hero.js";
 import { icon } from "./icones.js";
 import { sign } from "./lettres.js";
 import { lit, tidy } from "./lumiere.js";
 import { drawFoe } from "./betes.js";
-import { BEASTS, drawAltar, drawBlock, drawGate, drawLitter, drawPot, dice, SCENES } from "./mondes.js";
+import { BEASTS, drawAltar, drawBet, drawBlock, drawFire, drawGate, drawSign, drawStall, drawLitter, drawPot, dice, SCENES } from "./mondes.js";
 
 const $ = (id) => document.getElementById(id), R = Math.random;
 let bare = null, dive = 0, aim = null, finger = null; // bare : la branche qu'on casse ; dive : où en est la plongée de la caméra (0 à 1)
@@ -35,7 +36,7 @@ function take(id) { if (!bundle.includes(id)) bundle.push(id); fam = branch(id).
 let stick = held[fam], demo = 0;
 // L'histoire : `far`, la dernière étape ouverte (1 à 33) ; `world` et `level`, celle qu'on va jouer. `seve` : l'expérience du héros ; `tree` : son niveau (0 = le premier, affiché 1), et la taille de l'arbre dans son dos.
 const LAST = STORY.length * LEVELS, whole = (v, a, b) => (Number.isInteger(v) ? Math.max(a, Math.min(b, v)) : a);
-let far = whole(load("etape", load("ouverts", {})[0]), 1, LAST), seve = whole(load("seve"), 0, 1e6), tree = whole(load("arbre"), 0, MAX_TREE), told = load("recits", []), world = 0, level = 1, began = 0;
+let far = whole(load("etape", load("ouverts", {})[0]), 1, LAST), seve = whole(load("seve"), -1e4, 1e6), tree = whole(load("arbre"), 0, MAX_TREE), told = load("recits", []), world = 0, level = 1, began = 0;
 [seve, tree] = climb(seve, tree); save("seve", seve); save("arbre", tree); // la sève gardée compte tout de suite
 const go = (s) => { world = STORY[Math.floor((s - 1) / LEVELS)]; level = ((s - 1) % LEVELS) + 1; };
 go(far);
@@ -53,11 +54,20 @@ const bilan = { tues: {}, abime: 0, intact: 0, gagnees: 0, branches: 0, ...load(
 const score = (q) => ({ etape: far - 1, niveau: tree + 1, morts: killed(), abime: bilan.abime, intact: bilan.intact })[q], owns = (k) => score(CHARMES[k].gain[0]) >= CHARMES[k].gain[1], owned = () => Object.keys(CHARMES).filter(owns);
 let worn = load("portes", []).filter((k) => CHARMES[k] && owns(k)), seenCharms = load("charmesvus", []);
 const weight = () => worn.reduce((a, k) => a + CHARMES[k].cost, 0);
+// Les runes : gagnées sur les chefs (donc déduites de l'étape), et celle que porte chaque arme.
+const ownsRune = (k) => far > RUNES[k].at || RUNES[k].at === LAST && !!bilan.tues[`roi${STORY.at(-1)}`], runes = load("runes", {}), runeOf = (id) => (isRune(runes[id]) && ownsRune(runes[id]) ? runes[id] : "");
+let seenRunes = load("runesvues", []); const freshRunes = () => Object.keys(RUNES).filter((k) => ownsRune(k) && !seenRunes.includes(k));
 let pet = isPet(query.get("sp")) ? query.get("sp") : isPet(load("animal")) ? load("animal") : "cat";
 const color = Math.max(0, Math.min(7, Number(query.get("co")) || 0));
 let st = null, me = 0, paused = false, net = null; // net : { ws, code, token, snaps, x, y, hist, n } quand on joue à deux
 keep();
 let texts = [], slashes = [], bolts = [], shake = 0, hurt = 0, veil = 1, clock = 0, shown = "";
+
+// ---------- son ----------
+let loud = whole(load("son", 2), 0, 2); volume(loud); for (const k of ["pointerdown", "pointerup", "keydown"]) addEventListener(k, wake, { capture: true, passive: true });
+const LOUD = ["Son coupé", "Bruits seulement", "Musique et bruits"], ears = () => { for (const b of document.querySelectorAll("[data-son]")) { b.replaceChildren(b.classList.contains("signe") ? sign(`son${loud}`) : LOUD[loud]); b.setAttribute("aria-label", LOUD[loud]); } };
+for (const b of document.querySelectorAll("[data-son]")) b.onclick = () => { loud = (loud + 2) % 3; save("son", loud); volume(loud); ears(); if (b.classList.contains("signe")) note(LOUD[loud], 1600); play("touche"); };
+document.addEventListener("click", (e) => { if (e.target.closest("button")) play("touche"); });
 
 // ---------- commandes ----------
 const joy = { id: null, x0: 0, y0: 0, x: 0, y: 0 }, keys = new Set();
@@ -84,8 +94,8 @@ function input() {
 
 // ---------- menus ----------
 const panel = (id) => { if (id !== "taille") bare = finger = null; for (const s of document.querySelectorAll(".voile")) s.hidden = s.id !== id; $("menu").hidden = !!st || !!id; $("pause").hidden = $("ruee").hidden = !!id || !st; $("tete").hidden = !st;
-  const page = id === "seve" ? "tas" : id === "plan" ? "menu" : id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`); $("onglets").hidden = !tab; for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
-  if (tab) { badge(tab.parentNode.children[1], news.length + raws.length); badge(tab.parentNode.children[2], owned().filter((k) => !seenCharms.includes(k)).length); badge(tab.parentNode.children[3], ready() ? "!" : 0); } };
+  const page = id === "seve" || id === "runes" ? "tas" : id === "plan" || id === "defi" ? "menu" : id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`); $("onglets").hidden = !tab; for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  if (tab) { badge(tab.parentNode.children[1], news.length + raws.length + freshRunes().length); badge(tab.parentNode.children[2], owned().filter((k) => !seenCharms.includes(k)).length); badge(tab.parentNode.children[3], ready() ? "!" : 0); } };
 const badge = (e, n) => { if (n) e.dataset.n = n; else delete e.dataset.n; };
 const el = (tag, cls = "", ...inside) => { const e = document.createElement(tag); e.className = cls; e.append(...inside); return e; };
 const line = (k, name, desc) => el("div", "ligne", icon(k), el("div", "", el("b", "", name), el("span", "", desc)));
@@ -125,7 +135,7 @@ function showMap(fresh = true) {
 function menu() {
   if (st) { veil = 1; decor.parts.length = 0; motion.clear(); }
   st = null; shown = ""; paused = false; texts = []; slashes = []; bolts = []; go(far); dress(world); // l'accueil propose toujours le niveau suivant ; les autres se choisissent sur la carte
-  $("mondenom").replaceChildren(WORLDS[world].name, el("small", "", about())); $("adeux").hidden = query.has("app");
+  $("mondenom").replaceChildren(WORLDS[world].name, el("small", "", about())); $("adeux").hidden = query.has("app"); document.querySelector(".feuille").style.setProperty("--col", query.has("app") ? 3 : 4); ears();
   $("seul").replaceChildren(far > 1 ? "Niveau suivant" : "Jouer");
   $("abime").disabled = far <= LEVELS; $("abime").replaceChildren("L'Abîme", el("small", "", far <= LEVELS ? "après le Désert" : bilan.abime ? `palier ${bilan.abime}` : ""));
   panel();
@@ -141,7 +151,7 @@ function describe(e, id) {
   if (b.fx) { const i = document.createElement("span"), x = document.createElement("em"), c = document.createElement("i"); c.className = "bois1"; c.style.borderColor = WOODS[b.tree].bark; x.textContent = WOODS[b.tree].desc; i.append(c, x); if (tree < WAKE_WOOD) sleeps(i, x, WAKE_WOOD); l.append(i); }
   if (b.care) { const i = document.createElement("span"), x = document.createElement("em"); x.textContent = `dégâts +${Math.round(BONUS[b.care] * 100)} %`; i.append("★".repeat(b.care), x); l.append(i); }
   const cut = b.notches?.map((n, k) => n && `${["attaque", "portée", "dégâts"][k]} +${n * 6} %`).filter(Boolean).join(", "); if (cut) { const i = document.createElement("span"), x = document.createElement("em"); x.textContent = cut; i.append(x); l.append(i); }
-  l.append(...Object.keys(b.powers).map((k) => { const i = document.createElement("span"); const x = document.createElement("em"); const now = awake(id, tree)[k] ?? 0, before = Object.entries(b.powers).slice(0, Object.keys(b.powers).indexOf(k)).reduce((a, [, n]) => a + n, 0); x.textContent = POWERS[k].name + (Math.max(1, now) > 1 ? ` ×${now}` : ""); i.append(icon(k), x); if (now < b.powers[k]) sleeps(i, x, WAKE[before + now], now, now + 1); return i; })); e.replaceChildren(t, d, l);
+  l.append(...Object.keys(b.powers).map((k) => { const i = document.createElement("span"); const x = document.createElement("em"); const now = awake(id, tree)[k] ?? 0, before = Object.entries(b.powers).slice(0, Object.keys(b.powers).indexOf(k)).reduce((a, [, n]) => a + n, 0); x.textContent = POWERS[k].name + (Math.max(1, now) > 1 ? ` ×${now}` : ""); i.append(icon(k), x); if (now < b.powers[k]) sleeps(i, x, WAKE[before + now], now, now + 1); return i; })); if (runeOf(id)) { const k = runeOf(id), i = el("span", "", icon(k), el("em", "", `Rune : ${RUNES[k].name}`)); l.append(i); } e.replaceChildren(t, d, l);
 }
 /** La vignette d'une branche dans une liste : son dessin, sa force, et si elle vaut mieux que celle qu'on tient. */
 function tile(id, size, pressed) {
@@ -157,6 +167,7 @@ function showHero() {
   describe($("tasdesc"), stick); $("petlogo").replaceChildren(icon(PETS[pet][1]));
   $("bois").replaceChildren(...Object.entries(FAMILIES).map(([f, label]) => { const b = document.createElement("button"); b.setAttribute("aria-pressed", f === fam); b.append(label); b.onclick = () => { take(held[f]); $("tasliste").scrollTop = 0; showHero(); }; return b; }));
   $("greffer").hidden = branch(stick).rare > 3; $("greffer").onclick = () => showForge(stick); badge($("atelier"), raws.length); $("atelier").disabled = !raws.length;
+  badge($("graver"), freshRunes().length);
   $("tasliste").replaceChildren(...ranked(bundle.filter((o) => branch(o).fam === fam)).map((id) => { const b = tile(id, 66, id === stick); if (news.includes(id)) b.classList.add("neuve"); b.onclick = () => { news = news.filter((o) => o !== id); take(id); showHero(); }; return b; })); $("tasliste").scrollTop = y;
 }
 /** La forge : une arme sur l'enclume, deux branches de même rareté au feu. On voit ce que ça donnera avant de frapper. */
@@ -180,7 +191,7 @@ function showForge(first) {
   function strike() {
     const out = forge(bundle, main, gifts, hands()); if (busy || !out) return; busy = true; $("forger").disabled = true; $("atre").className = "frappe"; noise(0.06, 1900, 0.5); setTimeout(() => noise(0.07, 2300, 0.6), 260);
     setTimeout(() => {
-      const f = branch(main).fam, inHand = held[f] === main; bundle = out.bundle; news = news.filter((o) => bundle.includes(o)); if (inHand) held[f] = out.id; if (stick === main) stick = out.id; keep();
+      const f = branch(main).fam, inHand = held[f] === main; bundle = out.bundle; news = news.filter((o) => bundle.includes(o)); if (inHand) held[f] = out.id; if (runes[main]) { runes[out.id] = runes[main]; delete runes[main]; save("runes", runes); } if (stick === main) stick = out.id; keep();
       noise(0.18, 3000, 0.7); navigator.vibrate?.(40); main = out.id; gifts = []; busy = false; $("atre").className = "forge"; show(out.id); if (branch(out.id).rare > 3) $("enclume").disabled = true; setTimeout(() => ($("atre").className = ""), 900);
     }, CALM ? 0 : 620);
   }
@@ -192,7 +203,7 @@ function carve(raw, back) {
   panel("taille"); $("tete").hidden = true; note("", 0); dive = 0; const leave = (id) => { bare = null; back(id); };
   const form = (id, trying) => { $("taetat").textContent = trying ? "Si tu casses ici :" : raw === id && !open(raw).cuts.length ? "Plie un rameau jusqu'à ce qu'il casse" : "Ton arme"; $("tabas").className = trying ? "essai" : ""; $("taimage").replaceChildren(stickPicture(id, 136, 1)); describe($("tadesc"), id); $("tarecoller").hidden = !open(raw).cuts.length; };
   bare = breaker(raw, x, y, spray, form, (id, back) => { raws[raws.indexOf(raw)] = raw = id; if (back) return keep(); met.casse = 1; save("vus", met); keep(); shake = Math.max(shake, 0.25); });
-  const done = (own) => { const id = bare.id(); raws.splice(raws.indexOf(raw), 1); if (own) { take(id); net?.ws?.send(JSON.stringify({ t: "stick", stick: id, arbre: tree })); } else { bundle.push(id); news.push(id); keep(); } leave(id); };
+  const done = (own) => { const id = bare.id(); raws.splice(raws.indexOf(raw), 1); if (own) { take(id); net?.ws?.send(JSON.stringify({ t: "stick", stick: id, rune: runeOf(id), arbre: tree })); } else { bundle.push(id); news.push(id); keep(); } leave(id); };
   $("taprendre").onclick = () => done(true); $("taranger").onclick = () => done(false); $("taplus").onclick = () => leave(null); $("tarecoller").onclick = () => { finger = null; bare?.undo(); };
 }
 { const z = $("taplan"), at = (e) => [(e.clientX - view[0]) / view[2], (e.clientY - view[1]) / view[2]], end = (e) => { if (finger === e.pointerId) { finger = null; bare?.release(); } };
@@ -202,8 +213,8 @@ $("atelier").onclick = () => carve(raws.at(-1), (id) => (id && raws.length ? $("
 /** Le niveau du héros : son arbre tel qu'il est, ce qu'il apporte, et toutes les étapes de sa pousse. */
 function showTree() {
   panel("seve"); const top = tree >= MAX_TREE, now = stageOf(tree), next = STAGES[now + 1], wake = [[WAKE[0], "le pouvoir des armes rares s'éveille"], [WAKE_WOOD, "le bois de tes armes montre son talent"], [WAKE[1], "le pouvoir des armes épiques double"], [WAKE[2], "le second pouvoir des légendaires s'éveille"]].find(([l]) => l > tree);
-  $("sevetitre").textContent = `Niveau ${tree + 1}`; $("sevenom").textContent = STAGES[now][1]; $("sevedessin").replaceChildren(treePicture(tree, 190)); $("sevejauge").style.width = `${top ? 100 : (seve / treeCost(tree)) * 100}%`;
-  $("sevegain").textContent = `${top ? "Au plus haut" : `${seve} / ${treeCost(tree)} de sève`}\nDégâts +${tree * 5} %, vie +${tree * 4}`; $("sevesuite").textContent = [next, wake].filter(Boolean).sort((a, b) => a[0] - b[0]).map(([l, w]) => `Niveau ${l + 1} : ${w.toLowerCase()}`).join("\n");
+  $("sevetitre").textContent = `Niveau ${tree + 1}`; $("sevenom").textContent = STAGES[now][1]; $("sevedessin").replaceChildren(treePicture(tree, 190)); $("sevejauge").style.width = `${top ? 100 : Math.max(0, seve / treeCost(tree)) * 100}%`;
+  $("sevegain").textContent = `${top ? "Au plus haut" : `${Math.max(0, seve)} / ${treeCost(tree)} de sève`}\nDégâts +${tree * 5} %, vie +${tree * 4}`; $("sevesuite").textContent = [next, wake].filter(Boolean).sort((a, b) => a[0] - b[0]).map(([l, w]) => `Niveau ${l + 1} : ${w.toLowerCase()}`).join("\n");
   $("etapes").replaceChildren(...STAGES.map(([l, name], i) => { const e = document.createElement("span"), c = treePicture(l, 50, i > now); e.append(c, l + 1); e.setAttribute("aria-label", `Niveau ${l + 1} : ${name}`); if (i === now) e.className = "ici"; return e; }));
 }
 $("arbre").onclick = showTree;
@@ -218,6 +229,52 @@ function showCharms() {
   $("charmeliste").replaceChildren(...Object.keys(CHARMES).map((k) => { const has = mine.includes(k), e = el("button", `${has ? "" : "cle"} ${worn.includes(k) ? "mis" : ""} ${fresh_.includes(k) ? "neuve" : ""}`, icon(k), has ? CHARMES[k].name : "?"); e.setAttribute("aria-pressed", k === look); e.onclick = () => { look = k; showCharms(); }; return e; }));
   seenCharms = mine; save("charmesvus", mine);
 }
+/** Graver une rune sur l'arme en main. */
+let runeLook = "";
+const runeText = (k) => { const [far_, near] = RUNES[k].desc.split(" À l'épée : "); return near && !branch(stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far_; };
+function showRunes() {
+  panel("runes"); const fresh_ = freshRunes(), on = runeOf(stick), k = (runeLook ||= fresh_[0] ?? (on || "sillage")), own = ownsRune(k), at = RUNES[k].at, boss = at % LEVELS === 0 ? "roi" : "brute", w = STORY[Math.ceil(at / LEVELS) - 1];
+  $("runearme").textContent = `${branch(stick).name}, ${branch(stick).dream.toLowerCase()} : ${on ? `rune ${RUNES[on].name}` : "pas encore de rune"}`;
+  const b = el("button", on === k ? "" : "fort", on === k ? "Effacer" : "Graver"); b.onclick = () => { if (on === k) delete runes[stick]; else { runes[stick] = k; noise(0.09, 1800, 0.5); setTimeout(() => noise(0.07, 2300, 0.5), 130); } save("runes", runes); showRunes(); };
+  $("runefiche").replaceChildren(el("div", "", el("b", "", own ? RUNES[k].name : "Rune cachée"), own ? runeText(k) : `Bats ${(WORLDS[w][boss] ?? WORLDS[w][WORLDS[w].boss]).replace(/^L[ea] /, (c) => c.toLowerCase())}, au niveau ${((at - 1) % LEVELS) + 1} : ${WORLDS[w].name}.`), ...(own ? [b] : []));
+  $("runeliste").replaceChildren(...Object.keys(RUNES).map((q) => { const has = ownsRune(q), e = el("button", `${has ? "" : "cle"} ${q === on ? "mis" : ""} ${fresh_.includes(q) ? "neuve" : ""}`, icon(q), has ? RUNES[q].name : "?"); e.setAttribute("aria-pressed", q === k); e.onclick = () => { runeLook = q; showRunes(); }; return e; }));
+  seenRunes = Object.keys(RUNES).filter(ownsRune); save("runesvues", seenRunes);
+}
+$("graver").onclick = () => { runeLook = ""; showRunes(); }; $("runeretour").onclick = () => showHero();
+// ---------- défi du jour ----------
+// Dans l'app (?salle=), le serveur donne la graine, retient l'essai et tient le classement de la salle. Ailleurs, on joue pour soi.
+const salle = /^[0-9a-f-]{36}$/i.test(query.get("salle") ?? "") ? query.get("salle") : "", today = () => new Date().toLocaleDateString("sv");
+async function ask(body) {
+  if (salle) { const r = await fetch(`/api/sylve/${salle}`, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}); const o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.error ?? "Le défi ne répond pas. Réessaie."); return o; }
+  const day = today(), seed = Number(day.replaceAll("-", "")); let mine = load("defi", null); if (mine?.day !== day) mine = null;
+  if (body?.t === "start") { if (mine) throw new Error("Tu as déjà joué aujourd'hui."); save("defi", { day, room: 1, kills: 0 }); return { day, seed }; }
+  if (body) { if (mine && body.day === day) save("defi", { day, room: body.room, kills: body.kills }); return {}; }
+  const me_ = mine && { room: mine.room, kills: mine.kills }; return { day, mine: me_, seed: mine ? seed : undefined, board: me_ ? [{ name: "Toi", me: true, ...me_ }] : [], before: [] };
+}
+const kills = (n) => `${n} monstre${n > 1 ? "s" : ""}`;
+let sending = Promise.resolve();
+/** Envoie où on en est : à chaque palier, et à la fin. Gardé dans le navigateur tant que le serveur ne l'a pas reçu. */
+function report(over = false) {
+  if (!st?.defi) return; const o = { t: "score", day: st.day, room: st.room, kills: st.players[0].kills, over }; save("defiattente", o);
+  sending = sending.then(() => ask(o)).then(() => { if (JSON.stringify(load("defiattente", null)) === JSON.stringify(o)) save("defiattente", null); }).catch(() => {}); return sending;
+}
+async function showDefi() {
+  panel("defi"); $("defijouer").hidden = true; $("defiarme").replaceChildren(); $("defimot").textContent = "Je regarde le classement…"; for (const k of ["defirangs", "defiveille"]) $(k).replaceChildren(); $("defititre").hidden = $("defihier").hidden = true;
+  try {
+    await sending; const late = load("defiattente", null); if (late) { await ask(late).catch(() => {}); save("defiattente", null); }
+    const d = await ask(); if ($("defi").hidden) return;
+    const rows = (l) => l.map((r, i) => el("p", r.me ? "moi" : "", el("b", "", i + 1), el("span", "", r.name), el("span", "", `Palier ${r.room}`, el("small", "", kills(r.kills)))));
+    $("defimot").textContent = d.mine ? `Tu as atteint le palier ${d.mine.room}. Le prochain défi arrive à minuit.` : "Descends le plus loin possible. Tout le monde a la même arme, la même rune et le même départ. Un seul essai par jour : si tu quittes, ton palier compte quand même.";
+    if (d.seed !== undefined) { const e = epreuve(d.seed); $("defiarme").replaceChildren(el("b", "", `${branch(e.stick).dream}, rune ${RUNES[e.rune].name}`)); }
+    $("defijouer").hidden = !!d.mine; $("defititre").hidden = !d.board.length; $("defirangs").replaceChildren(...rows(d.board)); $("defihier").hidden = !d.before.length; $("defiveille").replaceChildren(...rows(d.before));
+  } catch (e) { $("defimot").textContent = e.message || "Pas de connexion. Réessaie."; }
+}
+$("defijour").onclick = showDefi;
+$("defijouer").onclick = async () => {
+  $("defijouer").disabled = true;
+  try { const { day, seed } = await ask({ t: "start" }), e = epreuve(seed); me = 0; began = tree; had = owned(); st = create({ world: e.world, level: 1, defi: true, players: [{ stick: e.stick, rune: e.rune, pet, color, arbre: DEFI_TREE }], seed }); st.day = day; fresh(); panel(); announce("Défi du jour", `${branch(e.stick).dream}, rune ${RUNES[e.rune].name}`); }
+  catch (e) { $("defimot").textContent = e.message || "Pas de connexion. Réessaie."; } $("defijouer").disabled = false;
+};
 /** Le carnet : les créatures rencontrées, et les records. */
 const HOME = Object.fromEntries(Object.keys(BEASTS).map((k) => [k, FOES[k].world ?? 0])), CHIEFS = Object.fromEntries([["brute", [WORLDS[0].brute, "chaque monde a le sien : il charge, puis éclate"]], ...STORY.map((w) => { const k = WORLDS[w].boss ?? "roi"; return [k + w, [WORLDS[w][k], `il règne sur ce monde : ${WORLDS[w].name}`]]; })]);
 let beast = "squelette", records = false; const portraits = new Map();
@@ -243,49 +300,49 @@ let had = []; // charmes déjà gagnés au départ
 function announce(a, b = "") { const e = $("carton"), n = el("div", ""); n.id = "carton"; n.setAttribute("aria-hidden", "true"); n.append(a, ...(b ? [el("small", "", b)] : [])); e.replaceWith(n); }
 function solo(abime = false) {
   if (!abime && !told.includes(world)) { told.push(world); save("recits", told); dress(world); $("recititre").textContent = WORLDS[world].name; $("recitexte").textContent = TALES[world]; $("recisuite").onclick = () => solo(); return panel("recit"); }
-  me = 0; began = tree; had = owned(); st = create({ world: abime ? STORY[0] : world, level: abime ? 1 : level, abime, players: [{ stick, pet, color, arbre: tree, charmes: worn }], seed: (R() * 2 ** 31) | 0 }); fresh(); panel(); announce(abime ? "L'Abîme" : WORLDS[world].name, abime ? "Descends le plus loin possible" : `Niveau ${level}`);
+  me = 0; began = tree; had = owned(); st = create({ world: abime ? STORY[0] : world, level: abime ? 1 : level, abime, players: [{ stick, pet, color, arbre: tree, charmes: worn, rune: runeOf(stick) }], seed: (R() * 2 ** 31) | 0 }); fresh(); panel(); announce(abime ? "L'Abîme" : WORLDS[world].name, abime ? "Descends le plus loin possible" : `Niveau ${level}`);
 }
-function pause(v) { if (!st || (st.phase !== "fight" && st.phase !== "exit")) return; paused = v; showPowers(st.players[me]); panel(v ? "arret" : undefined); }
+function pause(v) { if (!st || (st.phase !== "fight" && st.phase !== "exit")) return; paused = v; showPowers(st.players[me]); panel(v ? "arret" : undefined); ears(); }
 function showPowers(p) {
   const f = Object.entries(FUSIONS).filter(([, F]) => F.of.every((o) => p.powers[o]));
-  $("mespouvoirs").replaceChildren(...f.map(([k, F]) => line(k, F.name, F.desc)), ...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => line(k, POWERS[k].name + (v > 1 ? ` ×${v}` : ""), POWERS[k].desc.split(" À l'épée : ")[0])));
+  $("mespouvoirs").replaceChildren(...(p.rune ? [line(p.rune, `Rune : ${RUNES[p.rune].name}`, RUNES[p.rune].desc.split(" À l'épée : ")[branch(p.stick).speed ? 0 : RUNES[p.rune].desc.includes(" À l'épée : ") ? 1 : 0].replace(/^./, (c) => c.toUpperCase()))] : []), ...f.map(([k, F]) => line(k, F.name, F.desc)), ...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => line(k, POWERS[k].name + (v > 1 ? ` ×${v}` : ""), POWERS[k].desc.split(" À l'épée : ")[0])));
 }
-const quit = () => { if (net) { const n = net; net = null; n.ws?.close(); } note("", 0); st ??= {}; save("bilan", bilan); menu(); };
+const quit = () => { if (net) { const n = net; net = null; n.ws?.close(); } note("", 0); if (st?.defi && st.phase !== "lost") report(true); st ??= {}; save("bilan", bilan); menu(); };
 document.querySelectorAll("[data-quitter]").forEach((b) => (b.onclick = quit));
 $("seul").onclick = () => solo(); $("abime").onclick = () => solo(true); $("pause").onclick = () => pause(true); $("reprendre").onclick = () => pause(false);
-$("adeux").onclick = () => panel("deux"); $("creer").onclick = () => connect({ t: "create", charmes: worn, arbre: tree, stick, pet, color, level, world });
-$("rejoindre").onsubmit = (e) => { e.preventDefault(); const code = $("code").value.trim(); if (code.length === 4) { $("code").blur(); connect({ t: "join", code, charmes: worn, arbre: tree, stick, pet, color }); } else note("Le code a 4 lettres."); };
+$("adeux").onclick = () => panel("deux"); $("creer").onclick = () => connect({ t: "create", charmes: worn, rune: runeOf(stick), arbre: tree, stick, pet, color, level, world });
+$("rejoindre").onsubmit = (e) => { e.preventDefault(); const code = $("code").value.trim(); if (code.length === 4) { $("code").blur(); connect({ t: "join", code, charmes: worn, rune: runeOf(stick), arbre: tree, stick, pet, color }); } else note("Le code a 4 lettres."); };
 document.addEventListener("visibilitychange", () => document.hidden && !net && pause(true));
 
 /** Fenêtres de choix et de fin, selon l'état de la partie. */
 function windows() {
   if (paused) { if (st.phase === "fight" || st.phase === "exit") return; paused = false; }
-  const c = st.picks?.[me], key = st.phase === "pick" ? `pick${st.lvl}.${st.due}${st.altar}${c.done}` : st.phase;
+  const c = st.picks?.[me], key = st.phase === "pick" ? `pick${st.lvl}.${st.due}${st.altar}${c.done}${c.of}` : st.phase;
   if (st.phase === "pick" && st.players.length > 1 && !c.done) $("choixinfo").textContent = `Choisis un bonus (${Math.ceil(st.pickT)})`;
   if (key === shown) return;
   if (st.phase === "won" || st.phase === "lost") { if (st.players[me].downT < 1.4) return; } // laisser voir l'animation
   shown = key;
   if (st.phase === "fight" || st.phase === "exit" || st.phase === "enter") return panel();
   if (st.phase === "pick") {
-    panel("choix"); note("", 0);
-    $("choixtitre").textContent = st.altar ? "Le sanctuaire" : "Nouveau bonus"; if (st.players.length < 2) $("choixinfo").textContent = st.altar ? "L'arbre pâle t'offre une chose" : "Choisis-en un pour cette partie";
+    panel("choix"); note("", 0); if (!c.done && !st.altar) play("bonus"); const shop = st.altar === "marchand";
+    $("choixtitre").textContent = { repos: "Le sanctuaire", marchand: "Le marchand", pari: "La table des paris" }[st.altar] ?? "Nouveau bonus"; if (st.players.length < 2) $("choixinfo").textContent = { repos: "L'arbre pâle t'offre une chose", marchand: `Il te reste ${purse(st, st.players[me])} de sève à dépenser`, pari: "Tu peux aussi ne rien prendre" }[st.altar] ?? "Choisis-en un pour cette partie";
     if (c.done) { $("choixinfo").textContent = "Ton ami choisit encore…"; return $("cartes").replaceChildren(); }
     return $("cartes").replaceChildren(...c.of.map((k) => {
-      const b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span"), had_ = st.players[me].powers, has = had_[k], P = POWERS[k] ?? AUTEL[k], F = !has && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || had_[o]));
-      b.className = "carte"; t.textContent = P.name + (has ? ` ×${has + 1}` : ""); { const [far, near] = P.desc.split(" À l'épée : "); s.textContent = near && !branch(st.players[me].stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far; } t.append(s); if (F) t.append(el("em", "", `Donne aussi « ${F.name} » : ${F.desc.replace(/^./, (c) => c.toLowerCase())}`)); b.append(icon(k), t);
+      const b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span"), had_ = st.players[me].powers, has = had_[k], P = POWERS[k] ?? AUTEL[k] ?? SHOP[k] ?? BETS[k] ?? RIEN[k], F = !has && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || had_[o]));
+      b.className = k === "rien" ? "carte sort" : "carte"; t.textContent = P.name + (has ? ` ×${has + 1}` : ""); { const [far, near] = P.desc.split(" À l'épée : "); s.textContent = near && !branch(st.players[me].stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far; } t.append(s); if (F) t.append(el("em", "", `Donne aussi « ${F.name} » : ${F.desc.replace(/^./, (c) => c.toLowerCase())}`)); b.append(icon(k), t); if (shop && k === "rien") t.firstChild.textContent = "J'ai fini"; if (SHOP[k]) { const v = price(st, k); b.append(el("i", "", sign("seve"), v)); b.disabled = v > purse(st, st.players[me]); }
       b.onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "pick", k })) : pick(st, me, k));
       return b;
     }));
   }
   note("", 0); const won = st.phase === "won", here = stage(st.world, st.level), next = won && here < LAST, best = bilan.abime;
-  if (won) { bilan.gagnees++; if (!st.players[me].touched) bilan.intact++; } if (st.abime) bilan.abime = Math.max(best, st.room); save("bilan", bilan);
+  if (won) { bilan.gagnees++; if (!st.players[me].touched) bilan.intact++; } if (st.abime && !st.defi) bilan.abime = Math.max(best, st.room); save("bilan", bilan); play(won ? "gagne" : "perdu"); report(true);
   if (won && here === far && next) save("etape", ++far);
   if (next) go(Math.min(far, here + 1));
-  { const n = document.createElement("span"); n.textContent = tree > began ? `+${st.seve} de sève : niveau ${began + 1} → ${tree + 1}` : `+${st.seve} de sève`; began = tree; $("fingain").replaceChildren(sign("seve"), n); $("fingain").hidden = !st.seve; }
-  $("fintitre").textContent = st.abime ? `Palier ${st.room}` : won ? "Victoire" : "Défaite"; $("suite").textContent = next ? "Niveau suivant" : "Rejouer"; const end = won && here === LAST;
-  $("finmot").textContent = end ? TALES.fin : st.abime ? (st.room > best ? "Nouveau record !" : `Ton record : palier ${best}`) : won ? "" : `Salle ${st.room} sur ${st.rooms}. Tes trouvailles sont gardées.`; $("finmot").hidden = !$("finmot").textContent;
-  $("gagnes").replaceChildren(...owned().filter((k) => !had.includes(k)).map((k) => line(k, `Nouveau charme : ${CHARMES[k].name}`, CHARMES[k].desc))); had = owned();
-  { const abime = st.abime; $("suite").onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "again", next })) : solo(abime)); }
+  { const n = document.createElement("span"), got = purse(st, st.players[me]); n.textContent = tree > began ? `+${got} de sève : niveau ${began + 1} → ${tree + 1}` : `+${got} de sève`; began = tree; $("fingain").replaceChildren(sign("seve"), n); $("fingain").hidden = !st.seve || st.defi; }
+  $("fintitre").textContent = st.abime ? `Palier ${st.room}` : won ? "Victoire" : "Défaite"; $("suite").textContent = st.defi ? "Voir le classement" : next ? "Niveau suivant" : "Rejouer"; const end = won && here === LAST;
+  $("finmot").textContent = st.defi ? `${kills(st.players[0].kills)} vaincu${st.players[0].kills > 1 ? "s" : ""}.` : end ? TALES.fin : st.abime ? (st.room > best ? "Nouveau record !" : `Ton record : palier ${best}`) : won ? "" : `Salle ${st.room} sur ${st.rooms}. Tes trouvailles sont gardées.`; $("finmot").hidden = !$("finmot").textContent;
+  $("gagnes").replaceChildren(...owned().filter((k) => !had.includes(k)).map((k) => line(k, `Nouveau charme : ${CHARMES[k].name}`, CHARMES[k].desc))); had = owned(); $("gagnes").append(...freshRunes().map((k) => line(k, `Nouvelle rune : ${RUNES[k].name}`, runeText(k))));
+  { const { abime, defi } = st; $("suite").onclick = () => (defi ? (menu(), showDefi()) : net ? net.ws?.send(JSON.stringify({ t: "again", next })) : solo(abime)); }
   $("trouvailles").replaceChildren(...st.found.slice(-4).map((raw) => { const e = document.createElement("button"), t = document.createElement("b"), size = st.found.length > 1 ? 86 : 130; t.className = `r${branch(raw).rare}`; t.textContent = RARITY[branch(raw).rare]; e.append(stickPicture(raw, size, 0, true), t, el("span", "", "Casser")); e.onclick = () => { const now = raws.find((o) => open(o).seed === open(raw).seed); if (now) carve(now, (id) => { panel("fin"); if (id) { t.textContent = branch(id).dream; e.replaceChildren(stickPicture(id, size, 1), t); e.disabled = true; } }); }; return e; }));
   panel("fin");
 }
@@ -340,12 +397,15 @@ function spray(n, o) { for (let i = 0; i < n; i++) { const a = o.a === undefined
 const ring = (x, y, r, color, life = 0.5) => decor.emit({ x, y, size: r * 0.3, end: r, life, color, alpha: 0.8, shape: SHAPE.bubble, rot: 3.9 });
 /** Assez de sève : le héros monte de niveau sur-le-champ, et son arbre pousse. */
 function levelUp() {
-  const old = tree; [seve, tree] = climb(seve, tree); save("seve", seve); if (tree === old) return; save("arbre", tree); const p = st.players[me], name = STAGES[stageOf(tree)][1];
-  if (net) net.ws?.send(JSON.stringify({ t: "stick", stick, arbre: tree })); else grow(p, tree); // à deux, ses forces arrivent à la partie suivante
+  const old = tree; [seve, tree] = climb(seve, tree); save("seve", seve); if (tree === old) return; play("niveau"); save("arbre", tree); const p = st.players[me], name = STAGES[stageOf(tree)][1];
+  if (net) net.ws?.send(JSON.stringify({ t: "stick", stick, rune: runeOf(stick), arbre: tree })); else grow(p, tree); // à deux, ses forces arrivent à la partie suivante
   ring(p.x, p.y - 20, 46, "#ffe08a", 0.8); spray(22, { x: p.x, y: p.y - 40, wide: 24, v: 60, wy: -26, life: 1.2, size: 6, color: ["#a8cb62", "#7fae4e", "#ffe08a"], shape: SHAPE.petal, drag: 2, spin: 3, sway: 14 }); say(p.x, p.y - 62, `Niveau ${tree + 1}`, "#3c7a34", 22, 1.6); navigator.vibrate?.(25);
   if (stageOf(tree) !== stageOf(old)) note(`Ton arbre pousse : ${name.toLowerCase()}`, 2600);
 }
+/** Ce qu'on entend pour chaque événement. */
+const HEAR = { dash: "dash", jarre: "jarre", decharge: "foudre", rage: "rage", door: "porte", fork: "pierre", boom: "boom", bolt: "foudre", bloc: "bloc", brise: "jarre", terre: "terre", tele: "tele", rayon: "rayon", fleur: "fleur", fusion: "niveau", up: "coeur", ouch: "ouch", paye: "paye", sceau: "boom", renvoi: "bloc", moisson: "coeur", ancre: "terre", chemin: "pierre" };
 function effect(e) {
+  play(e.k === "tir" ? e.s : e.k === "hit" ? (e.b ? "crit" : "hit") : e.k === "die" ? (e.r > 18 ? "bigdie" : "die") : e.k === "loot" ? e.l : e.k === "pari" ? (e.ok ? "bois" : "ouch") : HEAR[e.k]);
   const C = SCENES[st.world], y = e.y - 12;
   if (e.k === "hit") { say(e.x + (R() - 0.5) * 14, e.y - 12, e.n, e.b ? "#b8860b" : "", e.b ? 21 : 16, 0.65); spray(e.b ? 12 : 6, { x: e.x, y: e.y, v: 110, life: 0.35, size: 5, color: e.b ? "#ffd76a" : "#ffffff", shape: SHAPE.spark, drag: 4 }); spray(4, { x: e.x, y: e.y, v: 60, life: 0.5, size: 3, color: C.burst, shape: SHAPE.petal, drag: 2, g: 90 }); }
   else if (e.k === "ouch") { say(e.x, e.y - 26, `-${e.n}`, C.accent, 20); spray(12, { x: e.x, y: e.y + 10, v: 90, life: 0.6, size: 4.5, color: [C.accent, C.sky[1]], shape: SHAPE.petal, drag: 3, spin: 4 }); if (e.i === me) { hurt = Math.max(hurt, 0.6); if (!CALM) shake = 0.22; } }
@@ -361,6 +421,14 @@ function effect(e) {
     for (let i = 0; i < (big ? 14 : 2); i++) decor.emit({ x: e.x + (R() - 0.5) * e.r * 2, y, vy: -34 - R() * 30, life: 1.7, size: big ? 9 : 6, color: "#fff3cf", glow: 0.6, sway: 14, rot: R() * 6 });
     if (big && !CALM) shake = 0.5; ring(e.x, y, big ? 70 : 26, "#ffffff");
   }
+  else if (e.k === "paye") { if (e.i === me && !st.defi) { seve -= e.v; save("seve", seve); } } // la sève dépensée ne fera pas pousser l'arbre
+  else if (e.k === "fork") { if (!met.fork) { met.fork = 1; save("vus", met); note("Deux chemins : va vers la pierre de ton choix", 4200); } }
+  else if (e.k === "chemin") { note(`${PATHS[e.c].name} : ${PATHS[e.c].desc}`, 2600); ring(e.x, e.y - 10, 44, C.mask, 0.6); spray(14, { x: e.x, y: e.y, wide: 40, v: 50, wy: -40, life: 0.9, size: 6, color: [C.mask, C.dust], shape: SHAPE.petal, drag: 2, spin: 3 }); }
+  else if (e.k === "pari") { if (!e.ok) { hurt = 0.6; if (!CALM) shake = 0.3; } if (e.b === "p-os") say(e.x, e.y - 60, e.ok ? "gagné !" : "perdu…", e.ok ? "#b8860b" : C.accent, 22, 1.6); else if (e.b === "p-sang") hurt = 0.4; }
+  else if (e.k === "sceau") { ring(e.x, y, 56, "#ffd98a", 0.35); spray(12, { x: e.x, y, v: 140, life: 0.4, size: 6, color: ["#ffd98a", "#ffffff"], shape: SHAPE.spark, drag: 3 }); }
+  else if (e.k === "ancre") { ring(e.x, e.y, 60, C.mask, 0.35); for (let i = 0; i < 14; i++) { const a = R() * 6.28, d = 70 + R() * 60; decor.emit({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, vx: -Math.cos(a) * 170, vy: -Math.sin(a) * 170, life: 0.35, size: 6, color: C.mask, shape: SHAPE.petal }); } }
+  else if (e.k === "renvoi") spray(6, { x: e.x, y, v: 90, life: 0.3, size: 5, color: "#ffffff", shape: SHAPE.spark });
+  else if (e.k === "moisson") { say(e.x, e.y - 50, "+ vie", "#2f7d5b", 17); ring(e.x, y, 34, "#a8cb62", 0.5); }
   else if (e.k === "cross") { say(e.x, e.y - 30, "croisé !", "#b8860b", 16, 0.7); spray(8, { x: e.x, y, v: 80, life: 0.4, size: 6, color: "#ffd76a", shape: SHAPE.spark }); }
   else if (e.k === "wave") { if (e.n === e.of && st.room < st.rooms) spray(16, { x: W / 2, y: -10, wide: 70, v: 40, wy: 26, life: 1.6, size: 5, color: C.burst, shape: SHAPE.petal, spin: 3, sway: 18, drag: 1 }); } // la dernière : les racines de la porte se mettent à céder (voir gate)
   else if (e.k === "door") { ring(W / 2, 0, 70, "#ffffff", 0.9); spray(40, { x: W / 2, y: -14, wide: 80, v: 60, wy: -10, life: 1.4, size: 6, color: C.burst, shape: SHAPE.petal, spin: 3, sway: 16, drag: 1 }); if (!CALM) shake = 0.18; }
@@ -375,7 +443,8 @@ function effect(e) {
   else if (e.k === "flaque") spray(14, { x: e.x, y: e.y, v: 90, life: 0.45, size: 6, color: e.a ? ["#b9cf4a", "#f3ffa8"] : ["#2b4152", "#46657a"], drag: 3 });
   else if (e.k === "loot") {
     const c = { xp: "#dffcc0", seve: "#f5b13c", coeur: "#ef6a6a" }[e.l]; if (c) spray(e.l === "xp" ? 3 : 7, { x: e.x, y: e.y - 14, v: 46, wy: -20, life: 0.45, size: 4, color: c, glow: 0.6 });
-    if (e.l === "seve") { seve += e.v; save("seve", seve); say(e.x, e.y - 34, `+${e.v}`, "#b0700f", 15, 0.7); levelUp(); if (!met.seve) { met.seve = 1; save("vus", met); note("De la sève : elle te fait monter de niveau, et pousser ton arbre", 4200); } }
+    if (e.l === "seve" && st.defi) say(e.x, e.y - 34, `+${e.v}`, "#b0700f", 15, 0.7);
+    else if (e.l === "seve") { seve += e.v; save("seve", seve); say(e.x, e.y - 34, `+${e.v}`, "#b0700f", 15, 0.7); levelUp(); if (!met.seve) { met.seve = 1; save("vus", met); note("De la sève : elle te fait monter de niveau, et pousser ton arbre", 4200); } }
     else if (e.l === "coeur") say(st.players[e.i].x, st.players[e.i].y - 50, "+ vie", "#c23a4a", 16, 0.8);
     else if (e.l === "bois") { const b = branch(e.b); raws.push(e.b); bilan.branches++; keep(); ring(e.x, e.y - 14, 46, TINT[b.rare], 0.8); spray(16 + b.rare * 8, { x: e.x, y: e.y - 14, v: 90, life: 0.9, size: 6, color: [TINT[b.rare], "#ffffff"], shape: SHAPE.petal, drag: 2, spin: 3 }); note(`Branche ${RARITY[b.rare].toLowerCase()} : tu pourras la casser pour en faire une arme`, 3400); }
   }
@@ -486,7 +555,7 @@ function drawPlayer(p, v, m, C) {
   if (p.off) g.globalAlpha = 0.35; else if (p.inv > 0 && !p.hurt && v.phase === "fight" && Math.floor(v.t * 14) % 2) g.globalAlpha = 0.6;
   g.save(); if (mates && p.i !== me) { g.strokeStyle = "#ffffff"; g.lineWidth = 1.6; g.stroke(ell(p.x, p.y + 10, 17, 6)); }
   const fall = p.down ? Math.min(1, p.downT / 0.35) ** 2 : p.up < 0.45 ? 1 - p.up / 0.45 : 0;
-  lit(g, C, p.x, p.y + 10, 80, sharp(), glScale > 0.5, (g) => { g.translate(p.x, p.y + 10); drawHero(g, { a: m.a, t: v.t + p.i * 0.7, walk: p.down ? 0 : m.walk, ph: m.ph, sx: m.sx, sy: m.sy, stick: p.stick, robe: p.i, level: p.i === me ? tree : p.arbre ?? 0, leaves: m.leaves, ...(p.down ? {} : gesture(p)), hurt: p.hurt > 0 ? p.hurt / 0.3 : 0, fall, win: won }); }, `p${p.i}`, clock, pace(60));
+  lit(g, C, p.x, p.y + 10, 80, sharp(), glScale > 0.5, (g) => { g.translate(p.x, p.y + 10); drawHero(g, { a: m.a, t: v.t + p.i * 0.7, walk: p.down ? 0 : m.walk, ph: m.ph, sx: m.sx, sy: m.sy, stick: p.stick, robe: p.i, level: p.i === me && !v.defi ? tree : p.arbre ?? 0, leaves: m.leaves, ...(p.down ? {} : gesture(p)), hurt: p.hurt > 0 ? p.hurt / 0.3 : 0, fall, win: won }); }, `p${p.i}`, clock, pace(60));
   g.restore();
   g.globalAlpha = 1;
   if (!p.down && p.rac > 0) for (const q of [-9, 0, 9]) { const d = `M${p.x + q} ${p.y + 15}Q${p.x + q - 7} ${p.y + 3} ${p.x + q * 0.4} ${p.y - 1 - Math.abs(q) * 0.4}`; stroke(g, d, C.ink, 4.4); stroke(g, d, "#6f8f62", 2.6); } // racines
@@ -548,12 +617,12 @@ function draw(v, dt) {
       const down = (l) => l.map((o) => ({ ...o, y: o.y + NEXT })); prev = { walls: down(now_.walls), zones: down(now_.zones) }; scroll += NEXT; tail = 1; gate = 0;
       for (const p of decor.parts) p.y += NEXT; for (const o of texts) o.y += NEXT; for (const m of motion.values()) { m.y += NEXT; m.py += NEXT; m.ty += NEXT; }
     } else { veil = 1; scroll = tail = gate = 0; if (v.room > 1) { dress(v.world); decor.parts.length = 0; announce(WORLDS[v.world].name, `Palier ${v.room}`); } }
-    room = v.room; place_ = v.world; if (v.boss) announce(WORLDS[v.world][v.boss]); else if (v.kind) announce("Sanctuaire", "Approche-toi de l'arbre");
+    room = v.room; place_ = v.world; if (v.boss) announce(WORLDS[v.world][v.boss]); else if (v.kind) announce(...{ repos: ["Sanctuaire", "Approche-toi de l'arbre"], marchand: ["Le marchand", "Approche-toi de lui"], pari: ["La table des paris", "Approche-toi si tu oses"], elite: ["Combat rude", "Une belle branche au bout"] }[v.kind]); if (v.room > 1) report();
     { const q = (n) => { const a = Math.sin(n * 12.9898 + v.room * 78.233 + v.level * 3.7) * 43758.5; return a - Math.floor(a); }; litter = Array.from({ length: 13 }, (_, i) => ({ x: 14 + q(i + 1) * 292, y: 20 + q(i + 50) * 530, n: i * 7 + v.room })).filter((o) => !blocked(v, o.x, o.y, 18)); }
   }
   if (!v) { room = -1; scroll = tail = gate = 0; } else now_ = { walls: v.walls, zones: v.zones };
   { const goal = v?.phase === "exit" ? Math.min(0, (v.players[me].y - 70) * 0.55) : 0, d = goal - scroll; scroll += Math.abs(d) > 200 ? Math.sign(d) * Math.min(Math.abs(d), 620 * dt) : d * soft(4.2, dt); if (Math.abs(d) < 0.3) scroll = goal; } // file, puis se pose
-  gate += ((v?.phase === "exit" ? 1 : v?.phase === "fight" && v.waves < 1 ? 0.17 + 0.05 * Math.sin(clock * 6) : 0) - gate) * soft(3.2, dt); if (v?.phase !== "enter" && scroll < 30) tail = Math.max(0, tail - dt * 1.4);
+  gate += ((v?.phase === "exit" ? (shut(v) ? 0.17 : 1) : v?.phase === "fight" && v.waves < 1 ? 0.17 + 0.05 * Math.sin(clock * 6) : 0) - gate) * soft(3.2, dt); if (v?.phase !== "enter" && scroll < 30) tail = Math.max(0, tail - dt * 1.4);
   const past = scroll > 1; if (!past && prev.walls.length + prev.zones.length) prev = { walls: [], zones: [] };
   place(v, dt); view[1] -= scroll * view[2]; if (dive < 0.3) C.ambient(decor.emit, CALM ? dt * 0.3 : dt * lively); else if (dive < 0.95) for (const p of decor.parts) p.life = 0; // de si près, la poussière ferait des taches
   decor.step(dt);
@@ -572,7 +641,9 @@ function draw(v, dt) {
       if (v.players[me].y < -20 && v.players.length > 1) all.push([999, () => text("Ton ami arrive…", W / 2, 40, 16, C.ink, C.sky[1])]);
     }
     if (!past) for (const o of litter) all.push([-300, () => drawLitter(g, C, k, o.x, o.y, o.n)]);
-    if (v.autel) all.push([v.autel.y + 6, () => drawAltar(g, C, v.autel, clock)]); for (const o of v.pots) all.push([o.y + 6, () => drawPot(g, C, o, clock)]);
+    if (v.autel) all.push([v.autel.y + 6, () => ({ marchand: drawStall, pari: drawBet }[v.autel.k] ?? drawAltar)(g, C, v.autel, clock)]);
+    if (v.fork && v.phase !== "enter") for (const o of v.fork) all.push([o.y + 6, () => { drawSign(g, C, o, v.next ? (v.next === o.k ? 1 : -1) : 0, clock); text(PATHS[o.k].name, o.x, o.y + 31, 16, "#ffffff", C.ink); }]);
+    for (const o of v.fires) all.push([o.y + 4, () => drawFire(g, o, clock)]); for (const o of v.pots) all.push([o.y + 6, () => drawPot(g, C, o, clock)]);
     for (const m of v.marks) { const q = 1 - Math.min(1, m.t / 0.95); g.fillStyle = C.accent; g.globalAlpha = 0.18; g.fill(ell(m.x, m.y + 4, m.r, m.r * 0.8)); g.globalAlpha = 0.4; g.fill(ell(m.x, m.y + 4, m.r * q, m.r * 0.8 * q)); g.globalAlpha = 0.9; g.strokeStyle = C.accent; g.lineWidth = 1.8; g.stroke(ell(m.x, m.y + 4, m.r, m.r * 0.8)); g.globalAlpha = 1; }
     for (const l of v.loot) all.push([l.go ? 900 : l.y, () => drawLoot(l, C)]);
     for (const w of walls) all.push([w.y + w.h, () => drawBlock(g, w, C, k, clock)]);
@@ -631,8 +702,8 @@ function head(v) {
     headKey = key; $("boss").hidden = !boss; $("lieu").textContent = boss ? bossName(v.world, boss.k) : ""; $("salle").textContent = v.abime ? `Palier ${v.room}` : `Salle ${v.room}/${v.rooms}`;
     $("pas").replaceChildren(...(boss ? [] : [...Object.keys(FUSIONS).filter((k) => FUSIONS[k].of.every((o) => p.powers[o])).map(icon), ...Object.entries(p.powers).filter(([, n]) => n).map(([k, n]) => { const e = icon(k); if (n > 1) e.dataset.n = n; return e; })]));
   }
-  const wait = Math.round(20 * (1 - Math.min(1, p.dashCd / dashWait(p)))) * 5, now = `${v.lvl}.${v.xp}.${seve}.${tree}.${boss?.hp}.${wait}`; if (now === barKey) return; barKey = now; // on ne touche à la page que si un chiffre a changé
-  $("niv").textContent = tree + 1; $("sevebarre").style.width = `${tree < MAX_TREE ? (seve / treeCost(tree)) * 100 : 100}%`; $("xpbarre").style.width = `${Math.min(100, (v.xp / need(v.lvl)) * 100)}%`; $("ruee").style.setProperty("--r", `${wait}%`); $("ruee").className = wait < 100 ? "vide" : "";
+  const wait = Math.round(20 * (1 - Math.min(1, p.dashCd / dashWait(p)))) * 5, now = `${v.defi}.${v.lvl}.${v.xp}.${seve}.${tree}.${boss?.hp}.${wait}`; if (now === barKey) return; barKey = now; // on ne touche à la page que si un chiffre a changé
+  $("niv").textContent = (v.defi ? DEFI_TREE : tree) + 1; $("sevebarre").parentNode.hidden = !!v.defi; $("sevebarre").style.width = `${tree < MAX_TREE ? Math.max(0, seve / treeCost(tree)) * 100 : 100}%`; $("xpbarre").style.width = `${Math.min(100, (v.xp / need(v.lvl)) * 100)}%`; $("ruee").style.setProperty("--r", `${wait}%`); $("ruee").className = wait < 100 ? "vide" : "";
   if (boss) $("vie").firstElementChild.style.width = `${Math.max(0, (boss.hp / boss.max) * 100)}%`;
 }
 
@@ -642,6 +713,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const raw = (now - last) / 1000, dt = Math.min(0.1, raw); last = now;
   if (raw < 0.2 && ++seen > 60) { slow += (raw - slow) * 0.03; if (slow > 0.021 && glScale > 0.5) { glScale *= 0.75; lively *= 0.7; slow = 0; seen = 0; size(); } } // téléphone à la peine : paysage moins fin, moins de particules
+  setScene(st ? st.world : world, !!st?.boss && st.phase === "fight"); tick();
   if (!st) return draw(null, dt);
   if (!paused || net) acc += dt;
   const inp = paused ? { x: 0, y: 0 } : input(); inp.d = rush && !paused;
@@ -657,4 +729,4 @@ function frame(now) {
 }
 await Promise.all(["500 16px Alegreya", "800 16px Alegreya", "16px Fell"].map((f) => document.fonts.load(f))).catch(() => {});
 menu(); requestAnimationFrame(frame);
-if (location.hash === "#test") window.donjon = { get st() { return st; }, get net() { return net; }, me: () => me, keys, set: (f) => f(st), perf: () => ({ slow, glScale, parts: decor.parts.length }) }; // pour les essais automatiques
+if (location.hash === "#test") window.donjon = { get st() { return st; }, get net() { return net; }, me: () => me, keys, meter, play, set: (f) => f(st), perf: () => ({ slow, glScale, parts: decor.parts.length }) }; // pour les essais automatiques

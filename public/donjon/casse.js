@@ -4,17 +4,9 @@ import { carveWood, drawLeaf, drawWood } from "./bois.js";
 import { branch, limbs, TINT, wild, wildId } from "./branches.js";
 import { LINE } from "./hero.js";
 import { SHAPE } from "./decor.js";
+import { noise } from "./son.js";
 
 const R = Math.random, hyp = Math.hypot, TURN = -1.25; // la branche est posée presque debout
-let audio = null;
-export function noise(len, freq, vol) { // un craquement : un souffle très court
-  try {
-    audio ??= new AudioContext(); if (audio.state === "suspended") audio.resume();
-    const n = Math.floor(audio.sampleRate * len), buf = audio.createBuffer(1, n, audio.sampleRate), d = buf.getChannelData(0), src = audio.createBufferSource(), f = audio.createBiquadFilter(), v = audio.createGain();
-    for (let i = 0; i < n; i++) d[i] = (R() * 2 - 1) * (1 - i / n) ** 3;
-    src.buffer = buf; f.type = "bandpass"; f.frequency.value = freq; v.gain.value = vol; src.connect(f).connect(v).connect(audio.destination); src.start();
-  } catch { /* pas de son : tant pis */ }
-}
 /** Les cassures déjà faites sur une branche brute, et sa rareté. */
 export function open(raw) { const m = /^b-([0-9a-z]+)-([0-9a-z]*)-0-\.([0-4])$/.exec(raw); return m && branch(raw) ? { seed: parseInt(m[1], 36), cuts: [...m[2]].map((c) => parseInt(c, 36)), rare: Number(m[3]) } : null; }
 /** Le segment qui cède quand on tire sur le nœud n : la base du rameau, ou le tronc à cet endroit (0 : trop près de la main). */

@@ -2,6 +2,8 @@
 // (ou un motif existant), et si on veut des créatures à part : une tête dans `feature`, un boss dans BOSS.
 import { ell, shape, stroke } from "./hero.js";
 import { SHAPE } from "./decor.js";
+import { drawAnimal } from "./animaux.js";
+import { seal } from "./icones.js";
 const R = Math.random, TAU = Math.PI * 2;
 
 /**
@@ -149,6 +151,28 @@ export function drawAltar(g, W, o, t) {
   for (let i = 9; i--;) { const a = (i / 9) * TAU + 0.3; if (Math.sin(a) >= 0.25) rock(g, W, x + Math.cos(a) * 34, y + Math.sin(a) * 15, 5 + r() * 2.5, 9 + r() * 6, r); }
 }
 
+/** Une pierre dressée, avec le signe de ce qui attend sur ce chemin. picked : 1 choisie, -1 l'autre, 0 pas encore de choix. */
+export function drawSign(g, W, o, picked, t) {
+  const { x, y } = o, [top, face, dark] = W.stone; veil(g, x, y + 5, 34, 13, W.sky[5], 0.6); if (picked >= 0) { g.globalAlpha = picked ? 0.95 : 0.45 + 0.25 * Math.sin(t * 3 + x); g.strokeStyle = W.mask; g.lineWidth = picked ? 3.4 : 2.4; g.stroke(ell(x, y + 5, 30, 12)); g.globalAlpha = 1; }
+  shape(g, `M${x - 21} ${y + 6}L${x - 23} ${y - 28}L${x - 13} ${y - 45}L${x + 9} ${y - 47}L${x + 21} ${y - 33}L${x + 22} ${y + 5}Q${x} ${y + 12} ${x - 21} ${y + 6}Z`, face, 1.6); shape(g, `M${x - 21} ${y + 6}L${x - 23} ${y - 28}L${x - 16} ${y - 39}L${x - 13} ${y + 8}Z`, dark, 0); shape(g, `M${x - 13} ${y - 45}L${x + 9} ${y - 47}L${x + 21} ${y - 33}L${x + 6} ${y - 40}Z`, top, 0);
+  g.globalAlpha = picked < 0 ? 0.35 : 1; seal(g, o.k, x + 1, y - 18, 34); g.globalAlpha = 1;
+}
+/** Le marchand : une vieille tortue, son drap et ce qu'elle vend. */
+export function drawStall(g, W, o, t) {
+  const { x, y } = o; veil(g, x, y + 4, 70, 26, W.sky[5], 0.55); shape(g, `M${x - 46} ${y + 4}L${x - 36} ${y - 14}Q${x} ${y - 20} ${x + 38} ${y - 13}L${x + 47} ${y + 6}Q${x + 2} ${y + 15} ${x - 46} ${y + 4}Z`, "#a8503c", 1.4); stroke(g, `M${x - 40} ${y + 1}Q${x} ${y + 10} ${x + 41} ${y + 2}M${x - 33} ${y - 11}Q${x} ${y - 16} ${x + 34} ${y - 10}`, "#f0c98a", 1.6);
+  g.save(); g.translate(x - 2, y - 13); g.scale(1.5, 1.5); drawAnimal(g, "turtle", 0, { t, run: 0, ph: 0 }); g.restore(); if (!o.used) o.left.forEach((k, i, l) => seal(g, k, x + (i - (l.length - 1) / 2) * 27, y - 1 + (i % 2) * 2, 21));
+}
+/** La table des paris : une dalle, un fruit, un os, et deux flammes rouges. */
+export function drawBet(g, W, o, t) {
+  const { x, y } = o, [top, face, dark] = W.stone; veil(g, x, y + 4, 62, 24, W.sky[5], 0.65); shape(g, `M${x - 26} ${y - 14}H${x + 25}L${x + 20} ${y + 7}Q${x} ${y + 12} ${x - 21} ${y + 6}Z`, dark, 1.4); shape(g, `M${x - 40} ${y - 21}L${x - 33} ${y - 30}H${x + 34}L${x + 41} ${y - 20}L${x + 36} ${y - 12}Q${x} ${y - 7} ${x - 37} ${y - 12}Z`, face, 1.5); shape(g, `M${x - 40} ${y - 21}L${x - 33} ${y - 30}H${x + 34}L${x + 41} ${y - 20}Q${x} ${y - 15} ${x - 40} ${y - 21}Z`, top, 0);
+  if (!o.used) { seal(g, "p-union", x - 12, y - 33, 21); seal(g, "p-os", x + 14, y - 29, 23); }
+  for (const q of [-1, 1]) { const u = x + q * 48, h = 13 + Math.sin(t * 9 + q) * 2.5; shape(g, `M${u - 3} ${y + 6}L${u - 4} ${y - 18}H${u + 4}L${u + 3} ${y + 6}Z`, "#e9dcc0", 1.1); if (!o.used) { shape(g, `M${u} ${y - 18 - h}Q${u + 7} ${y - 23} ${u} ${y - 17}Q${u - 7} ${y - 23} ${u} ${y - 18 - h}Z`, "#e2452f", 0.9); shape(g, ell(u, y - 21, 1.8, 3), "#ffd98a", 0); } }
+}
+/** Ce que les runes laissent au sol. */
+export function drawFire(g, o, t) {
+  const a = Math.min(1, o.t * 1.6); g.save(); g.globalAlpha = a; if (o.k === "feu") for (let i = 0; i < 3; i++) { const x = o.x + (i - 1) * 8, y = o.y + 9 + (i % 2) * 3, h = 13 + Math.sin(t * 11 + i * 2 + o.x) * 4; shape(g, `M${x} ${y - h}Q${x + 7} ${y - 4} ${x} ${y}Q${x - 7} ${y - 4} ${x} ${y - h}Z`, "#ef6a2e", 0.9); shape(g, ell(x, y - 3.5, 2, 3.4), "#ffd27d", 0); }
+  else for (let i = 0; i < 7; i++) { const q = i * 0.9 + o.x, x = o.x + Math.cos(q) * o.r * 0.62, y = o.y + 7 + Math.sin(q) * o.r * 0.42; shape(g, `M${x - 3} ${y}L${x + Math.cos(q) * 4} ${y - 14 * a}L${x + 3} ${y}Z`, i % 2 ? "#6f8f3e" : "#8a5a36", 0.9); } g.restore();
+}
 /** La porte : deux pierres levées, fermées par des branches qui se retirent quand la salle est finie. open : 0 à 1. */
 export function drawGate(g, W, k, open, t) {
   const c = 160, [top, face, dark] = W.stone;

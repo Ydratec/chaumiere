@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { AUTEL, CHARMES, climb, crans, create, FUSIONS, POWERS, grow, tempo, treeCost, MAX_TREE, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
+import { AUTEL, CHARMES, climb, crans, create, FUSIONS, POWERS, grow, tempo, treeCost, MAX_TREE, BETS, epreuve, isRune, PATHS, price, purse, RUNES, SHOP, shut, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
 import { awake, branch, drop, WAKE, WAKE_WOOD, find, FAMILIES, forge, graft, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
+import { packScore, readScore, unpackScore } from "../../src/modules/challenges/sylve.ts";
 import { bot, play } from "../../tools/donjon/bots.mjs";
 
 const run = (st: ReturnType<typeof create>, s: number, inp: object[] = []) => { for (let i = 0; i < s * 60; i++) step(st, inp as never[]); return st; };
@@ -174,4 +175,56 @@ test("donjon : sanctuaire, jarres et Abîme", () => {
 test("donjon : un monstre rejoint le héros caché dans un couloir d'une case", () => {
   const st = create({ world: 3, seed: 2 }), p = st.players[0]; st.phase = "fight"; st.walls = [{ x: 32, y: 160, w: 32, h: 96 }]; st.zones = []; st.pots = []; p.x = 11; p.y = 212; dummy(st, 74, 214); const f = st.foes[0]; Object.assign(f, { k: "squelette", id: 1, born: 0, hp: 1e6, max: 1e6, cd: 1, act: "", actT: 0, ph: 1, n: 0, a: 0, hit: 0, dx: 0, dy: 0 }); p.hp = p.max = 1e6;
   let near = 999; for (let i = 0; i < 600; i++) { step(st, [{ x: 0, y: 0 }] as never); near = Math.min(near, Math.hypot(f.x - p.x, f.y - p.y)); } assert.ok(near < 26, `${near}`);
+});
+
+type St = ReturnType<typeof create>;
+const until = (st: St, f: () => boolean, max = 3000) => { for (let i = 0; i < max && !f(); i++) { step(st, [bot(st, 0)] as never); if (st.phase === "fight") { st.foes = []; st.waves = 0; } if (st.phase === "pick" && !st.altar) pick(st, 0, (st.picks as unknown as { of: string[] }[])[0].of[0]); } };
+const offers = (st: St) => (st.picks as unknown as { of: string[] }[])[0].of;
+
+test("donjon : deux chemins ferment la porte tant qu'on n'a pas choisi, et mènent où ils le disent", () => {
+  for (const k of Object.keys(PATHS)) {
+    const st = solo({}, { level: 9 }), p = st.players[0]; until(st, () => !!st.fork); assert.equal(st.phase, "exit"); assert.ok(shut(st)); (st as { fork: unknown }).fork = [{ k, x: 76, y: 92, on: false }];
+    p.x = 160; p.y = 30; for (let i = 0; i < 90; i++) step(st, [{ x: 0, y: -1 }] as never); assert.ok(p.y > 0 && st.phase === "exit"); // fermée
+    const room = st.room; until(st, () => st.room > room); assert.equal(st.kind, k); assert.equal(st.fork, null);
+    if (k === "elite") { while (st.phase !== "fight") step(st); assert.ok(st.foes.some((f: { el?: string }) => f.el)); } else assert.equal((st.autel as unknown as { k: string }).k, k);
+  }
+  for (const l of [1, 2]) { const st = solo({}, { level: l }); until(st, () => st.room > 1 || !!st.fork); assert.equal(st.fork, null); } // pas au tout début
+});
+
+test("donjon : le marchand se paie avec la sève de la partie, jamais à crédit", () => {
+  const st = solo({}, { level: 9 }), p = st.players[0]; st.next = "marchand"; st.phase = "exit"; until(st, () => st.altar === "marchand" && st.phase === "pick");
+  const item = offers(st).find((k) => k !== "rien")!, cost = price(st, item); st.seve = 0; assert.equal(pick(st, 0, item), false); assert.equal(st.phase, "pick");
+  st.seve = cost; assert.ok(pick(st, 0, item)); assert.equal(purse(st, p), 0); assert.ok(Object.keys(SHOP).includes(item)); step(st);
+  until(st, () => st.phase === "pick" && !!st.altar); assert.ok(!offers(st).includes(item)); assert.ok(pick(st, 0, "rien")); step(st); step(st); assert.equal(st.phase, "exit"); // un seul de chaque, et on repart quand on veut
+});
+
+test("donjon : les paris coûtent de la vie sans jamais tuer", () => {
+  for (const k of Object.keys(BETS)) for (const seed of [1, 2, 3, 4]) { const st = solo({}, { level: 9, seed }), p = st.players[0]; st.next = "pari"; st.phase = "exit"; until(st, () => st.altar === "pari" && st.phase === "pick"); const hp = (p.hp = 40), force = p.force; assert.ok(pick(st, 0, k)); assert.ok(p.hp >= 1 && !p.down); if (k === "p-os") assert.ok(p.force > force !== p.hp < hp); else assert.ok(p.hp < hp); if (k === "p-sang") assert.equal(st.due, 2); if (k === "p-union") assert.ok(Object.values(FUSIONS).some((f) => f.of.every((o) => o in p.powers))); }
+});
+
+test("donjon : chaque rune change le combat", () => {
+  assert.ok(!isRune("__proto__") && !isRune(null)); assert.equal(solo({ rune: "zzz" }).players[0].rune, "");
+  const at = (rune: string, s: number, foes: number[][], inp: object = {}, more: object = {}) => { const st = solo({ rune }), p = st.players[0]; p.x = 160; p.y = 400; dummy(st, 0, 0); const f = st.foes[0]; st.foes = foes.map(([x, y], i) => ({ ...f, id: 90 + i, k: "ronce", x: 160 + x, y: 400 + y, cd: 99 })); Object.assign(p, more); run(st, s, [inp]); return { st, p, lost: st.foes.reduce((a: number, o: { hp: number }) => a + 999 - o.hp, 0) }; };
+  const far = [[0, -150]], up = { x: 1, y: 0 };
+  assert.equal(at("", 1, far, up).lost, 0); assert.ok(at("marche", 1, far, up).lost > 0);
+  assert.ok(at("patience", 1, far, {}, { since: 9 }).lost > 2 * at("", 1, far, {}, { since: 9 }).lost); assert.ok(at("meute", 1, far).lost > at("", 1, far).lost); assert.ok(at("echo", 1, far, {}, { echo: true }).lost > at("", 1, far).lost);
+  assert.ok(at("sceau", 5, [[0, -150], [30, -165]]).lost > at("", 5, [[0, -150], [30, -165]]).lost); assert.ok(at("retour", 5, far).lost > at("", 5, far).lost);
+  const dash = (rune: string, set: (st: St) => void = () => {}) => { const st = solo({ rune }), p = st.players[0]; p.x = 160; p.y = 400; p.cd = 99; dummy(st, 160, 330); st.foes[0].cd = 99; set(st); step(st, [{ x: 1, y: 0, d: true }] as never); for (let i = 0; i < 9; i++) step(st, [{ x: 1, y: 0 }] as never); return { st, p }; };
+  assert.ok(dash("sillage").st.fires.length > 1); assert.equal(dash("").st.fires.length, 0); assert.ok(dash("ancre").st.foes[0].y > 360); assert.ok(dash("jumelle").p.dashCd < 0.1);
+  const os = (st: St) => { st.shots = [{ id: 1, by: -1, k: "os", x: 190, y: 400, vx: -10, vy: 0, r: 5, dmg: 5, life: 5, bounce: 0, hit: [] }] as never; }; assert.ok(dash("renvoi", os).st.shots.every((s: { by: number }) => s.by === 0)); assert.ok(dash("", os).st.shots.every((s: { by: number }) => s.by < 0));
+  const kill = (rune: string, more = {}) => { const st = solo({ rune }), p = st.players[0]; Object.assign(p, more); dummy(st, 160, 200); Object.assign(st.foes[0], { hp: -1, by: 0 }); st.foes.push({ ...st.foes[0], id: 5, x: 40, y: 40, hp: 99 }); step(st); return { st, p }; };
+  assert.equal(kill("germe").st.fires.length, 1); assert.ok(kill("moisson", { reap: 9, hp: 50 }).p.hp > 50);
+  assert.ok(Object.values(RUNES).every((r) => r.at % LEVELS === 0 || r.at % LEVELS === 5)); // toutes données par un chef
+});
+
+test("donjon : le défi du jour est le même pour tous et se termine toujours", () => {
+  assert.deepEqual(epreuve(42), epreuve(42)); for (let d = 0; d < 60; d++) { const e = epreuve(d * 7919); assert.ok(branch(e.stick) && isRune(e.rune) && STORY.includes(e.world)); }
+  const a = (pet: string) => create({ defi: true, players: [{ stick: "arc", pet } as never], seed: 9 }); assert.deepEqual(a("cat").foes, a("bunny").foes); assert.ok(a("cat").players[0].mute); // l'animal ne donne pas d'avantage
+  const st = play(1, ["epee-k3f.2"], 5, 900, 0, 18, { defi: true }) as St; assert.equal(st.phase, "lost"); assert.ok(st.room > 3); assert.equal(st.found.length, 0);
+});
+
+test("donjon : score du défi rangé en un nombre, impossible refusé", () => {
+  assert.deepEqual(unpackScore(packScore({ room: 12, kills: 345 })), { room: 12, kills: 345 }); assert.ok(packScore({ room: 3, kills: 0 }) > packScore({ room: 2, kills: 9999 }));
+  assert.deepEqual(readScore({ room: 9, kills: 80 }, 120), { room: 9, kills: 80 }); assert.equal(readScore({ room: 90, kills: 80 }, 60), null);
+  for (const b of [{}, { room: "9", kills: 1 }, { room: 9.5, kills: 1 }, { room: 9, kills: -1 }, { room: 9, kills: 1e6 }, { room: 0, kills: 0 }, { room: NaN, kills: 0 }]) assert.equal(readScore(b, 1e6), null); assert.equal(readScore({ room: 9, kills: 1 }, NaN), null);
 });
