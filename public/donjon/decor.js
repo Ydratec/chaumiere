@@ -72,8 +72,8 @@ void main(){
     vec3 g=ground(w);
     float br=max(step(p.y,-8.),step(584.,p.y)*step(p.y,648.));g=mix(g,C[5],br*.45*smoothstep(.36,.5,abs(fract(w.y/16.)-.5)));g=mix(g,C[2],br*.18); // dalles du pont
     for(int i=0;i<nz;i++){ // terrains spéciaux
-      vec2 q=p-zo[i].xy;float d=length(q)/zo[i].z,an=atan(q.y,q.x),k=smoothstep(1.06,.86,d+(vn(q*.12+seed)-.5)*.14);
-      if(Z==0){float s=sin(d*17.+an*2.+t*2.2);g=mix(g,mix(C[5],C[4],.45+.3*s),k*.72);}
+      vec2 q=(p-zo[i].xy)/vec2(1.,.6); /* sol vu de biais : FLAT dans sim.js */ float d=length(q)/zo[i].z,an=atan(q.y,q.x),k=smoothstep(1.06,.86,d+(vn(q*.12+seed)-.5)*.14);
+      if(Z==0){float s=sin(d*17.+an*2.+t*2.2);g=mix(g,mix(C[5],C[4],.45+.3*s),k*.72);g*=1.+k*(.22*clamp(q.y/zo[i].z,-1.,1.)-.3*smoothstep(.45,.0,d));}
       else if(Z==1){float r=smoothstep(.12,.0,abs(d-fract(t*.6)))*.5;g=mix(g,mix(C[5],C[2],on*.85),k*(.4+.35*on));g+=C[2]*k*r*(.3+on*.5);}
       else if(Z==2){float s=smoothstep(.55,.6,fract((q.x+q.y*.6)*.035+vn(q*.05)*.4));g=mix(g,mix(C[7],vec3(1),.35+.3*s),k*.85);}
       else g=mix(g,C[2],k*(.42+.08*sin(t*2.))*(1.15-d*.6));
@@ -121,10 +121,11 @@ void main(){
   else if(s==2)a=smoothstep(.06,-.04,length(vec2(q.x,q.y*2.3+q.x*q.x*.7-.2))-.82);
   else if(s==3)a=smoothstep(1.,.55,d);
   else if(s==4)a=smoothstep(.16,.02,abs(d-.78))*.8+smoothstep(.28,.0,length(q-vec2(-.32,-.32)))*.8;
+  else if(s==6)a=smoothstep(.12,.0,abs(length((gl_PointCoord*2.-1.)/vec2(1.,.6))-.86));
   else a=smoothstep(.5,0.,sqrt(abs(q.x))*sqrt(abs(q.y))*2.2+d*.5)*smoothstep(1.,.3,d);
   a*=vc.a;if(a<.004)discard;o=vec4(vc.rgb*a,a*(1.-vk.y));
 }`;
-export const SHAPE = { soft: 0, streak: 1, petal: 2, dot: 3, bubble: 4, spark: 5 };
+export const SHAPE = { soft: 0, streak: 1, petal: 2, dot: 3, bubble: 4, spark: 5, ring: 6 };
 const rgb = {}; export const hex = (c) => (rgb[c] ??= [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255));
 
 function layer(canvas, fs, opaque) {

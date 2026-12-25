@@ -1,5 +1,5 @@
 // Affichage, commandes et réseau. Les règles : sim.js. Le paysage et les particules : decor.js. Les mondes et créatures : mondes.js. Le héros : hero.js.
-import { AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, shut, climb, crans, create, dashWait, DT, FOES, FUSIONS, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, POWERS, need, stage, step, STORY, MAX_TREE, treeCost, W, WORLDS } from "./sim.js";
+import { AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, shut, climb, crans, create, dashWait, DT, FLAT, FOES, FUSIONS, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, POWERS, need, stage, step, STORY, MAX_TREE, PACTES, reroll, treeCost, W, WORLDS } from "./sim.js";
 import { awake, BONUS, branch, drop, FAMILIES, find, forge, graft, raised, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
 import { drawAnimal } from "./animaux.js";
 import { breaker, open } from "./casse.js";
@@ -283,11 +283,15 @@ function portrait(k) {
   g.translate(k === "roi5" ? 135 : 100, boss ? 158 : 150); g.scale(z, z); drawFoe(g, { k: kind, x: 0, y: 0, r: FOES[kind].r, hp: 1, max: 1, born: 0, hit: 0, act: "", actT: 0, ph: 1, a: 1.2, n: 0, dx: 0, dy: 1, cd: 1, shield: 1, slow: 0 }, { dir: 1, vx: 1, vy: 0, age: 9, trail: Array.from({ length: 13 }, (_, i) => ({ x: -i * 9, y: Math.sin(i * 0.7) * 9 })) }, w, 1.3); portraits.set(k, c); return c;
 }
 function showBook() {
-  panel("carnet"); $("pagebetes").setAttribute("aria-pressed", !records); $("pagerecords").setAttribute("aria-pressed", records); $("betes").hidden = $("betefiche").hidden = records; $("records").hidden = !records; const all = { ...BEASTS, ...CHIEFS }, met_ = Object.keys(all).filter((k) => bilan.tues[k]);
+  panel("carnet"); $("pagebetes").setAttribute("aria-pressed", !records); $("pagerecords").setAttribute("aria-pressed", records); $("betes").hidden = $("betefiche").hidden = records; $("records").hidden = !records; $("zero").hidden = !records; $("nonrien").onclick(); const all = { ...BEASTS, ...CHIEFS }, met_ = Object.keys(all).filter((k) => bilan.tues[k]);
   if (records) return $("records").replaceChildren(...[["Monstres vaincus", killed()], ["Créatures connues", `${met_.length} / ${Object.keys(all).length}`], ["Niveaux gagnés", bilan.gagnees], ["Gagnés sans être touché", bilan.intact], ["Palier le plus loin dans l'Abîme", bilan.abime || "Aucun"], ["Branches ramassées", bilan.branches], ["Charmes trouvés", `${owned().length} / ${Object.keys(CHARMES).length}`], ["Niveau du héros", tree + 1]].map(([a, b]) => el("p", "", a, el("b", "", b))));
   const n = bilan.tues[beast] ?? 0; $("betefiche").replaceChildren(el("div", "", el("b", "", n ? all[beast][0] : "Inconnue"), n ? `${all[beast][1].replace(/^./, (c) => c.toUpperCase())}. ` : "Tu ne l'as pas encore vaincue. ", n ? `${n} victoire${n > 1 ? "s" : ""}.` : ""));
   $("betes").replaceChildren(...Object.keys(all).map((k) => { const known = !!bilan.tues[k], e = el("button", known ? "" : "cle", portrait(k), known ? all[k][0] : "?"); e.setAttribute("aria-pressed", k === beast); e.onclick = () => { beast = k; showBook(); }; return e; }));
 }
+/** Repartir de zéro : on demande une fois, puis on efface tout ce que le jeu retient sur ce téléphone. */
+$("effacer").onclick = () => { $("effacer").hidden = true; $("surtout").hidden = false; $("surtout").scrollIntoView({ block: "end" }); };
+$("nonrien").onclick = () => { $("effacer").hidden = false; $("surtout").hidden = true; };
+$("ouitout").onclick = () => { for (const k of Object.keys(localStorage)) if (k.startsWith("donjon:")) localStorage.removeItem(k); location.reload(); };
 $("pagebetes").onclick = () => { records = false; showBook(); }; $("pagerecords").onclick = () => { records = true; showBook(); };
 const openHero = () => { const n = news.at(-1); if (n) take(held[branch(n).fam]); showHero(); };
 for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: openHero, charmes: showCharms, forge: () => showForge(null), carnet: showBook })[b.dataset.page]();
@@ -307,12 +311,14 @@ function showPowers(p) {
   const f = Object.entries(FUSIONS).filter(([, F]) => F.of.every((o) => p.powers[o]));
   $("mespouvoirs").replaceChildren(...(p.rune ? [line(p.rune, `Rune : ${RUNES[p.rune].name}`, RUNES[p.rune].desc.split(" À l'épée : ")[branch(p.stick).speed ? 0 : RUNES[p.rune].desc.includes(" À l'épée : ") ? 1 : 0].replace(/^./, (c) => c.toUpperCase()))] : []), ...f.map(([k, F]) => line(k, F.name, F.desc)), ...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => line(k, POWERS[k].name + (v > 1 ? ` ×${v}` : ""), POWERS[k].desc.split(" À l'épée : ")[0])));
 }
-const quit = () => { if (net) { const n = net; net = null; n.ws?.close(); } note("", 0); if (st?.defi && st.phase !== "lost") report(true); st ??= {}; save("bilan", bilan); menu(); };
+/** Garde le carnet, et le palier atteint même si on s'arrête en route. */
+const logbook = () => { if (st?.abime && !st.defi) bilan.abime = Math.max(bilan.abime, st.room); save("bilan", bilan); };
+const quit = () => { logbook(); if (net) { const n = net; net = null; n.ws?.close(); } note("", 0); if (st?.defi && st.phase !== "lost") report(true); st ??= {}; menu(); };
 document.querySelectorAll("[data-quitter]").forEach((b) => (b.onclick = quit));
 $("seul").onclick = () => solo(); $("abime").onclick = () => solo(true); $("pause").onclick = () => pause(true); $("reprendre").onclick = () => pause(false);
 $("adeux").onclick = () => panel("deux"); $("creer").onclick = () => connect({ t: "create", charmes: worn, rune: runeOf(stick), arbre: tree, stick, pet, color, level, world });
 $("rejoindre").onsubmit = (e) => { e.preventDefault(); const code = $("code").value.trim(); if (code.length === 4) { $("code").blur(); connect({ t: "join", code, charmes: worn, rune: runeOf(stick), arbre: tree, stick, pet, color }); } else note("Le code a 4 lettres."); };
-document.addEventListener("visibilitychange", () => document.hidden && !net && pause(true));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (st) logbook(); if (!net) pause(true); });
 
 /** Fenêtres de choix et de fin, selon l'état de la partie. */
 function windows() {
@@ -325,11 +331,12 @@ function windows() {
   if (st.phase === "fight" || st.phase === "exit" || st.phase === "enter") return panel();
   if (st.phase === "pick") {
     panel("choix"); note("", 0); if (!c.done && !st.altar) play("bonus"); const shop = st.altar === "marchand";
-    $("choixtitre").textContent = { repos: "Le sanctuaire", marchand: "Le marchand", pari: "La table des paris" }[st.altar] ?? "Nouveau bonus"; if (st.players.length < 2) $("choixinfo").textContent = { repos: "L'arbre pâle t'offre une chose", marchand: `Il te reste ${purse(st, st.players[me])} de sève à dépenser`, pari: "Tu peux aussi ne rien prendre" }[st.altar] ?? "Choisis-en un pour cette partie";
+    $("relancer").hidden = !!st.altar || !!c.done || !(st.players[me].relance > 0); $("relancer").onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "relance" })) : reroll(st, me));
+    $("choixtitre").textContent = { repos: "Le sanctuaire", marchand: "Le marchand", pari: "La table des paris", pacte: "Le pacte" }[st.altar] ?? "Nouveau bonus"; if (st.players.length < 2) $("choixinfo").textContent = { repos: "L'arbre pâle t'offre une chose", marchand: `Il te reste ${purse(st, st.players[me])} de sève à dépenser`, pari: "Tu peux aussi ne rien prendre", pacte: "Pas une égratignure : une ombre te propose un marché" }[st.altar] ?? "Choisis-en un pour cette partie";
     if (c.done) { $("choixinfo").textContent = "Ton ami choisit encore…"; return $("cartes").replaceChildren(); }
     return $("cartes").replaceChildren(...c.of.map((k) => {
-      const b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span"), had_ = st.players[me].powers, has = had_[k], P = POWERS[k] ?? AUTEL[k] ?? SHOP[k] ?? BETS[k] ?? RIEN[k], F = !has && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || had_[o]));
-      b.className = k === "rien" ? "carte sort" : "carte"; t.textContent = P.name + (has ? ` ×${has + 1}` : ""); { const [far, near] = P.desc.split(" À l'épée : "); s.textContent = near && !branch(st.players[me].stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far; } t.append(s); if (F) t.append(el("em", "", `Donne aussi « ${F.name} » : ${F.desc.replace(/^./, (c) => c.toLowerCase())}`)); b.append(icon(k), t); if (shop && k === "rien") t.firstChild.textContent = "J'ai fini"; if (SHOP[k]) { const v = price(st, k); b.append(el("i", "", sign("seve"), v)); b.disabled = v > purse(st, st.players[me]); }
+      const b = document.createElement("button"), t = document.createElement("b"), s = document.createElement("span"), had_ = st.players[me].powers, has = had_[k], P = POWERS[k] ?? AUTEL[k] ?? SHOP[k] ?? BETS[k] ?? PACTES[k] ?? RIEN[k], F = !has && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || had_[o]));
+      b.className = k === "rien" || k === "p-non" ? "carte sort" : "carte"; t.textContent = P.name + (has ? ` ×${has + 1}` : ""); { const [far, near] = P.desc.split(" À l'épée : "); s.textContent = near && !branch(st.players[me].stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far; } t.append(s); if (P.prix) t.append(el("em", "prix", `En échange : ${P.prix.replace(/^./, (c) => c.toLowerCase())}`)); if (F) t.append(el("em", "", `Donne aussi « ${F.name} » : ${F.desc.replace(/^./, (c) => c.toLowerCase())}`)); b.append(icon(k), t); if (shop && k === "rien") t.firstChild.textContent = "J'ai fini"; if (SHOP[k]) { const v = price(st, k); b.append(el("i", "", sign("seve"), v)); b.disabled = v > purse(st, st.players[me]); }
       b.onclick = () => (net ? net.ws?.send(JSON.stringify({ t: "pick", k })) : pick(st, me, k));
       return b;
     }));
@@ -394,7 +401,7 @@ function smooth() {
 // ---------- effets ----------
 const say = (x, y, s, c = "", z = 15, d = 0.8) => texts.push({ x, y, s, c, z, d, t: 0 });
 function spray(n, o) { for (let i = 0; i < n; i++) { const a = o.a === undefined ? R() * 6.28 : o.a + (R() - 0.5) * (o.open ?? 1), v = (o.v ?? 60) * (0.35 + R() * 0.65); decor.emit({ ...o, x: o.x + (R() - 0.5) * (o.wide ?? 0), y: o.y + (R() - 0.5) * (o.wide ?? 0) * 0.6, vx: Math.cos(a) * v + (o.wx ?? 0), vy: Math.sin(a) * v + (o.wy ?? 0), life: (o.life ?? 0.6) * (0.6 + R() * 0.6), size: (o.size ?? 3) * (0.6 + R() * 0.7), color: Array.isArray(o.color) ? o.color[(R() * o.color.length) | 0] : o.color, rot: o.rot ?? R() * 6 }); } }
-const ring = (x, y, r, color, life = 0.5) => decor.emit({ x, y, size: r * 0.3, end: r, life, color, alpha: 0.8, shape: SHAPE.bubble, rot: 3.9 });
+const ring = (x, y, r, color, life = 0.5) => decor.emit({ x, y: y + 14, size: r * 0.3, end: r, life, color, alpha: 0.8, shape: SHAPE.ring });
 /** Assez de sève : le héros monte de niveau sur-le-champ, et son arbre pousse. */
 function levelUp() {
   const old = tree; [seve, tree] = climb(seve, tree); save("seve", seve); if (tree === old) return; play("niveau"); save("arbre", tree); const p = st.players[me], name = STAGES[stageOf(tree)][1];
@@ -403,7 +410,7 @@ function levelUp() {
   if (stageOf(tree) !== stageOf(old)) note(`Ton arbre pousse : ${name.toLowerCase()}`, 2600);
 }
 /** Ce qu'on entend pour chaque événement. */
-const HEAR = { dash: "dash", jarre: "jarre", decharge: "foudre", rage: "rage", door: "porte", fork: "pierre", boom: "boom", bolt: "foudre", bloc: "bloc", brise: "jarre", terre: "terre", tele: "tele", rayon: "rayon", fleur: "fleur", fusion: "niveau", up: "coeur", ouch: "ouch", paye: "paye", sceau: "boom", renvoi: "bloc", moisson: "coeur", ancre: "terre", chemin: "pierre" };
+const HEAR = { souffle: "tele", pacte: "terre", don: "niveau", dash: "dash", jarre: "jarre", decharge: "foudre", rage: "rage", door: "porte", fork: "pierre", boom: "boom", bolt: "foudre", bloc: "bloc", brise: "jarre", terre: "terre", tele: "tele", rayon: "rayon", fleur: "fleur", fusion: "niveau", up: "coeur", ouch: "ouch", paye: "paye", sceau: "boom", renvoi: "bloc", moisson: "coeur", ancre: "terre", chemin: "pierre" };
 function effect(e) {
   play(e.k === "tir" ? e.s : e.k === "hit" ? (e.b ? "crit" : "hit") : e.k === "die" ? (e.r > 18 ? "bigdie" : "die") : e.k === "loot" ? e.l : e.k === "pari" ? (e.ok ? "bois" : "ouch") : HEAR[e.k]);
   const C = SCENES[st.world], y = e.y - 12;
@@ -414,6 +421,9 @@ function effect(e) {
   else if (e.k === "fleur") { ring(e.x, y, 58, "#f6b4c6", 0.4); spray(16, { x: e.x, y, v: 130, life: 0.6, size: 6, color: ["#f6b4c6", "#ffe3ea", "#ffe08a"], shape: SHAPE.petal, drag: 3, spin: 5 }); }
   else if (e.k === "decharge") { ring(e.x, y, e.r, "#eafff6", 0.35); spray(16, { x: e.x, y, v: 170, life: 0.3, size: 6, color: ["#ffffff", "#8fe0d0"], shape: SHAPE.spark, drag: 3 }); }
   else if (e.k === "rage") { ring(e.x, y, 90, C.accent, 0.7); if (!CALM) shake = 0.45; spray(30, { x: e.x, y, v: 150, life: 0.9, size: 7, color: [C.accent, "#ffd98a"], shape: SHAPE.petal, drag: 2, spin: 5 }); }
+  else if (e.k === "souffle") { say(e.x, e.y - 58, "à bout de souffle !", "#b8860b", 20, 1.4); }
+  else if (e.k === "pacte") { ring(e.x, y, 60, "#c2314f", 0.9); spray(24, { x: e.x, y, v: 70, wy: -30, life: 1.2, size: 6, color: ["#c2314f", "#f0677a"], shape: SHAPE.petal, drag: 2, spin: 4 }); note("Salle parfaite ! Un pacte t'attend près de l'arbre rouge.", 3200); }
+  else if (e.k === "don") { if (e.i === me) note(`Tu reçois : ${e.l.map((k) => POWERS[k].name).join(" et ")}.`, 3600); }
   else if (e.k === "fusion") { if (e.i === me) note(`Deux bonus s'unissent : ${FUSIONS[e.f].name}. ${FUSIONS[e.f].desc}`, 4200); }
   else if (e.k === "die") { // il se défait en sable et en étoffe, et une lueur s'élève
     bilan.tues[e.f] = (bilan.tues[e.f] ?? 0) + 1; const big = e.r > 18; spray(big ? 90 : 22, { x: e.x, y, wide: e.r * 1.6, v: big ? 150 : 60, wx: 22, wy: -14, life: big ? 1.8 : 1.1, size: big ? 6 : 4, color: C.burst, shape: SHAPE.petal, drag: 1.6, spin: 3, sway: 12 });
@@ -424,7 +434,7 @@ function effect(e) {
   else if (e.k === "paye") { if (e.i === me && !st.defi) { seve -= e.v; save("seve", seve); } } // la sève dépensée ne fera pas pousser l'arbre
   else if (e.k === "fork") { if (!met.fork) { met.fork = 1; save("vus", met); note("Deux chemins : va vers la pierre de ton choix", 4200); } }
   else if (e.k === "chemin") { note(`${PATHS[e.c].name} : ${PATHS[e.c].desc}`, 2600); ring(e.x, e.y - 10, 44, C.mask, 0.6); spray(14, { x: e.x, y: e.y, wide: 40, v: 50, wy: -40, life: 0.9, size: 6, color: [C.mask, C.dust], shape: SHAPE.petal, drag: 2, spin: 3 }); }
-  else if (e.k === "pari") { if (!e.ok) { hurt = 0.6; if (!CALM) shake = 0.3; } if (e.b === "p-os") say(e.x, e.y - 60, e.ok ? "gagné !" : "perdu…", e.ok ? "#b8860b" : C.accent, 22, 1.6); else if (e.b === "p-sang") hurt = 0.4; }
+  else if (e.k === "pari") { if (!e.ok) { hurt = 0.6; if (!CALM) shake = 0.3; } if (e.b === "b-os") say(e.x, e.y - 60, e.ok ? "gagné !" : "perdu…", e.ok ? "#b8860b" : C.accent, 22, 1.6); else if (e.b === "b-sang") hurt = 0.4; }
   else if (e.k === "sceau") { ring(e.x, y, 56, "#ffd98a", 0.35); spray(12, { x: e.x, y, v: 140, life: 0.4, size: 6, color: ["#ffd98a", "#ffffff"], shape: SHAPE.spark, drag: 3 }); }
   else if (e.k === "ancre") { ring(e.x, e.y, 60, C.mask, 0.35); for (let i = 0; i < 14; i++) { const a = R() * 6.28, d = 70 + R() * 60; decor.emit({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, vx: -Math.cos(a) * 170, vy: -Math.sin(a) * 170, life: 0.35, size: 6, color: C.mask, shape: SHAPE.petal }); } }
   else if (e.k === "renvoi") spray(6, { x: e.x, y, v: 90, life: 0.3, size: 5, color: "#ffffff", shape: SHAPE.spark });
@@ -604,6 +614,7 @@ function foeAir(f, m, C, dt) {
   if (f.burn > 0 && R() < dt * 22) decor.emit({ x: f.x + (R() - 0.5) * f.r, y: f.y - 8 - R() * 12, vy: -42, life: 0.5, size: 7, end: 1, color: R() < 0.5 ? "#ff9d4d" : "#ffd27d", glow: 0.3 });
   if (f.slow > 0 && R() < dt * 9) decor.emit({ x: f.x + (R() - 0.5) * f.r * 2, y: f.y - R() * 20, vy: 12, life: 0.6, size: 4, color: "#e8f4ff", shape: SHAPE.spark });
   if (f.k === "fantome" && R() < dt * 5) decor.emit({ x: f.x, y: f.y - 8, life: 0.9, size: 3.4, color: C.mask, alpha: 0.7, shape: SHAPE.petal, rot: R() * 6, sway: 10 });
+  if (f.act === "souffle" && R() < dt * 14) { const a = R() * 6.28; decor.emit({ x: f.x + Math.cos(a) * f.r, y: f.y - f.r - 22 + Math.sin(a) * 6, vx: -Math.sin(a) * 26, vy: -6, life: 0.8, size: 5, color: "#ffe08a", shape: SHAPE.spark, glow: 0.3 }); } // il voit des étoiles
   if (f.act === "gonfle" && R() < dt * 60) { const a = R() * 6.28, d = 50 + R() * 20; decor.emit({ x: f.x + Math.cos(a) * d, y: f.y - 14 + Math.sin(a) * d, vx: -Math.cos(a) * 90, vy: -Math.sin(a) * 90, life: 0.5, size: 5, color: C.accent, alpha: 0.8 }); } // il aspire la lumière
 }
 let place_ = 0, litter = [], room = -1, noting = 0, scroll = 0, gate = 0, tail = 0, prev = { walls: [], zones: [] }, now_ = prev; // scroll : la vue glisse d'une salle à l'autre ; prev : la salle quittée
@@ -644,21 +655,21 @@ function draw(v, dt) {
     if (v.autel) all.push([v.autel.y + 6, () => ({ marchand: drawStall, pari: drawBet }[v.autel.k] ?? drawAltar)(g, C, v.autel, clock)]);
     if (v.fork && v.phase !== "enter") for (const o of v.fork) all.push([o.y + 6, () => { drawSign(g, C, o, v.next ? (v.next === o.k ? 1 : -1) : 0, clock); text(PATHS[o.k].name, o.x, o.y + 31, 16, "#ffffff", C.ink); }]);
     for (const o of v.fires) all.push([o.y + 4, () => drawFire(g, o, clock)]); for (const o of v.pots) all.push([o.y + 6, () => drawPot(g, C, o, clock)]);
-    for (const m of v.marks) { const q = 1 - Math.min(1, m.t / 0.95); g.fillStyle = C.accent; g.globalAlpha = 0.18; g.fill(ell(m.x, m.y + 4, m.r, m.r * 0.8)); g.globalAlpha = 0.4; g.fill(ell(m.x, m.y + 4, m.r * q, m.r * 0.8 * q)); g.globalAlpha = 0.9; g.strokeStyle = C.accent; g.lineWidth = 1.8; g.stroke(ell(m.x, m.y + 4, m.r, m.r * 0.8)); g.globalAlpha = 1; }
+    for (const m of v.marks) { const q = 1 - Math.min(1, m.t / 0.95); g.fillStyle = C.accent; g.globalAlpha = 0.18; g.fill(ell(m.x, m.y + 4, m.r, m.r * FLAT)); g.globalAlpha = 0.4; g.fill(ell(m.x, m.y + 4, m.r * q, m.r * FLAT * q)); g.globalAlpha = 0.9; g.strokeStyle = C.accent; g.lineWidth = 1.8; g.stroke(ell(m.x, m.y + 4, m.r, m.r * FLAT)); g.globalAlpha = 1; }
     for (const l of v.loot) all.push([l.go ? 900 : l.y, () => drawLoot(l, C)]);
     for (const w of walls) all.push([w.y + w.h, () => drawBlock(g, w, C, k, clock)]);
-    for (const z of v.pools) { g.globalAlpha = Math.min(0.62, z.t); g.fillStyle = z.a ? "#9db233" : "#2b4152"; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i * 0.1309, r = z.r * (1 + 0.12 * Math.sin(a * 3 + z.x) + 0.05 * Math.sin(a * 5 + clock * 2)); g.lineTo(z.x + Math.cos(a) * r, z.y + 6 + Math.sin(a) * r * 0.72); } g.fill(); g.fillStyle = z.a ? "#eaffa0" : "#6f93a8"; g.fill(ell(z.x - z.r * 0.3, z.y - 2, z.r * 0.3, z.r * 0.1)); g.globalAlpha = 1; }
+    for (const z of v.pools) { g.globalAlpha = Math.min(0.62, z.t); g.fillStyle = z.a ? "#9db233" : "#2b4152"; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i * 0.1309, r = z.r * (1 + 0.12 * Math.sin(a * 3 + z.x) + 0.05 * Math.sin(a * 5 + clock * 2)); g.lineTo(z.x + Math.cos(a) * r, z.y + 6 + Math.sin(a) * r * FLAT); } g.fill(); g.fillStyle = z.a ? "#eaffa0" : "#6f93a8"; g.fill(ell(z.x - z.r * 0.3, z.y - 2, z.r * 0.3, z.r * 0.1)); g.globalAlpha = 1; }
     const fresh_ = v.foes.find((f) => f.born > 0 && BEASTS[f.k] && !met[f.k]); if (fresh_ && !noting && (met.pas ?? 0) > 2) { met[fresh_.k] = 1; save("vus", met); noting = 3.6; note(`${BEASTS[fresh_.k][0]} : ${BEASTS[fresh_.k][1]}`, 3400); } noting = Math.max(0, noting - dt);
     for (const f of v.foes) {
-      if (f.act === "racine" || f.act === "enfle") { const o = f.act === "enfle", x = o ? f.x : f.dx, y = o ? f.y : f.dy, r = o ? 60 : 24, q = 1 - Math.max(0, f.actT) / (o ? 0.8 : 0.85); g.fillStyle = C.accent; g.globalAlpha = 0.16; g.fill(ell(x, y + 5, r, r * 0.8)); g.globalAlpha = 0.34; g.fill(ell(x, y + 5, r * q, r * 0.8 * q)); g.globalAlpha = 0.8; g.strokeStyle = C.accent; g.lineWidth = 1.6; g.stroke(ell(x, y + 5, r, r * 0.8)); g.globalAlpha = 1; } // ici, ça va faire mal
-      if (f.k === "tourbillon" && f.born <= 0) { g.strokeStyle = "#ffffff"; g.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const q = 1 - ((t * 0.55 + i / 3) % 1); g.globalAlpha = 0.55 * (1 - q); g.stroke(ell(f.x, f.y + 4, 125 * q, 100 * q)); } g.globalAlpha = 1; }
+      if (f.act === "racine" || f.act === "enfle") { const o = f.act === "enfle", x = o ? f.x : f.dx, y = o ? f.y : f.dy, r = o ? 60 : 24, q = 1 - Math.max(0, f.actT) / (o ? 0.8 : 0.85); g.fillStyle = C.accent; g.globalAlpha = 0.16; g.fill(ell(x, y + 5, r, r * FLAT)); g.globalAlpha = 0.34; g.fill(ell(x, y + 5, r * q, r * FLAT * q)); g.globalAlpha = 0.8; g.strokeStyle = C.accent; g.lineWidth = 1.6; g.stroke(ell(x, y + 5, r, r * FLAT)); g.globalAlpha = 1; } // ici, ça va faire mal
+      if (f.k === "tourbillon" && f.born <= 0) { g.strokeStyle = "#ffffff"; g.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const q = 1 - ((t * 0.55 + i / 3) % 1); g.globalAlpha = 0.55 * (1 - q); g.stroke(ell(f.x, f.y + 4, 125 * q, 125 * FLAT * q)); } g.globalAlpha = 1; }
       const m = moveFoe(f, dt); foeAir(f, m, C, dt);
       if (f.k === "idole" && f.act === "vise") { let l = 20; while (l < 620 && !blocked(v, f.x + f.dx * l, f.y + f.dy * l, 3)) l += 6; const q = 1 - Math.max(0, f.actT) / 0.95; g.strokeStyle = C.accent; g.lineCap = "round"; for (const [w, a] of [[17, 0.2], [2 + q * 4, 0.35 + q * 0.5]]) { g.lineWidth = w; g.globalAlpha = a; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + f.dx * l, f.y + f.dy * l); g.stroke(); } g.globalAlpha = 1; } // le rayon va passer là
       if (f.act === "prepare" || (["archer", "poulpe", "cracheuse", "givreur"].includes(f.k) && f.act === "vise")) { // trajectoire annoncée
         const far = f.act === "vise", l = f.k === "poulpe" || f.k === "cracheuse" ? f.n : far ? 200 : FOES[f.k].boss ? 255 : f.k === "squelette" || f.k === "fantome" ? 81 : 113, w = far ? 5 : f.r * 1.9, q = g.createLinearGradient(f.x, f.y, f.x + f.dx * l, f.y + f.dy * l); q.addColorStop(0, `${C.accent}88`); q.addColorStop(1, `${C.accent}00`);
         g.strokeStyle = q; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + f.dx * l, f.y + f.dy * l); g.stroke();
       }
-      if (f.el && f.born <= 0) { const c = { vif: "#7fd0f0", dur: "#e8b84e", epineux: "#9ed65a", givre: "#cfe6ff" }[f.el]; g.strokeStyle = c; g.lineWidth = 2.2; g.globalAlpha = 0.6 + 0.3 * Math.sin(t * 5); g.stroke(ell(f.x, f.y + 5, f.r * 1.7, f.r * 0.85)); g.globalAlpha = 0.16; g.fillStyle = c; g.fill(ell(f.x, f.y + 5, f.r * 1.7, f.r * 0.85)); g.globalAlpha = 1; if (R() < dt * 12) decor.emit({ x: f.x + (R() - 0.5) * f.r * 2, y: f.y - R() * 24, vy: -30, life: 0.9, size: 5, color: c, glow: 0.7 }); } // un champion
+      if (f.el && f.born <= 0) { const c = { vif: "#7fd0f0", dur: "#e8b84e", epineux: "#9ed65a", givre: "#cfe6ff" }[f.el]; g.strokeStyle = c; g.lineWidth = 2.2; g.globalAlpha = 0.6 + 0.3 * Math.sin(t * 5); g.stroke(ell(f.x, f.y + 5, f.r * 1.7, f.r * 1.7 * FLAT)); g.globalAlpha = 0.16; g.fillStyle = c; g.fill(ell(f.x, f.y + 5, f.r * 1.7, f.r * 1.7 * FLAT)); g.globalAlpha = 1; if (R() < dt * 12) decor.emit({ x: f.x + (R() - 0.5) * f.r * 2, y: f.y - R() * 24, vy: -30, life: 0.9, size: 5, color: c, glow: 0.7 }); } // un champion
       if (f.psnT > 0 && R() < dt * 10) decor.emit({ x: f.x + (R() - 0.5) * f.r * 1.6, y: f.y - 6 - R() * 20, vy: -26, life: 0.7, size: 3.6, color: "#9ed65a", shape: SHAPE.bubble });
       all.push([f.y + (f.born > 0 ? -400 : 7), () => { if (f.born > 0 || f.act === "dessous") drawFoe(g, f, m, k, t); else lit(g, C, f.x, f.y + 7, bossName(k, f.k) ? (k === 5 && f.k === "roi" ? 230 : 110) : 46, sharp(), glScale > 0.5, (g) => drawFoe(g, f, m, k, t), f.id, clock, (glScale > 0.6 ? 0.066 : 0.08) * (0.9 + (f.id % 5) * 0.05)); if (!bossName(k, f.k) && f.act !== "dessous" && f.act !== "tas" && f.born <= 0 && (f.hp < f.max || f.el)) bar(f.x, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48), 24, f.hp / f.max, C.accent, C); }]);
     }

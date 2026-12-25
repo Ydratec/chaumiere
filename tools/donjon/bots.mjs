@@ -1,7 +1,7 @@
 // Robots : jouent chaque niveau et affichent le taux de réussite et la durée. Usage : node tools/donjon/bots.mjs [parties] [monde, indice dans WORLDS]
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
-import { create, path, pick, price, purse, sees, geyserOn, reachable, stage, step, H, HERO_R, LEVELS, W, WORLDS } from "../../public/donjon/sim.js";
+import { create, onGround, path, pick, price, purse, sees, geyserOn, reachable, stage, step, H, HERO_R, LEVELS, W, WORLDS } from "../../public/donjon/sim.js";
 import { branch, SUBS } from "../../public/donjon/branches.js";
 
 /** Joueur moyen : garde ses distances (l'épée va au contact), esquive les tirs et décide 8 fois par seconde. */
@@ -23,8 +23,8 @@ export function bot(st, i) {
     const dx = p.x - s.x, dy = p.y - s.y, v = Math.hypot(s.vx, s.vy), along = (dx * s.vx + dy * s.vy) / v, off = (dx * s.vy - dy * s.vx) / v;
     if (along > 0 && along < 90 && Math.abs(off) < s.r + HERO_R + 6) { const k = off > 0 ? 1 : -1; x += (k * s.vy / v) * 3; y -= (k * s.vx / v) * 3; danger = true; }
   }
-  if (WORLDS[st.world].zone === "geyser" && geyserOn(st.t + 0.4)) for (const z of st.zones) if (Math.hypot(p.x - z.x, p.y - z.y) < z.r + 8) { push(z, 3); danger = true; }
-  for (const m of st.marks) if (Math.hypot(p.x - m.x, p.y - m.y) < m.r + 14 && st.t % 12 < 10) { push({ x: m.x, y: m.y + 1 }, 4); danger = true; }
+  if (WORLDS[st.world].zone === "geyser" && geyserOn(st.t + 0.4)) for (const z of st.zones) if (onGround(z, p, z.r + 8)) { push(z, 3); danger = true; }
+  for (const m of st.marks) if (onGround(m, p, m.r + 14) && st.t % 12 < 10) { push({ x: m.x, y: m.y + 1 }, 4); danger = true; }
   const d = danger && p.dashCd <= 0 && st.shots.some((s) => s.by < 0 && Math.hypot(s.x - p.x, s.y - p.y) < 34);
   if (danger) { x += (W / 2 - p.x) / 150; y += (H / 2 - p.y) / 200; }
   else if (mate) { if (Math.hypot(mate.x - p.x, mate.y - p.y) > 30) { const c = path(st, p, mate); x = c.x - p.x; y = c.y - p.y; } }
@@ -52,7 +52,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const row = [];
     for (let l = 1; l <= LEVELS; l++) {
       // un joueur « normal » à cette étape : son arbre a bu toute la sève d'un passage, et sa branche a suivi
-      const e = stage(world, l), arbre = Math.min(59, Math.floor((-10 + Math.sqrt(100 + 12 * (12 * (e - 1) + (e - 1) ** 2))) / 6)), rare = e < 6 ? 0 : e < 14 ? 1 : e < 25 ? 2 : e < 45 ? 3 : 4;
+      const e = stage(world, l), arbre = Math.min(59, Math.floor((-10 + Math.sqrt(100 + 12 * (12 * (e - 1) + (e - 1) ** 2))) / 6)), rare = e < 5 ? 0 : e < 12 ? 1 : e < 35 ? 2 : 3;
       const g = Array.from({ length: N }, (_, s) => play(l, only.split("+").map((k) => `${k}-${(s * 977 + 5).toString(36)}.${rare}`), s * 97 + 1, 400, world, arbre)), won = g.filter((s) => s.phase === "won"), stuck = g.filter((s) => s.phase === "fight" || s.phase === "pick").length;
       row.push(`${Math.round((won.length / N) * 100)}% s${(g.reduce((a, s) => a + s.room, 0) / N).toFixed(1)} ${won.length ? Math.round(won.reduce((a, s) => a + s.t, 0) / won.length) + "s" : "-"}${stuck ? ` BLOQUÉ×${stuck}` : ""}`);
     }

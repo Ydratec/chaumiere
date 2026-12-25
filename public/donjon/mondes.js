@@ -1,5 +1,6 @@
 // L'apparence des mondes. Pour en ajouter un : une fiche dans SCENES, son nom et son terrain dans WORLDS (sim.js), un motif de sol dans decor.js
 // (ou un motif existant), et si on veut des créatures à part : une tête dans `feature`, un boss dans BOSS.
+import { elderHooks, paintElder } from "./arbre.js";
 import { ell, shape, stroke } from "./hero.js";
 import { SHAPE } from "./decor.js";
 import { drawAnimal } from "./animaux.js";
@@ -143,11 +144,15 @@ export function drawPot(g, W, o, t) {
   shape(g, `M${x - 5} ${y - 12}Q${x - 12} ${y - 6} ${x - 9} ${y + 3}Q${x - 6} ${y + 8} ${x} ${y + 8}T${x + 9} ${y + 3}Q${x + 12} ${y - 6} ${x + 5} ${y - 12}Z`, W.bodyD, 1.2); shape(g, `M${x + 1} ${y - 11}Q${x + 10} ${y - 6} ${x + 7.5} ${y + 2}Q${x + 5} ${y + 6} ${x + 1} ${y + 7}Q${x + 5} ${y - 2} ${x + 1} ${y - 11}Z`, W.body, 0); shape(g, ell(x, y - 12.5, 6.5, 2.4), W.body, 1);
   stroke(g, `M${x - 8} ${y - 3}Q${x} ${y} ${x + 8} ${y - 3}`, W.mask, 1.1); for (const q of [-3, 3]) { g.fillStyle = "#ffe2a0"; g.fill(ell(x + q, y + 2.4, 1.1, 1.9)); }
 }
-/** L'autel d'un sanctuaire : un jeune arbre pâle dans un cercle de pierres. */
+/** L'autel d'un sanctuaire : un vieil arbre dans un cercle de pierres, pâle au sanctuaire, noir et rouge pour un pacte. */
 export function drawAltar(g, W, o, t) {
-  const { x, y } = o, b = o.used ? 0.25 : 1, r = dice(11); veil(g, x, y - 26, 90, 80, "#ffe9b4", 0.55 * b); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; if (Math.sin(a) < 0.25) rock(g, W, x + Math.cos(a) * 34, y + Math.sin(a) * 15, 5 + r() * 2.5, 9 + r() * 7, r); }
-  const s = Math.sin(t * 1.3) * 1.2, d = `M${x - 1} ${y + 4}Q${x - 5} ${y - 22} ${x + s * 0.4} ${y - 40}M${x - 3} ${y - 14}Q${x - 16} ${y - 24} ${x - 21 + s} ${y - 40}M${x - 2} ${y - 24}Q${x + 12} ${y - 32} ${x + 18 + s} ${y - 48}M${x - 1} ${y + 3}Q${x - 9} ${y + 4} ${x - 15} ${y + 8}M${x} ${y + 3}Q${x + 8} ${y + 3} ${x + 14} ${y + 8}`; stroke(g, d, W.ink, 6); stroke(g, d, "#efe4cd", 3.6);
-  for (let i = 0; i < 15; i++) { const [u, v] = [[0, -42], [-20, -42], [17, -49]][i % 3], a = i * 2.4, q = 4 + (i % 4) * 3; g.save(); g.translate(x + u + s + Math.cos(a) * q, y + v + Math.sin(a) * q * 0.8); g.rotate(a + s * 0.2); shape(g, "M0 0Q4 -4.500 10 0Q4 4.500 0 0Z", o.used ? W.stone[1] : i % 2 ? "#f7d37e" : "#ffeeb8", 0.8); g.restore(); }
+  const { x, y } = o, b = o.used ? 0.25 : 1, r = dice(11), dark = o.pacte; veil(g, x, y - 26, 90, 80, dark ? "#c2314f" : "#ffe9b4", 0.55 * b); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU + 0.3; if (Math.sin(a) < 0.25) rock(g, W, x + Math.cos(a) * 34, y + Math.sin(a) * 15, 5 + r() * 2.5, 9 + r() * 7, r); }
+  const kind = dark ? "pacte" : "sanctuaire", coat = (part) => kept(g, `arbre${kind}${part}${o.used ? 1 : 0}${W.ink}`, x - 80, y - 116, 160, 142, (c) => { c.translate(x, y + 2); paintElder(c, kind, part, W.ink, o.used); });
+  veil(g, x, y + 5, 34, 13, W.sky[5], 0.55);
+  for (const part of [0, 1, 2, 3]) { const s = part === 1 ? 0 : Math.sin(t * (1 + part * 0.17) + part * 1.9) * 0.016; g.save(); g.transform(1, 0, -s, 1, s * y, 0); coat(part); g.restore(); if (part === 1 && !o.used) elderHooks(kind).forEach(([u, v], i) => { // ce qui pend aux branches
+    const l = 7 + (i * 5) % 8, q = Math.sin(t * 1.6 + i * 2) * 1.6, a = x + u, b = y + 2 + v; stroke(g, `M${a} ${b}Q${a} ${b + l * 0.6} ${a + q} ${b + l}`, W.ink, 0.9); veil(g, a + q, b + l + 3, 11, 11, dark ? "#ff4a58" : "#ffe9a8", 0.6);
+    if (dark) { shape(g, `M${a + q} ${b + l - 0.5}Q${a + q + 3.4} ${b + l + 4} ${a + q} ${b + l + 7}Q${a + q - 3.4} ${b + l + 4} ${a + q} ${b + l - 0.5}Z`, "#d42f48", 0.9); stroke(g, `M${a + q + 0.8} ${b + l + 2.6}V${b + l + 4.4}`, "#ffc2c4", 0.8); }
+    else { shape(g, `M${a + q - 3.2} ${b + l + 5}Q${a + q - 2.8} ${b + l} ${a + q} ${b + l - 0.3}Q${a + q + 2.8} ${b + l} ${a + q + 3.2} ${b + l + 5}Z`, "#f6efdf", 0.9); stroke(g, `M${a + q} ${b + l + 5.4}v2`, W.accent, 1.5); } }); }
   for (let i = 9; i--;) { const a = (i / 9) * TAU + 0.3; if (Math.sin(a) >= 0.25) rock(g, W, x + Math.cos(a) * 34, y + Math.sin(a) * 15, 5 + r() * 2.5, 9 + r() * 6, r); }
 }
 
@@ -165,7 +170,7 @@ export function drawStall(g, W, o, t) {
 /** La table des paris : une dalle, un fruit, un os, et deux flammes rouges. */
 export function drawBet(g, W, o, t) {
   const { x, y } = o, [top, face, dark] = W.stone; veil(g, x, y + 4, 62, 24, W.sky[5], 0.65); shape(g, `M${x - 26} ${y - 14}H${x + 25}L${x + 20} ${y + 7}Q${x} ${y + 12} ${x - 21} ${y + 6}Z`, dark, 1.4); shape(g, `M${x - 40} ${y - 21}L${x - 33} ${y - 30}H${x + 34}L${x + 41} ${y - 20}L${x + 36} ${y - 12}Q${x} ${y - 7} ${x - 37} ${y - 12}Z`, face, 1.5); shape(g, `M${x - 40} ${y - 21}L${x - 33} ${y - 30}H${x + 34}L${x + 41} ${y - 20}Q${x} ${y - 15} ${x - 40} ${y - 21}Z`, top, 0);
-  if (!o.used) { seal(g, "p-union", x - 12, y - 33, 21); seal(g, "p-os", x + 14, y - 29, 23); }
+  if (!o.used) { seal(g, "b-union", x - 12, y - 33, 21); seal(g, "b-os", x + 14, y - 29, 23); }
   for (const q of [-1, 1]) { const u = x + q * 48, h = 13 + Math.sin(t * 9 + q) * 2.5; shape(g, `M${u - 3} ${y + 6}L${u - 4} ${y - 18}H${u + 4}L${u + 3} ${y + 6}Z`, "#e9dcc0", 1.1); if (!o.used) { shape(g, `M${u} ${y - 18 - h}Q${u + 7} ${y - 23} ${u} ${y - 17}Q${u - 7} ${y - 23} ${u} ${y - 18 - h}Z`, "#e2452f", 0.9); shape(g, ell(u, y - 21, 1.8, 3), "#ffd98a", 0); } }
 }
 /** Ce que les runes laissent au sol. */

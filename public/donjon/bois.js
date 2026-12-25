@@ -64,10 +64,10 @@ export function carveWood(limbs, tree, { burl, knots = [] } = {}) {
   return o;
 }
 const TONES = new Map();
-function tones(tree, wood, light, ink) { const key = tree + ink; let t = TONES.get(key); if (!t) { const b = WOODS[tree].bark, pale = parseInt(b.slice(1, 3), 16) > 180; TONES.set(key, (t = { bark: b, edge: blend(blend(b, "#20120c", 0.55), ink, 0.25), dark: blend(b, "#1c1016", pale ? 0.42 : 0.5), shine: blend(b, "#fff0d2", pale ? 0.8 : 0.42), groove: blend(b, "#160c0a", pale ? 0.72 : 0.62), pale: blend(light, "#fff2d6", 0.45), fibre: blend(wood, "#7a4a24", 0.4) })); } return t; }
+function tones(tree, wood, light, ink, bark = WOODS[tree].bark) { const key = tree + ink + bark; let t = TONES.get(key); if (!t) { const b = bark, pale = parseInt(b.slice(1, 3), 16) > 180; TONES.set(key, (t = { bark: b, edge: blend(blend(b, "#20120c", 0.55), ink, 0.25), dark: blend(b, "#1c1016", pale ? 0.42 : 0.5), shine: blend(b, "#fff0d2", pale ? 0.8 : 0.42), groove: blend(b, "#160c0a", pale ? 0.72 : 0.62), pale: blend(light, "#fff2d6", 0.45), fibre: blend(wood, "#7a4a24", 0.4) })); } return t; }
 /** Pose une branche préparée sur la toile. */
-export function drawWood(g, o, { wood, light, ink }) {
-  const t = tones(o.tree, wood, light, ink), a = g.globalAlpha, m = g.getTransform(), fine = Math.hypot(m.a, m.b) > 3; g.lineCap = g.lineJoin = "round"; // en combat, la branche est trop petite pour montrer ses détails
+export function drawWood(g, o, { wood, light, ink, bark }) {
+  const t = tones(o.tree, wood, light, ink, bark), a = g.globalAlpha, m = g.getTransform(), fine = Math.hypot(m.a, m.b) > 3; g.lineCap = g.lineJoin = "round"; // en combat, la branche est trop petite pour montrer ses détails
   g.strokeStyle = t.edge; g.lineWidth = 1.1; g.stroke(o.edge);
   g.fillStyle = t.bark; for (const b of o.bodies) g.fill(b);
   g.globalAlpha = a * 0.55; g.fillStyle = t.dark; g.fill(o.dark); g.globalAlpha = a * 0.75; g.fillStyle = t.shine; g.fill(o.shine);

@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
-import { create, DT, isPet, LEVELS, pick, step, STORY, WORLDS } from "../../public/donjon/sim.js";
+import { create, DT, isPet, LEVELS, pick, reroll, step, STORY, WORLDS } from "../../public/donjon/sim.js";
 import { branch } from "../../public/donjon/branches.js";
 
 const PUBLIC = normalize(fileURLToPath(new URL("../../public", import.meta.url)));
@@ -72,6 +72,7 @@ wss.on("connection", (ws) => {
     if (!s || s.ws !== ws) return;
     if (m.t === "i") { s.inp = { x: num(m.x), y: num(m.y), d: !!m.d }; s.seq = Number.isSafeInteger(m.n) ? m.n : s.seq; }
     else if (m.t === "pick" && r.st && typeof m.k === "string") pick(r.st, me, m.k);
+    else if (m.t === "relance" && r.st) reroll(r.st, me);
     else if (m.t === "stick" && branch(m.stick)) { s.stick = m.stick; s.rune = m.rune; s.arbre = Math.trunc(Number(m.arbre)) || s.arbre; } // nouvelle branche en main : comptera à la prochaine partie
     else if (m.t === "again" && r.st && (r.st.phase === "won" || r.st.phase === "lost") && r.seats.every((x) => x.ws)) {
       if (m.next && r.st.phase === "won") { if (r.level < LEVELS) r.level++; else if (STORY.includes(r.world) && r.world !== STORY.at(-1)) { r.world = STORY[STORY.indexOf(r.world) + 1]; r.level = 1; } }
