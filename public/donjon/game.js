@@ -102,7 +102,7 @@ function input() {
 
 // ---------- menus ----------
 const panel = (id) => { if (id !== "taille") bare = finger = null; for (const s of document.querySelectorAll(".voile")) s.hidden = s.id !== id; $("menu").hidden = !!st || !!id; $("pause").hidden = $("ruee").hidden = !!id || !st; $("tete").hidden = !st;
-  const page = id === "seve" || id === "runes" ? "tas" : id === "plan" || id === "defi" ? "menu" : id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`); $("onglets").hidden = !tab; for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  const page = id === "seve" || id === "runes" || id === "armes" ? "tas" : id === "plan" || id === "defi" ? "menu" : id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`); $("onglets").hidden = !tab; for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
   if (tab) { badge(tab.parentNode.children[1], news.length + raws.length + freshRunes().length + spare()); badge(tab.parentNode.children[2], owned().filter((k) => !seenCharms.includes(k)).length); badge(tab.parentNode.children[3], ready() ? "!" : 0); } };
 const badge = (e, n) => { if (n) e.dataset.n = n; else delete e.dataset.n; };
 const el = (tag, cls = "", ...inside) => { const e = document.createElement(tag); e.className = cls; e.append(...inside); return e; };
@@ -173,13 +173,20 @@ const order = Object.keys(SUBS), ranked = (l) => l.sort((a, b) => branch(b).rare
 const ready = () => bundle.some((o) => graft(bundle, o, Object.values(held)));
 /** L'écran du héros : lui en grand, son compagnon, ses trois armes, et les branches de l'arme choisie. */
 function showHero() {
-  panel("tas"); const y = $("tasliste").scrollTop;
-  describe($("tasdesc"), stick); $("petlogo").replaceChildren(icon(PETS[pet][1]));
-  $("bois").replaceChildren(...Object.entries(FAMILIES).map(([f, label]) => { const b = document.createElement("button"); b.setAttribute("aria-pressed", f === fam); b.append(label); b.onclick = () => { take(held[f]); $("tasliste").scrollTop = 0; showHero(); }; return b; }));
-  $("greffer").hidden = branch(stick).rare > 3; $("greffer").onclick = () => showForge(stick); badge($("atelier"), raws.length); $("atelier").disabled = !raws.length;
-  badge($("graver"), freshRunes().length); badge($("arbre"), spare());
-  $("tasliste").replaceChildren(...ranked(bundle.filter((o) => branch(o).fam === fam)).map((id) => { const b = tile(id, 66, id === stick); if (news.includes(id)) b.classList.add("neuve"); b.onclick = () => { news = news.filter((o) => o !== id); take(id); showHero(); }; return b; })); $("tasliste").scrollTop = y;
+  panel("tas"); describe($("tasdesc"), stick); $("petlogo").replaceChildren(icon(PETS[pet][1]));
+  $("greffer").hidden = branch(stick).rare > 3; $("greffer").onclick = () => showForge(stick);
+  badge($("changer"), news.length + raws.length); badge($("graver"), freshRunes().length); badge($("arbre"), spare());
 }
+/** Toutes les armes, sur un écran entier. `shelf` : le style regardé ; on ne change d'arme qu'en en touchant une. */
+let shelf = fam;
+function showArms(look = shelf) {
+  const same = look === shelf && !$("armes").hidden, y = $("tasliste").scrollTop; shelf = look; panel("armes"); $("armeimage").replaceChildren(stickPicture(stick, 96)); describe($("armedesc"), stick);
+  $("bois").replaceChildren(...Object.entries(FAMILIES).map(([f, label]) => { const b = el("button", "", label); b.setAttribute("aria-pressed", f === shelf); badge(b, news.filter((o) => branch(o).fam === f).length); b.onclick = () => showArms(f); return b; }));
+  $("tasliste").replaceChildren(...ranked(bundle.filter((o) => branch(o).fam === shelf)).map((id) => { const b = tile(id, 72, id === stick); if (news.includes(id)) b.classList.add("neuve"); b.onclick = () => { news = news.filter((o) => o !== id); take(id); showArms(); }; return b; }));
+  if (same) $("tasliste").scrollTop = y; else { $("tasliste").scrollTop = 0; $("tasliste").querySelector("[aria-pressed=true]")?.scrollIntoView({ block: "nearest" }); }
+  badge($("atelier"), raws.length); $("atelier").disabled = !raws.length;
+}
+$("changer").onclick = () => showArms(news.length ? branch(news.at(-1)).fam : fam); $("armesfin").onclick = () => showHero();
 /** La forge : une arme sur l'enclume, deux branches de même rareté au feu. On voit ce que ça donnera avant de frapper. */
 const MANY = ["communes", "belles", "rares", "épiques"];
 function showForge(first) {
@@ -219,7 +226,7 @@ function carve(raw, back) {
 { const z = $("taplan"), at = (e) => [(e.clientX - view[0]) / view[2], (e.clientY - view[1]) / view[2]], end = (e) => { if (finger === e.pointerId) { finger = null; bare?.release(); } };
   z.onpointerdown = (e) => { if (finger !== null || !bare || dive < 0.9) return; finger = e.pointerId; z.setPointerCapture(e.pointerId); if (!bare.grab(...at(e))) finger = null; };
   z.onpointermove = (e) => { if (bare && e.pointerId === finger) bare.pull(...at(e)); }; z.onpointerup = z.onpointercancel = end; }
-$("atelier").onclick = () => carve(raws.at(-1), (id) => (id && raws.length ? $("atelier").onclick() : showHero()));
+$("atelier").onclick = () => carve(raws.at(-1), (id) => (id && raws.length ? $("atelier").onclick() : showArms(id ? branch(id).fam : shelf)));
 /** Le niveau du héros : son arbre tel qu'il est, ce qu'il apporte, et toutes les étapes de sa pousse. */
 function showTree() {
   panel("seve"); const free = spare(), V = VOIES[path_], have = voies[path_];
@@ -317,8 +324,7 @@ $("nonrien").onclick = () => { $("effacer").hidden = false; $("surtout").hidden 
 $("ouitout").onclick = () => { for (const k of Object.keys(localStorage)) if (k.startsWith("donjon:")) localStorage.removeItem(k); location.reload(); };
 const find_ = (k) => bundle.find((b) => branch(b).sub === k) ?? `${k}-7.0`;
 $("pagearmes").onclick = () => { records = false; arms = true; showBook(); }; $("pagebetes").onclick = () => { records = arms = false; showBook(); }; $("pagerecords").onclick = () => { arms = false; records = true; showBook(); };
-const openHero = () => { const n = news.at(-1); if (n) take(held[branch(n).fam]); showHero(); };
-for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: openHero, charmes: showCharms, forge: () => showForge(null), carnet: showBook })[b.dataset.page]();
+for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: showHero, charmes: showCharms, forge: () => showForge(null), carnet: showBook })[b.dataset.page]();
 function swap(d) { const l = Object.keys(PETS); pet = l[(l.indexOf(pet) + d + l.length) % l.length]; save("animal", pet); showHero(); note(`${PETS[pet][0]} : ${PET_POWERS[PETS[pet][1]].desc.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}`, 2200); }
 $("petavant").onclick = () => swap(-1); $("petapres").onclick = () => swap(1); $("voircarte").onclick = () => showMap(); $("planretour").onclick = menu; $("planjouer").onclick = () => solo(); $("planadeux").onclick = () => panel("deux");
 /** Nouvelle partie à l'écran : on repart d'un air propre. */
