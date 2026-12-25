@@ -290,7 +290,7 @@ async function showDefi() {
 $("defijour").onclick = showDefi;
 $("defijouer").onclick = async () => {
   $("defijouer").disabled = true;
-  try { const { day, seed } = await ask({ t: "start" }), e = epreuve(seed); me = 0; began = tree; had = owned(); st = create({ world: e.world, level: 1, defi: true, players: [{ stick: e.stick, rune: e.rune, pet, color, arbre: DEFI_TREE }], seed }); st.day = day; fresh(); panel(); announce("Défi du jour", `${branch(e.stick).dream}, rune ${RUNES[e.rune].name}`); }
+  try { const { day, seed } = await ask({ t: "start" }), e = epreuve(seed); me = 0; st = create({ world: e.world, level: 1, defi: true, players: [{ stick: e.stick, rune: e.rune, pet, color, arbre: DEFI_TREE }], seed }); st.day = day; fresh(); panel(); announce("Défi du jour", `${branch(e.stick).dream}, rune ${RUNES[e.rune].name}`); }
   catch (e) { $("defimot").textContent = e.message || "Pas de connexion. Réessaie."; } $("defijouer").disabled = false;
 };
 /** Le carnet : les créatures rencontrées, et les records. */
@@ -322,13 +322,14 @@ for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: openHero,
 function swap(d) { const l = Object.keys(PETS); pet = l[(l.indexOf(pet) + d + l.length) % l.length]; save("animal", pet); showHero(); note(`${PETS[pet][0]} : ${PET_POWERS[PETS[pet][1]].desc.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}`, 2200); }
 $("petavant").onclick = () => swap(-1); $("petapres").onclick = () => swap(1); $("voircarte").onclick = () => showMap(); $("planretour").onclick = menu; $("planjouer").onclick = () => solo(); $("planadeux").onclick = () => panel("deux");
 /** Nouvelle partie à l'écran : on repart d'un air propre. */
-function fresh() { texts = []; slashes = []; bolts = []; shown = ""; paused = false; decor.parts.length = 0; motion.clear(); veil = 1; dress(st.world); }
-let had = []; // charmes déjà gagnés au départ
+function fresh() { texts = []; slashes = []; bolts = []; shown = ""; paused = false; decor.parts.length = 0; motion.clear(); veil = 1; dress(st.world); mark(); }
+let had = {}; // où j'en étais au départ, pour le récapitulatif de fin
+const mark = () => { began = tree; had = { charms: owned(), runes: freshRunes(), seve, graines, learned: { ...learned } }; };
 /** L'annonce d'un lieu ou d'un chef, en grand, un instant. */
 function announce(a, b = "") { const e = $("carton"), n = el("div", ""); n.id = "carton"; n.setAttribute("aria-hidden", "true"); n.append(a, ...(b ? [el("small", "", b)] : [])); e.replaceWith(n); }
 function solo(abime = false) {
   if (!abime && !told.includes(world)) { told.push(world); save("recits", told); dress(world); $("recititre").textContent = WORLDS[world].name; $("recitexte").textContent = TALES[world]; $("recisuite").onclick = () => solo(); return panel("recit"); }
-  me = 0; began = tree; had = owned(); st = create({ world: abime ? STORY[0] : world, level: abime ? 1 : level, abime, players: [mine_()], seed: (R() * 2 ** 31) | 0 }); fresh(); panel(); announce(abime ? "L'Abîme" : WORLDS[world].name, abime ? "Descends le plus loin possible" : `Niveau ${level}`);
+  me = 0; st = create({ world: abime ? STORY[0] : world, level: abime ? 1 : level, abime, players: [mine_()], seed: (R() * 2 ** 31) | 0 }); fresh(); panel(); announce(abime ? "L'Abîme" : WORLDS[world].name, abime ? "Descends le plus loin possible" : `Niveau ${level}`);
 }
 function pause(v) { if (!st || (st.phase !== "fight" && st.phase !== "exit")) return; paused = v; showPowers(st.players[me]); panel(v ? "arret" : undefined); ears(); }
 function showPowers(p) {
@@ -370,12 +371,18 @@ function windows() {
   if (won) { bilan.gagnees++; if (!st.players[me].touched) bilan.intact++; } if (st.abime && !st.defi) bilan.abime = Math.max(best, Math.floor(st.room)); save("bilan", bilan); play(won ? "gagne" : "perdu"); report(true);
   if (won && here === far && next) save("etape", ++far);
   if (next) go(Math.min(far, here + 1));
-  { const n = document.createElement("span"), got = purse(st, st.players[me]); n.textContent = tree > began ? `+${got} de sève : niveau ${began + 1} → ${tree + 1}` : `+${got} de sève`; began = tree; $("fingain").replaceChildren(sign("seve"), n); $("fingain").hidden = !st.seve || st.defi; }
-  $("fintitre").textContent = st.abime ? `Palier ${Math.floor(st.room)}` : won ? "Victoire" : "Défaite"; $("suite").textContent = st.defi ? "Voir le classement" : next ? "Niveau suivant" : "Rejouer"; const end = won && here === LAST;
-  $("finmot").textContent = st.defi ? `${kills(st.players[0].kills)} vaincu${st.players[0].kills > 1 ? "s" : ""}.` : end ? TALES.fin : st.abime ? (st.room > best ? "Nouveau record !" : `Ton record : palier ${best}`) : won ? "" : `Salle ${Math.floor(st.room)} sur ${st.rooms}. Tes trouvailles sont gardées.`; $("finmot").hidden = !$("finmot").textContent;
-  $("gagnes").replaceChildren(...owned().filter((k) => !had.includes(k)).map((k) => line(k, `Nouveau charme : ${CHARMES[k].name}`, CHARMES[k].desc))); had = owned(); if (spare() && !st.defi) { const n = spare(), b = el("button", "", `${n} point${n > 1 ? "s" : ""} à placer dans ton arbre`); b.onclick = () => { quit(); showTree(); }; $("gagnes").append(b); }
-  $("gagnes").append(...freshRunes().map((k) => line(k, `Nouvelle rune : ${RUNES[k].name}`, runeText(k))));
-  { const { abime, defi } = st; $("suite").onclick = () => (defi ? (menu(), showDefi()) : net ? net.ws?.send(JSON.stringify({ t: "again", next })) : solo(abime)); }
+  const p = st.players[me], end = won && here === LAST, defi = !!st.defi, T = Math.floor(st.t), free = spare(), up = tree - began, sub = branch(p.stick).sub, [m0] = mastery(whole(had.learned[sub], 0, 1e7)), [m1, rest] = skill(sub);
+  $("finlieu").textContent = defi ? "Défi du jour" : st.abime ? "L'Abîme" : `${WORLDS[st.world].name}, niveau ${st.level}`; $("fintitre").textContent = st.abime ? `Palier ${Math.floor(st.room)}` : won ? "Victoire" : "Défaite";
+  $("finmot").textContent = defi ? "" : end ? TALES.fin : st.abime ? (st.room > best ? "Nouveau record !" : `Ton record : palier ${best}`) : won ? "" : `Tombé à la salle ${Math.floor(st.room)} sur ${st.rooms}. Tu gardes tout ce que tu as ramassé.`; $("finmot").hidden = !$("finmot").textContent;
+  $("finchiffres").replaceChildren(...[[p.kills, p.kills > 1 ? "monstres vaincus" : "monstre vaincu"], [`${Math.floor(T / 60)}:${String(T % 60).padStart(2, "0")}`, "de jeu"], [p.touched || "Aucun", p.touched > 1 ? "coups reçus" : "coup reçu"]].map(([v, t]) => el("div", "", el("b", "", v), t)));
+  const gain = (pic, title, plus, from, to) => { const i = el("i"); i.style.width = `${from * 100}%`; setTimeout(() => (i.style.width = `${to * 100}%`), 250); return el("div", "progres", pic, el("div", "", el("p", "", el("b", "", title), el("span", "", plus)), el("span", "jauge", i))); }, part = (v, n) => Math.max(0, Math.min(1, v / treeCost(n)));
+  $("fingain").hidden = defi; if (!defi) $("fingain").replaceChildren(gain(el("span", "logo", sign("seve")), up ? `Niveau ${began + 1} → ${tree + 1}` : `Niveau ${tree + 1}`, `+${purse(st, p)} de sève`, up ? 0 : part(had.seve, tree), part(seve, tree)),
+    gain(el("span", "logo", stickPicture(p.stick, 52)), m1 > m0 ? `${SUBS[sub].dream}, maîtrise ${m0} → ${m1}` : `${SUBS[sub].dream}, maîtrise ${m1}`, "", m1 > m0 ? 0 : mastery(whole(had.learned[sub], 0, 1e7))[1] / lesson(m1), rest / lesson(m1)));
+  const seeds = graines - had.graines, charms = owned().filter((k) => !had.charms.includes(k)), carvings = freshRunes().filter((k) => !had.runes.includes(k));
+  $("gagnes").replaceChildren(...(seeds > 0 && !defi ? [line("graine-or", seeds > 1 ? `${seeds} graines anciennes` : "Graine ancienne", `${seeds > 1 ? `${seeds} points` : "Un point"} de plus pour ton arbre`)] : []), ...charms.map((k) => line(k, `Nouveau charme : ${CHARMES[k].name}`, CHARMES[k].desc)), ...carvings.map((k) => line(k, `Nouvelle rune : ${RUNES[k].name}`, runeText(k))));
+  if (free && !defi) { const b = el("button", "", `Placer ${free > 1 ? `${free} points` : "un point"} dans ton arbre`); b.onclick = () => { quit(); showTree(); }; $("gagnes").append(b); } $("gagnes").hidden = !$("gagnes").children.length; $("trouvailles").hidden = !st.found.length;
+  $("suite").textContent = defi ? "Voir le classement" : next ? "Niveau suivant" : "Rejouer"; $("finliste").scrollTop = 0;
+  { const { abime } = st; $("suite").onclick = () => (defi ? (menu(), showDefi()) : net ? net.ws?.send(JSON.stringify({ t: "again", next })) : solo(abime)); }
   $("trouvailles").replaceChildren(...st.found.slice(-4).map((raw) => { const e = document.createElement("button"), t = document.createElement("b"), size = st.found.length > 1 ? 86 : 130; t.className = `r${branch(raw).rare}`; t.textContent = RARITY[branch(raw).rare]; e.append(stickPicture(raw, size, true), t, el("span", "", "Casser")); e.onclick = () => { const now = raws.find((o) => open(o).seed === open(raw).seed); if (now) carve(now, (id) => { panel("fin"); if (id) { t.textContent = branch(id).dream; e.replaceChildren(stickPicture(id, size), t); e.disabled = true; } }); }; return e; }));
   panel("fin");
 }
