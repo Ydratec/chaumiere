@@ -58,12 +58,15 @@ const GAP = { hit: 0.045, xp: 0.05, die: 0.06, terre: 0.06, seve: 0.06, bloc: 0.
 export function play(k) { if (!mode || A?.state !== "running" || !SOUNDS[k] || A.currentTime - (heard[k] ?? -1) < (GAP[k] ?? 0.03)) return; heard[k] = A.currentTime; SOUNDS[k](); }
 /** Un craquement de bois. */
 export function noise(len, f, v) { wake(); if (mode && A) air(f, f * 0.8, len, v * 1.3); }
+/** Une note de plus en plus haute : le compte des reliques. */
+export function blip(i) { wake(); if (mode && A) tone(392 * 1.19 ** i, 400 * 1.19 ** i, 0.16, 0.14, { type: "triangle" }); }
 
 // ---------- ambiance et musique ----------
 /** Par monde (même ordre que WORLDS) : note de fond, gamme en demi-tons, vent [fréquence, force], pause entre les notes, timbre. */
 const PLACES = [
   { root: 110, scale: [0, 1, 4, 5, 7, 8, 10], wind: [420, 0.1], rest: 1.5, type: "triangle" }, { root: 98, scale: [0, 2, 3, 7, 9, 12], wind: [210, 0.16], rest: 1.9, type: "sine" }, { root: 123.5, scale: [0, 2, 4, 7, 11, 14], wind: [900, 0.07], rest: 2.3, type: "sine" },
   { root: 103.8, scale: [0, 2, 3, 7, 8, 12], wind: [520, 0.05], rest: 1.3, type: "triangle" }, { root: 92.5, scale: [0, 1, 4, 5, 8, 11], wind: [260, 0.08], rest: 2, type: "triangle" }, { root: 82.4, scale: [0, 1, 3, 6, 7, 10], wind: [160, 0.2], rest: 2.2, type: "triangle" },
+  { root: 87.3, scale: [0, 3, 5, 7, 10, 12], wind: [330, 0.09], rest: 1.6, type: "sine" }, { root: 77.8, scale: [0, 1, 3, 5, 6, 10], wind: [140, 0.26], rest: 1.8, type: "triangle" }, { root: 130.8, scale: [0, 2, 4, 6, 9, 11, 14], wind: [1100, 0.13], rest: 1.5, type: "sine" }, { root: 116.5, scale: [0, 2, 5, 7, 9, 14, 16], wind: [240, 0.05], rest: 2.6, type: "sine" },
 ];
 let place = PLACES[0], step_ = 3;
 /** Le lieu : son bourdon et son vent, en fondu. boss : la musique de combat remplace les notes éparses. */

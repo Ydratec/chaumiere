@@ -1,10 +1,6 @@
 // Une carte à l'écran : son cadre, son tableau, son reflet, son dos. Les mouvements viennent des cartes de l'app (src/modules/tcg) :
 // elle s'incline sous le doigt, la lumière glisse dessus, et plus elle a de niveaux plus elle brille.
 const el = (tag, cls = "", ...inside) => { const e = document.createElement(tag); e.className = cls; e.append(...inside); return e; };
-/** La famille d'un bonus : la couleur de son cadre. */
-export const KIND = { frappe: "Attaque", nature: "Nature", vie: "Survie", chance: "Chance", ombre: "Malédiction", objet: "Charme", rune: "Rune", bete: "Créature" };
-const KINDS = { nature: ["feu", "glace", "venin", "foudre", "floraison", "epines", "malice"], vie: ["vol", "armure", "vigueur", "second", "garde", "rosee", "riposte"], chance: ["aimant", "eventail", "reflet"], ombre: ["ronce"] };
-export const kindOf = (k) => Object.keys(KINDS).find((f) => KINDS[f].includes(k)) ?? "frappe";
 /** Le fini d'une carte selon son niveau (0 = le premier) : reflet au 3e, holographique au 6e, arc-en-ciel au 10e. */
 export const finish = (l) => (l >= 9 ? "arc" : l >= 5 ? "holo" : l >= 2 ? "brille" : "");
 
@@ -41,9 +37,9 @@ export function burst(e) {
 }
 /** L'anneau de cartes : on le fait tourner du doigt ; toucher celle de devant la choisit. */
 export function ring(host, list, { at = 0, change, choose }) {
-  const N = list.length, STEP = 360 / N; let rot = at, d = null;
+  const N = list.length, STEP = 360 / Math.max(3, N); let rot = at, d = null;
   const front = () => ((Math.round(rot) % N) + N) % N;
-  const draw = () => list.forEach((e, k) => { const a = ((k - rot) * STEP * Math.PI) / 180, z = (Math.cos(a) + 1) / 2; e.style.transform = `translateX(${(Math.sin(a) * 118).toFixed(1)}%) translateZ(${((Math.cos(a) - 1) * 170).toFixed(0)}px) rotateY(${(-Math.sin(a) * 24).toFixed(1)}deg)`; e.style.zIndex = Math.round(z * 100); e.style.setProperty("--ombre", ((1 - z) * 0.72).toFixed(2)); e.tabIndex = k === front() ? 0 : -1; });
+  const draw = () => list.forEach((e, k) => { const a = (((((k - rot + N / 2) % N) + N) % N - N / 2) * STEP * Math.PI) / 180, z = (Math.cos(a) + 1) / 2; e.style.transform = `translateX(${(Math.sin(a) * 118).toFixed(1)}%) translateZ(${((Math.cos(a) - 1) * 170).toFixed(0)}px) rotateY(${(-Math.sin(a) * 24).toFixed(1)}deg)`; e.style.zIndex = Math.round(z * 100); e.style.setProperty("--ombre", ((1 - z) * 0.72).toFixed(2)); e.tabIndex = k === front() ? 0 : -1; });
   const go = (r) => { rot = r; draw(); change(front()); };
   host.replaceChildren(...list); list.forEach((e, k) => { e.onclick = (q) => q.detail === 0 && (k === front() ? choose(k) : go(k)); });
   host.onpointerdown = (q) => { host.setPointerCapture(q.pointerId); d = { x: q.clientX, rot, k: list.indexOf(q.target.closest(".jc")) }; host.classList.add("tourne"); };

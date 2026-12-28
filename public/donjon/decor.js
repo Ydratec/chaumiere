@@ -36,6 +36,18 @@ vec3 ground(vec2 p){
   }else if(K==5){ // terre creusée par le ver : anneaux, veines d'ambre
     float d=fbm(s*.012)*5.+p.y*.012;v=.42+(big-.5)*1.3+.13*sin(d*22.)*smoothstep(.3,.7,vn(s*.02));
     float a=abs(fbm(s*.021+9.)-.5);v+=smoothstep(.022,.0,a)*(.55+.25*sin(t*1.6+p.x*.03));
+  }else if(K==6){ // tourbe : mares sombres, mousse, ronds dans l'eau
+    float b=vn(vec2(s.x*.5+sin(s.y*.1)*2.,s.y*.13)),e=fbm(s*.016+5.),q=smoothstep(.52,.6,e);v=.5+(big-.5)*1.2+(b-.5)*.3;
+    vec2 c=floor(p/54.),o=fract(p/54.)-.5;float d=length(o/vec2(1.,.6)),r=fract(t*.35+h1(c));v=mix(v,.02+.1*fbm(p*.04+t*.1)+.5*smoothstep(.03,.0,abs(d-r*.45))*(1.-r)*step(.45,h1(c+3.)),q);v+=.5*smoothstep(.03,.0,abs(e-.51));
+  }else if(K==7){ // basalte en dalles, lave qui coule dans les joints
+    vec2 q=s*.03,i=floor(q),f=fract(q);float a=9.,b=9.;for(int y=-1;y<2;y++)for(int x=-1;x<2;x++){vec2 n=vec2(x,y);float d=length(n+vec2(h1(i+n),h1(i+n+7.))*.8+.1-f);if(d<a){b=a;a=d;}else b=min(b,d);}
+    v=.42+(big-.5)*.9+(h1(i)-.5)*.1;float l=smoothstep(.11,.0,b-a)*smoothstep(.42,.62,fbm(s*.013+vec2(t*.02,3.)));v-=.3*smoothstep(.16,.05,b-a);return mix(mix(C[4],C[3],clamp(v,0.,1.35)),mix(vec3(1.,.32,.08),C[2],.35+.35*sin(t*1.4+big*20.)),l);
+  }else if(K==8){ // coton : bosses rondes éclairées par le dessus
+    vec2 q=p*.02+vec2(t*.02,0.)+seed*9.;q+=1.1*vec2(vn(p*.017),vn(p*.017+7.));float a=0.;for(int n=0;n<3;n++){vec2 u=q*(1.+float(n)*.7)+float(n)*3.7,i=floor(u),f=fract(u)-.5;a=max(a,(.5-length((f-.25*(vec2(h1(i),h1(i+5.))-.5))/vec2(1.,.75)))*1.7+f.y*-.35);}
+    v=.45+a*.75+(big-.5)*.7;
+  }else if(K==9){ // eau noire : étoiles, constellations, ondes lentes
+    v=.35+(big-.5)*1.1+.16*sin(p.y*.09+fbm(s*.02+t*.05)*9.);vec2 c=floor(p/64.),o=fract(p/64.);vec2 a=vec2(h1(c+seed),h1(c+9.+seed))*.7+.15,b=vec2(h1(c+vec2(1,0)+seed),h1(c+vec2(1,0)+9.+seed))*.7+.15+vec2(1,0),z=b-a,w=o-a;float k=clamp(dot(w,z)/dot(z,z),0.,1.),d=length(w-z*k);
+    v+=.35*smoothstep(.014,.0,d)*step(.4,h1(c+2.))+1.6*smoothstep(.05,.0,length(w))*(.6+.4*sin(t*2.+h1(c)*20.));
   }else{ // herbe couchée par le vent
     float b=vn(vec2(s.x*.55+sin(s.y*.1)*2.,s.y*.11));
     v=.42+(big-.5)*1.3+(b-.5)*.26+.24*smoothstep(.5,.9,fbm(p*.012+vec2(t*.16,-t*.05)));
@@ -49,6 +61,10 @@ float ridge(float x,float n){ // silhouettes au loin
   if(K==1){float a=floor(x/(17.+n*6.)+n*3.);return 12.+h1(vec2(a,n))*46.*step(.3,h1(vec2(a,n+5.)));}
   if(K==2){float z=x*.017+n*5.;return (1.-abs(fract(z)*2.-1.))*46.*(.4+.8*h1(vec2(floor(z),n)))+vn(vec2(x*.07,n))*7.;}
   if(K==4){float z=x/(30.+n*9.)+n*.37,f=abs(fract(z)-.5);return f<.17?74.-n*8.:f<.21?66.-n*8.:16.+vn(vec2(x*.05,n))*8.;} // colonnade
+  if(K==6){float z=x/(26.+n*8.)+n*.4,f=abs(fract(z)-.5),h=h1(vec2(floor(z),n))*26.;return f<.07?20.+h:12.+sqrt(max(0.,.16-f*f))*52.*step(.35,h1(vec2(floor(z),n+4.)))+h*.8*step(f,.38);} // chapeaux de champignons
+  if(K==7){float z=x*.011+n*3.;return max(12.,(1.-abs(fract(z)*2.-1.)*1.25)*70.*(.5+.6*h1(vec2(floor(z),n))))+vn(vec2(x*.09,n))*6.;} // volcans
+  if(K==8){float a=0.;for(int i=0;i<2;i++){float z=x*(.022+float(i)*.017)+n*4.+float(i);a=max(a,sqrt(max(0.,.25-pow(fract(z)-.5,2.)))*70.*(.4+.7*h1(vec2(floor(z),n))));}return 10.+a;}
+  if(K==9){float z=x*.02+n*2.;return 8.+pow(abs(sin(z*2.)),22.)*58.*(.5+h1(vec2(floor(z*.6366),n)))+vn(vec2(x*.02,n))*12.;}
   if(K==5){float z=x*.02+n*3.;return 26.+vn(vec2(x*.03,n))*30.+pow(abs(sin(z*3.)),14.)*46.;} // aiguilles
   float z=x*.03+n*4.;return 14.+sqrt(max(0.,.25-pow(fract(z)-.5,2.)))*46.*(.5+h1(vec2(floor(z),n)))+vn(vec2(x*.12,n))*5.;
 }

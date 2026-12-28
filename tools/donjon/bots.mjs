@@ -1,7 +1,7 @@
 // Robots : jouent chaque niveau et affichent le taux de réussite et la durée. Usage : node tools/donjon/bots.mjs [parties] [monde, indice dans WORLDS]
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
-import { create, onGround, path, pick, price, purse, sees, geyserOn, reachable, stage, step, STORY, H, HERO_R, LEVELS, W, WORLDS } from "../../public/donjon/sim.js";
+import { climb, create, rang, onGround, path, pick, price, purse, sees, geyserOn, reachable, stage, step, STORY, H, HERO_R, LEVELS, W, WORLDS } from "../../public/donjon/sim.js";
 import { branch, SUBS } from "../../public/donjon/branches.js";
 
 /** Joueur moyen : garde ses distances (l'épée va au contact), esquive les tirs et décide 8 fois par seconde. */
@@ -37,11 +37,13 @@ export function bot(st, i) {
 }
 /** Un arbre sans choix marqué : autant de points partout. */
 export const spread = (n) => ({ racines: Math.ceil(n / 3), bois: Math.round(n / 3), feuilles: Math.floor(n / 3) });
+/** Le niveau d'un héros qui a bu toute la sève d'un passage jusqu'à l'étape n. */
+export const grown = (n) => { let v = 0; for (let i = 1; i < n; i++) v += 12 + 2 * rang(i); return climb(v, 0)[1]; };
 export function play(level, sticks, seed, limit = 600, world = 0, arbre = 0, more = {}) {
-  const st = create({ world, level, players: sticks.map((stick) => ({ stick, arbre, voies: more.voies ?? spread(arbre), mait: more.mait ?? 0, duel: more.duel ?? 0, charmes: more.charmes, rune: more.rune, deck: more.deck, cartes: more.cartes })), seed, abime: !!more.abime, defi: !!more.defi });
+  const st = create({ world, level, tour: more.tour ?? 0, players: sticks.map((stick) => ({ stick, arbre, voies: more.voies ?? spread(arbre), mait: more.mait ?? 0, duel: more.duel ?? 0, charmes: more.charmes, rune: more.rune, deck: more.deck, cartes: more.cartes })), seed, abime: !!more.abime, defi: !!more.defi });
   let inp = [], k = 0;
   while (st.phase !== "won" && st.phase !== "lost" && st.t < limit) {
-    if (st.phase === "pick") st.picks.forEach((c, i) => { const p = st.players[i], hurt = p.hp < p.max * 0.6; if (!c.done) pick(st, i, c.of.includes("rien") ? (st.altar === "marchand" ? c.of.find((k) => k === "rien" || price(st, k) <= purse(st, p) && (k !== "m-vie" || hurt)) : hurt ? "rien" : c.of[st.room % 3]) : c.of[c.of[0] === "a-soin" && !hurt ? 1 : 0]); });
+    if (st.phase === "pick") st.picks.forEach((c, i) => { const p = st.players[i], hurt = p.hp < p.max * 0.6; if (!c.done) pick(st, i, st.altar === "relique" ? c.of[more.sans && !c.lache ? c.of.length - 1 : 0] : c.of.includes("rien") ? (st.altar === "marchand" ? c.of.find((k) => k === "rien" || price(st, k) <= purse(st, p) && (k !== "m-vie" || hurt)) : hurt ? "rien" : c.of[st.room % 3]) : c.of[c.of[0] === "a-soin" && !hurt ? 1 : 0]); });
     if (k++ % 8 === 0 || st.t % 20 > 19) inp = sticks.map((_, i) => bot(st, i));
     step(st, inp); st.ev = [];
   }
@@ -54,7 +56,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const row = [];
     for (let l = 1; l <= LEVELS; l++) {
       // un joueur « normal » à cette étape : son arbre a bu toute la sève d'un passage, et sa branche a suivi
-      const e = stage(world, l), arbre = Math.floor((-10 + Math.sqrt(100 + 12 * (12 * (e - 1) + (e - 1) ** 2))) / 6), rare = e < 5 ? 0 : e < 12 ? 1 : e < 35 ? 2 : 3;
+      const e = Math.floor(rang(stage(world, l))), arbre = grown(stage(world, l)), rare = e < 5 ? 0 : e < 12 ? 1 : e < 35 ? 2 : 3;
       const g = Array.from({ length: N }, (_, s) => play(l, only.split("+").map((k) => `${k}-${(s * 977 + 5).toString(36)}.${rare}`), s * 97 + 1, 400, world, arbre, { mait: Math.floor(e / 6), duel: STORY.indexOf(world) })), won = g.filter((s) => s.phase === "won"), stuck = g.filter((s) => s.phase === "fight" || s.phase === "pick").length;
       row.push(`${Math.round((won.length / N) * 100)}% s${(g.reduce((a, s) => a + s.room, 0) / N).toFixed(1)} ${won.length ? Math.round(won.reduce((a, s) => a + s.t, 0) / won.length) + "s" : "-"}${stuck ? ` BLOQUÉ×${stuck}` : ""}`);
     }

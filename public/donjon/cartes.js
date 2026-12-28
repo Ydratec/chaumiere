@@ -15,6 +15,8 @@ export const POWERS = {
   vigueur: { name: "Vigueur", desc: "+25 points de vie, tout de suite." },
   foudre: { name: "Foudre", desc: "Régulièrement, ton attaque appelle un éclair." },
   venin: { name: "Venin", desc: "Chaque coup empoisonne un peu plus le monstre." },
+  vent: { name: "Vent", desc: "Tes coups repoussent les monstres.", from: 14 },
+  lumiere: { name: "Lumière", desc: "Un coup sur quatre éblouit le monstre et l'arrête un instant.", from: 14 },
   aimant: { name: "Aimant", desc: "Le butin vient de loin et l'expérience compte 20 % de plus." },
   perce: { name: "Perce", desc: "Tes tirs traversent un monstre de plus. À l'épée : +15 % de dégâts." },
   dos: { name: "Dans le dos", desc: "Tu tires aussi derrière toi. À l'épée : tu frappes tout autour.", max: 1 },
@@ -23,16 +25,34 @@ export const POWERS = {
   elan: { name: "Élan", desc: "Ta ruée blesse et se recharge plus vite." },
   floraison: { name: "Floraison", desc: "Les monstres vaincus éclatent et blessent leurs voisins." },
   garde: { name: "Garde", desc: "Bloque un coup toutes les 14 secondes.", max: 1 },
-  achever: { name: "Achever", desc: "+50 % de dégâts sur un monstre presque vaincu.", from: 3 },
-  rosee: { name: "Rosée", desc: "Rend 6 % de ta vie à chaque nouvelle salle.", from: 4 },
-  lancee: { name: "Contre-pied", desc: "Le coup qui suit une ruée fait +80 %.", from: 6 },
-  riposte: { name: "Riposte", desc: "Quand on te blesse, tout ce qui t'entoure est blessé aussi.", from: 8 },
-  chasse: { name: "Chasse", desc: "+4 % de dégâts par monstre vaincu dans la salle, jusqu'à dix.", from: 10 },
-  acharne: { name: "Acharnement", desc: "Chaque coup sur un même monstre fait 5 % de plus que le précédent.", from: 13 },
-  malice: { name: "Malice", desc: "+12 % de dégâts pour chaque mal du monstre : feu, poison, froid.", from: 16 },
-  verre: { name: "Verre", desc: "+40 % de dégâts, mais tu encaisses 30 % de plus.", from: 19 },
-  eventail: { name: "Main pleine", desc: "Une carte de plus à chaque choix.", max: 1, flat: true, from: 23 },
-  reflet: { name: "Reflet", desc: "La prochaine carte que tu prends compte double.", max: 1, flat: true, from: 27 },
+  fournaise: { name: "Fournaise", desc: "Un coup sur cinq fait jaillir des flammes sur les monstres voisins.", from: 15 },
+  banquise: { name: "Banquise", desc: "Un monstre vaincu gèle tous ceux qui l'entourent.", from: 16 },
+  tonnerre: { name: "Tonnerre", desc: "Toutes les 4 secondes, la foudre tombe sur le monstre le plus solide.", from: 18 },
+  spores: { name: "Spores", desc: "Un monstre vaincu empoisonne tous ceux qui l'entourent.", from: 20 },
+  rafale: { name: "Rafale", desc: "Ta ruée souffle et blesse les monstres autour de toi.", from: 24 },
+  aube: { name: "Aube", desc: "+30 % de dégâts pendant les 6 premières secondes de chaque salle.", from: 26 },
+  prisme: { name: "Prisme", desc: "Tes coups font 40 % de plus sur un monstre qui craint un de tes éléments.", from: 28 },
+  achever: { name: "Achever", desc: "+50 % de dégâts sur un monstre presque vaincu.", from: 10 },
+  rosee: { name: "Rosée", desc: "Rend 6 % de ta vie à chaque nouvelle salle.", from: 12 },
+  lancee: { name: "Contre-pied", desc: "Le coup qui suit une ruée fait +80 %.", from: 16 },
+  riposte: { name: "Riposte", desc: "Quand on te blesse, tout ce qui t'entoure est blessé aussi.", from: 19 },
+  chasse: { name: "Chasse", desc: "+4 % de dégâts par monstre vaincu dans la salle, jusqu'à dix.", from: 23 },
+  acharne: { name: "Acharnement", desc: "Chaque coup sur un même monstre fait 5 % de plus que le précédent.", from: 28 },
+  malice: { name: "Malice", desc: "+12 % de dégâts pour chaque mal du monstre : feu, poison, froid.", from: 34 },
+  verre: { name: "Verre", desc: "+40 % de dégâts, mais tu encaisses 30 % de plus.", from: 39 },
+  eventail: { name: "Main pleine", desc: "Une carte de plus à chaque choix.", max: 1, flat: true, from: 46 },
+  reflet: { name: "Reflet", desc: "La prochaine carte que tu prends compte double.", max: 1, flat: true, from: 54 },
+};
+/** Les six éléments. Une carte prise donne le sien à tous tes coups. */
+export const ELEMENTS = {
+  feu: { le: "le feu", c: "#ef7d3a", of: ["feu", "fournaise"] }, glace: { le: "la glace", c: "#5b9fe0", of: ["glace", "banquise"] }, foudre: { le: "la foudre", c: "#8fb8ff", of: ["foudre", "tonnerre"] },
+  venin: { le: "le poison", c: "#8fc94a", of: ["venin", "spores"] }, vent: { le: "le vent", c: "#7fd0c0", of: ["vent", "rafale"] }, lumiere: { le: "la lumière", c: "#ffd45e", of: ["lumiere", "aube"] },
+};
+export const elementOf = (k) => Object.keys(ELEMENTS).find((e) => ELEMENTS[e].of.includes(k)) ?? "";
+/** Les types de monstres : ce que chacun craint (×1,5), et ce à quoi il résiste (×0,75, si tu n'as que ça). */
+export const TYPES = {
+  pierre: { name: "Pierre", craint: "vent", tient: "foudre" }, eau: { name: "Eau", craint: "foudre", tient: "glace" }, plante: { name: "Plante", craint: "feu", tient: "venin" }, feu: { name: "Feu", craint: "glace", tient: "feu" },
+  glace: { name: "Glace", craint: "feu", tient: "glace" }, insecte: { name: "Insecte", craint: "venin", tient: "vent" }, air: { name: "Air", craint: "foudre", tient: "vent" }, ombre: { name: "Ombre", craint: "lumiere", tient: "venin" },
 };
 /** Une carte qui ne sert à rien, glissée dans le deck par certains pactes. La prendre l'enlève. */
 export const RONCE = { ronce: { name: "Ronce", desc: "Elle ne fait rien. La prendre l'enlève de ton deck." } };
@@ -47,15 +67,21 @@ export const FUSIONS = {
   hallali: { of: ["chasse", "acharne"], name: "Hallali", desc: "La chasse continue d'une salle à l'autre." },
   source: { of: ["rosee", "vigueur"], name: "Source", desc: "La rosée soigne deux fois plus." },
 };
+/** La famille d'une carte : frappe (rouge), nature (verte), vie (bleue), chance (dorée), ombre. C'est la couleur de son cadre, et ce que comptent les reliques. */
+const KINDS = { nature: ["feu", "glace", "venin", "foudre", "floraison", "epines", "malice", "vent", "lumiere", "fournaise", "banquise", "tonnerre", "spores", "rafale", "aube", "prisme"], vie: ["vol", "armure", "vigueur", "second", "garde", "rosee", "riposte"], chance: ["aimant", "eventail", "reflet"], ombre: ["ronce"] };
+export const kindOf = (k) => Object.keys(KINDS).find((f) => KINDS[f].includes(k)) ?? "frappe";
 export const MAX_STACK = 3, DECK = 12, LEAST = 8;
-export const START = ["double", "rebond", "feu", "glace", "vol", "vitesse", "epines", "critique", "armure", "vigueur"];
-export const FIRST = [...START, "vitesse", "vigueur"];
+/** Ce que le jeu découvre peu à peu : l'étape de l'histoire à partir de laquelle chaque chose existe. Une nouveauté à la fois, étalées sur les deux premiers mondes et un peu plus. Le défi du jour est fermé pour l'instant : le rouvrir, c'est lui remettre une étape ici, et son annonce dans NEUF (game.js). */
+export const OUVRE = { cartes: 2, heros: 3, chemins: 6, carnet: 8, deck: 11, elements: 14, reliques: 17, forge: 21, runes: 26, charmes: 31, abime: 41 };
+/** Les premières cartes : quatre paquets de trois, toutes à garder, au bout de ces niveaux-là. Avec la douzième, le deck est plein et l'on peut commencer à le composer. Le cinquième paquet complète les éléments. */
+export const CADEAUX = { 1: ["double", "feu", "vitesse"], 3: ["critique", "vol", "glace"], 6: ["armure", "epines", "vigueur"], 10: ["rebond", "foudre", "floraison"], 13: ["vent", "lumiere", "venin"] };
+export const FIRST = Object.keys(CADEAUX).filter((l) => l < OUVRE.deck).flatMap((l) => CADEAUX[l]);
 export const isCard = (k) => typeof k === "string" && Object.hasOwn(POWERS, k);
 /** Combien d'exemplaires d'une carte le deck accepte. */
 export const most = (k) => POWERS[k].max ?? MAX_STACK;
 export const tally = (deck) => { const o = {}; for (const k of deck) o[k] = (o[k] ?? 0) + 1; return o; };
-/** Un deck reçu du navigateur ou du réseau : lui-même s'il est permis, sinon celui du départ. */
-export function deckOf(l) { if (!Array.isArray(l) || l.length < LEAST || l.length > DECK || !l.every(isCard)) return [...FIRST]; const c = tally(l); return Object.keys(c).every((k) => c[k] <= most(k)) ? [...l] : [...FIRST]; }
+/** Un deck reçu du navigateur ou du réseau : lui-même s'il est permis (vide au tout début), sinon celui du départ. */
+export function deckOf(l) { if (!Array.isArray(l) || l.length > DECK || !l.every(isCard)) return [...FIRST]; const c = tally(l); return Object.keys(c).every((k) => c[k] <= most(k)) ? [...l] : [...FIRST]; }
 export const levelsOf = (o) => Object.fromEntries(Object.keys(POWERS).flatMap((k) => (!POWERS[k].flat && Number.isSafeInteger(o?.[k]) && o[k] > 0 ? [[k, Math.min(999, o[k])]] : [])));
 /** Exemplaires en trop qu'il faut pour passer du niveau `l` au suivant. Aucun maximum. */
 export const upgrade = (l) => 2 + l;

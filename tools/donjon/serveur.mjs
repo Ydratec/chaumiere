@@ -7,7 +7,7 @@ import { createServer } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
-import { create, DT, isPet, LEVELS, pick, reroll, step, STORY, WORLDS } from "../../public/donjon/sim.js";
+import { create, DT, isPet, LEVELS, pick, ranger, step, STORY, WORLDS } from "../../public/donjon/sim.js";
 import { branch } from "../../public/donjon/branches.js";
 
 const PUBLIC = normalize(fileURLToPath(new URL("../../public", import.meta.url)));
@@ -28,13 +28,13 @@ const http = createServer(async (req, res) => {
 });
 
 // ponytail: l'état complet part en JSON 20 fois par seconde (environ 3 Ko) ; passer en binaire si la 4G peine.
-const pack = (o) => JSON.stringify(o, (k, v) => (k === "rng" || k === "hit" && Array.isArray(v) || k === "way" || k === "jeu" || k === "joue" || k === "cartes" ? undefined : typeof v === "number" ? Math.round(v * 100) / 100 : v));
+const pack = (o) => JSON.stringify(o, (k, v) => (k === "rng" || k === "hit" && Array.isArray(v) || k === "way" || k === "jeu" || k === "sac" || k === "pris" || k === "joue" || k === "cartes" ? undefined : typeof v === "number" ? Math.round(v * 100) / 100 : v));
 const later = (f) => (LAG ? setTimeout(f, LAG) : f());
 const send = (ws, o) => { const s = typeof o === "string" ? o : pack(o); later(() => ws?.readyState === 1 && ws.bufferedAmount < 200_000 && ws.send(s)); };
 const rooms = new Map(); // code -> { level, seats: [{ ws, token, stick, inp, seq }], st, ev, empty }
 const tell = (r, code) => r.seats.forEach((s, i) => send(s.ws, { t: "room", code, me: i, token: s.token, level: r.level, sticks: r.seats.map((x) => x.stick) }));
 const begin = (r) => {
-  r.st = create({ world: r.world, level: r.level, players: r.seats, seed: randomInt(2 ** 31) }); r.ev = [];
+  r.st = create({ world: r.world, level: r.level, tour: r.tour, players: r.seats, seed: randomInt(2 ** 31) }); r.ev = [];
   r.seats.forEach((s, i) => { s.inp = null; if (!s.ws) r.st.players[i].off = true; });
 };
 const seat = (ws, { stick, pet, color, arbre, charmes, rune, voies, graines, mait, duel, deck, cartes }) => ({ ws, rune, voies, graines, mait, duel, deck, cartes, // create() vérifie tout ça
@@ -52,7 +52,7 @@ wss.on("connection", (ws) => {
     if (!code) {
       if (m.t === "create" && rooms.size < MAX_ROOMS) {
         do code = Array.from({ length: 4 }, () => "ABCDEFGHJKLMNPRSTUVWXYZ"[randomInt(23)]).join(""); while (rooms.has(code));
-        me = 0; rooms.set(code, { world: Math.max(0, Math.min(WORLDS.length - 1, Math.trunc(m.world) || 0)), level: Math.max(1, Math.min(LEVELS, Math.trunc(m.level) || 1)), seats: [seat(ws, m)], st: null, ev: [], empty: 0 });
+        me = 0; rooms.set(code, { world: Math.max(0, Math.min(WORLDS.length - 1, Math.trunc(m.world) || 0)), level: Math.max(1, Math.min(LEVELS, Math.trunc(m.level) || 1)), tour: Math.max(0, Math.min(999, Math.trunc(m.tour) || 0)), seats: [seat(ws, m)], st: null, ev: [], empty: 0 });
         return tell(rooms.get(code), code);
       }
       const c = String(m.code ?? "").toUpperCase(), r = rooms.get(c);
@@ -73,10 +73,10 @@ wss.on("connection", (ws) => {
     if (!s || s.ws !== ws) return;
     if (m.t === "i") { s.inp = { x: num(m.x), y: num(m.y), d: !!m.d }; s.seq = Number.isSafeInteger(m.n) ? m.n : s.seq; }
     else if (m.t === "pick" && r.st && typeof m.k === "string") pick(r.st, me, m.k);
-    else if (m.t === "relance" && r.st) reroll(r.st, me);
+    else if (m.t === "ordre" && r.st) ranger(r.st, me, m.l);
     else if (m.t === "stick" && branch(m.stick)) { s.stick = m.stick; s.rune = m.rune; s.arbre = Math.trunc(Number(m.arbre)) || s.arbre; for (const k of ["voies", "graines", "mait", "duel", "deck", "cartes"]) if (k in m) s[k] = m[k]; } // nouvelle branche en main : comptera à la prochaine partie
     else if (m.t === "again" && r.st && (r.st.phase === "won" || r.st.phase === "lost") && r.seats.every((x) => x.ws)) {
-      if (m.next && r.st.phase === "won") { if (r.level < LEVELS) r.level++; else if (STORY.includes(r.world) && r.world !== STORY.at(-1)) { r.world = STORY[STORY.indexOf(r.world) + 1]; r.level = 1; } }
+      if (m.next && r.st.phase === "won") { if (r.level < LEVELS) r.level++; else { const w = STORY.indexOf(r.world) + 1; r.world = STORY[w % STORY.length]; if (w === STORY.length) r.tour++; r.level = 1; } }
       begin(r); tell(r, code);
     }
   }));
