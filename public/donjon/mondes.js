@@ -34,7 +34,7 @@ export const SCENES = [
   {
     ground: 2, zone: 2, rays: 0.3, mist: 0.42,
     sky: ["#b9c8e4", "#f3eef4", "#fffaf2", "#dfe4f3", "#aebbdc", "#6f7fb0", "#8f9cbf", "#b0bedd"],
-    ink: "#313a63", body: "#6d7cab", bodyD: "#4c5a88", mask: "#ffffff", accent: "#c2447a", stone: ["#e6ecf9", "#93a4cd", "#6c7db0"], dust: "#ffffff", burst: ["#ffffff", "#c9d6f2", "#e7a9c4"],
+    ink: "#313a63", body: "#6d7cab", bodyD: "#4c5a88", mask: "#ffffff", accent: "#c2447a", stone: ["#ffffff", "#93a4cd", "#6c7db0"], dust: "#ffffff", burst: ["#ffffff", "#c9d6f2", "#e7a9c4"],
     ambient(emit, dt) {
       if (R() < dt * 42) emit({ x: -80 + R() * 400, y: -40 + R() * 500, vx: 34 + R() * 34, vy: 42 + R() * 40, life: 3.4, size: 1.2 + R() * 2.2, color: "#ffffff", alpha: 0.95, shape: SHAPE.dot, sway: 22, rot: R() * 6 });
       if (R() < dt * 5) emit({ x: -80 + R() * 300, y: R() * 560, vx: 150, vy: 34, life: 1.4, size: 26, color: "#ffffff", alpha: 0.55, shape: SHAPE.streak, rot: 0.22 });
@@ -116,23 +116,35 @@ const wind = (t, k = 0) => Math.sin(t * 1.7 + k) * 0.6 + Math.sin(t * 3.1 + k * 
 export const dice = (n) => () => { n = (Math.imul(n ^ (n >>> 15), 0x2c1b3c6d) + 0x9e3779b9) | 0; return ((n ^ (n >>> 13)) >>> 0) / 4294967296; };
 const poly = (P, close = true) => { const p = new Path2D(); P.forEach(([x, y], i) => (i ? p.lineTo(x, y) : p.moveTo(x, y))); if (close) p.closePath(); return p; };
 const veil = (g, x, y, rx, ry, c, a) => { g.save(); g.translate(x, y); g.scale(rx, ry); const l = g.createRadialGradient(0, 0, 0.2, 0, 0, 1); l.addColorStop(0, c); l.addColorStop(1, `${c}00`); g.globalAlpha = a; g.fillStyle = l; g.fillRect(-1, -1, 2, 2); g.restore(); };
-/** Un rocher à facettes, posé en (c, base) : soleil en haut à droite, pied fondu dans le sol. */
+/** Le trait d'encre des pierres, le même que celui des créatures : plus gras en bas à gauche. */
+const inked = (g, W, p, w) => { g.save(); g.strokeStyle = W.ink; g.lineJoin = g.lineCap = "round"; g.lineWidth = w; g.stroke(p); if (w > 1.2) { g.translate(-0.6, 0.6); g.lineWidth = w * 0.8; g.stroke(p); } g.restore(); };
+/** Quelques tailles de burin, côté ombre. */
+const hatch = (g, W, x, y, n, l) => { g.save(); g.globalAlpha = 0.55; g.strokeStyle = W.ink; g.lineWidth = 0.9; g.lineCap = "round"; for (let i = 0; i < n; i++) g.stroke(poly([[x + i * 0.8, y + i * 3.4], [x + l - i * 1.3 + i * 0.8, y + i * 3.4 - l * 0.5]], false)); g.restore(); };
+/** Un rocher gravé, posé en (c, base) : trois aplats (dessus, face, ombre), un trait d'encre, soleil en haut à droite. */
 function rock(g, W, c, base, a, h, r, sharp = 0) {
-  const [top, face, dark] = W.stone, j = (k) => (r() - 0.5) * k, T = sharp ? 0.1 : 0.34;
-  const P = [[-a, 1], [-a * 1.04 + j(a * 0.1), -h * 0.36 + j(4)], [-a * (0.8 - sharp * 0.25) + j(a * 0.16), -h * 0.74 + j(4)], [-a * T + j(a * 0.24), -h], [a * T + j(a * 0.24), -h * (0.97 - r() * 0.1)], [a * (0.82 - sharp * 0.25) + j(a * 0.14), -h * 0.7 + j(4)], [a * 1.04 + j(a * 0.1), -h * 0.32 + j(4)], [a, 1], [a * 0.4, 4], [-a * 0.45, 4]].map(([x, y]) => [c + x, base + y]);
-  const l = g.createLinearGradient(0, base - h, 0, base + 3); l.addColorStop(0, face); l.addColorStop(0.62, dark); l.addColorStop(1, W.sky[4]); g.lineJoin = "round"; g.fillStyle = g.strokeStyle = l; g.lineWidth = 3; g.fill(poly(P)); g.stroke(poly(P));
-  const m = [c - a * 0.3 + j(a * 0.3), base - h * 0.5], q = [c + a * 0.42 + j(a * 0.2), base - h * 0.55]; g.save(); g.clip(poly(P));
-  g.globalAlpha = 0.85; g.fillStyle = top; g.fill(poly([P[2], P[3], P[4], P[5], q, m])); g.globalAlpha = 0.5; g.fillStyle = face; g.fill(poly([q, P[5], P[6], P[7], P[8]])); g.globalAlpha = 0.5; g.fillStyle = W.sky[5]; g.fill(poly([P[0], P[1], P[2], m, P[9]]));
-  g.globalAlpha = 0.45; g.strokeStyle = W.sky[5]; g.lineWidth = 1.1; g.stroke(poly([m, [m[0] + a * 0.16, base - h * 0.3], [m[0] - a * 0.02, base - h * 0.12]], false)); g.stroke(poly([q, [q[0] - a * 0.1, base - h * 0.32]], false)); g.restore();
-  g.save(); g.globalAlpha = a < 7 ? 0.35 : 0.9; g.strokeStyle = W.sky[2]; g.lineWidth = a < 7 ? 0.8 : 1.3; g.stroke(poly([P[3], P[4], P[5], P[6]], false)); g.restore();
+  const [top, face, dark] = W.stone, j = (k) => (r() - 0.5) * k, T = sharp ? 0.1 : 0.34, big = a > 7;
+  const P = [[-a, 1], [-a * 1.04 + j(a * 0.1), -h * 0.36 + j(4)], [-a * (0.8 - sharp * 0.25) + j(a * 0.16), -h * 0.74 + j(4)], [-a * T + j(a * 0.24), -h], [a * T + j(a * 0.24), -h * (0.97 - r() * 0.1)], [a * (0.82 - sharp * 0.25) + j(a * 0.14), -h * 0.7 + j(4)], [a * 1.04 + j(a * 0.1), -h * 0.32 + j(4)], [a, 1], [a * 0.4, 4], [-a * 0.45, 4]].map(([x, y]) => [c + x, base + y]), all = poly(P);
+  const m = [c - a * 0.3 + j(a * 0.3), base - h * 0.5], q = [c + a * 0.42 + j(a * 0.2), base - h * 0.55]; g.save(); g.clip(all); g.fillStyle = face; g.fillRect(c - a * 1.4, base - h - 6, a * 2.8, h + 14);
+  g.fillStyle = dark; g.fill(poly([P[0], P[1], P[2], m, [m[0] + a * 0.12, base - h * 0.2], P[9]])); g.fillStyle = top; g.fill(poly([P[2], P[3], P[4], P[5], q, m]));
+  if (big) { hatch(g, W, c - a * 0.92, base - h * 0.3, 3, a * 0.5); g.strokeStyle = W.ink; g.lineWidth = 1; g.lineJoin = g.lineCap = "round"; g.globalAlpha = 0.7; g.stroke(poly([P[2], m, q, P[5]], false)); g.stroke(poly([m, [m[0] + a * 0.12, base - h * 0.2]], false)); g.stroke(poly([[q[0] + a * 0.1, base - h * 0.34], [q[0], base - h * 0.2], [q[0] + a * 0.14, base - h * 0.1]], false)); g.globalAlpha = 0.9; g.strokeStyle = W.sky[2]; g.lineWidth = 1.6; g.translate(-1.6, 1.8); g.stroke(poly([P[4], P[5]], false)); }
+  g.restore(); inked(g, W, all, big ? 1.7 : 0.9);
 }
 /** Une pierre taillée d'un mur en ruine, plus ou moins cassée. */
 function hewn(g, W, x0, x1, back, base, h, r, glyph) {
-  const [top, face, dark] = W.stone, a = r() * 5, b = r() * 5, l = g.createLinearGradient(0, base - h, 0, base + 2); l.addColorStop(0, face); l.addColorStop(0.7, dark); l.addColorStop(1, W.sky[4]);
-  const F = poly([[x0, base + 1], [x0 + 0.5, base - h + a], [(x0 + x1) / 2, base - h + (a + b) / 2 + r() * 2], [x1 - 0.5, base - h + b], [x1, base + 1]]); g.lineJoin = "round"; g.fillStyle = g.strokeStyle = l; g.lineWidth = 1.5; g.fill(F); g.stroke(F);
-  const U = poly([[x0 + 0.5, base - h + a], [x0 + 2.5, back - h + b], [x1 - 1.5, back - h + a], [x1 - 0.5, base - h + b], [(x0 + x1) / 2, base - h + (a + b) / 2 + 1]]); g.fillStyle = g.strokeStyle = top; g.fill(U); g.stroke(U);
-  g.save(); g.globalAlpha = 0.5; g.strokeStyle = W.sky[5]; g.lineWidth = 1.2; g.stroke(poly([[x0, base], [x0 + 0.5, base - h + a]], false)); if (glyph) { const c = (x0 + x1) / 2, y = base - h * 0.5; g.stroke(ell(c, y, 3.6, 3.6)); g.stroke(poly([[c, y - 6], [c, y + 6]], false)); } else g.stroke(poly([[x0 + 5, base - h + 7], [x0 + 9, base - h + 13], [x0 + 6, base - h + 18]], false)); g.restore();
-  g.save(); g.globalAlpha = 0.8; g.strokeStyle = W.sky[2]; g.lineWidth = 1.1; g.stroke(poly([[x1 - 1.5, back - h + a], [x1 - 0.5, base - h + b]], false)); g.restore();
+  const [top, face, dark] = W.stone, a = r() * 5, b = r() * 5, mid = (x0 + x1) / 2, y0 = base - h + a, y1 = base - h + b, ym = base - h + (a + b) / 2 + r() * 2;
+  const F = poly([[x0, base + 1], [x0 + 0.5, y0], [mid, ym], [x1 - 0.5, y1], [x1, base + 1]]), U = poly([[x0 + 0.5, y0], [x0 + 2.5, back - h + b], [x1 - 1.5, back - h + a], [x1 - 0.5, y1], [mid, ym]]);
+  g.save(); g.clip(F); g.fillStyle = face; g.fill(F); g.fillStyle = dark; g.fill(poly([[x0, base + 2], [x0, y0 - 2], [x0 + 5, y0], [x0 + 4, base - h * 0.45], [x0 + 8, base - 5], [x1, base - 3], [x1, base + 2]])); hatch(g, W, x0 + 2, base - 15, 3, 8);
+  g.strokeStyle = W.ink; g.lineWidth = 1.1; g.lineCap = g.lineJoin = "round"; g.globalAlpha = 0.75; if (glyph) { const y = base - h * 0.52; g.stroke(ell(mid + 1, y, 4, 4)); g.stroke(poly([[mid + 1, y - 7], [mid + 1, y + 7]], false)); } else { g.stroke(poly([[x1 - 1, y1 + 7], [x1 - 6, y1 + 10], [x1 - 5, y1 + 15]], false)); g.stroke(poly([[x0 + 9, y0 + 6], [x0 + 13, y0 + 7]], false)); } g.restore();
+  g.fillStyle = top; g.fill(U); inked(g, W, U, 1.2); inked(g, W, F, 1.7);
+}
+/** Une fissure : une entaille en fuseau le long de `l`, large de `w` au milieu. */
+function fissure(l, w) { const n = l.length - 1, side = (s) => l.map(([x, y], i) => { const [a, b] = l[Math.max(0, i - 1)], [c, d] = l[Math.min(n, i + 1)], m = Math.hypot(c - a, d - b) || 1, k = s * w * Math.sin(((i + 0.35) / (n + 0.7)) * Math.PI) * 0.5; return [x - ((d - b) / m) * k, y + ((c - a) / m) * k]; }); return poly([...side(1), ...side(-1).reverse()]); }
+/** La pierre qui cache un passage : elle s'ouvre un peu plus à chaque coup, on voit le vide et la lueur derrière, et ses éclats tombent au pied. */
+function split(g, W, w, r) {
+  const z = 3 - w.fente, x = w.x + w.w / 2, y = w.y + w.h, H = Math.min(w.h, 40) + 9, main = [[3, -H], [0, -H * 0.8], [2, -H * 0.62], [-2, -H * 0.44], [-1, -H * 0.24], [-4, 1]], arms = [[[2, -H * 0.62], [9, -H * 0.55], [13, -H * 0.6], [21, -H * 0.48]], [[-2, -H * 0.44], [-9, -H * 0.5], [-14, -H * 0.42], [-22, -H * 0.46]], [[-1, -H * 0.24], [7, -H * 0.18], [14, -H * 0.2]]];
+  g.save(); g.globalCompositeOperation = "source-atop"; g.translate(x, y); for (const [l, k] of [...arms.slice(0, 1 + z).map((l) => [l, 2 + z]), [main, 3.5 + z * 5]]) { const p = fissure(l, k); g.save(); g.translate(1.5, 0.4); g.fillStyle = W.stone[0]; g.fill(p); g.restore(); g.fillStyle = "#17101a"; g.fill(p); }
+  if (z) { const p = fissure(main, 3.5 + z * 5); g.clip(p); veil(g, -2, -H * 0.3, 5 + z * 3, H * 0.5, "#ffb84e", 0.55 + z * 0.2); } // la lueur vient du fond
+  g.restore(); for (let i = 0; i < 2 + z * 2; i++) rock(g, W, x - 16 + r() * 32, y + 3 + r() * 6, 2.6 + r() * 2.4, 4 + r() * 4, r);
 }
 /** Touffe, éclat, corail, racine : ce qui pousse au pied des pierres et par terre. */
 function tuft(g, W, k, x, y, s, r) {
@@ -154,12 +166,12 @@ function build(g, w, W, k, r) {
   if (ruin) for (const [a, b] of cut(w.h, Math.max(1, Math.round(w.h / 34)))) for (const [u, v] of cut(w.w, Math.max(1, Math.round(w.w / 26)))) hewn(g, W, x + u, x + v, y + a, y + b, 24 + r() * (r() < 0.35 ? 26 : 9), r, r() < 0.3);
   else if (w.w >= 56 && w.h >= 56) { rock(g, W, x + w.w * 0.3, y + w.h * 0.55, w.w * 0.32, w.h * 0.6 + 14, r, sharp); rock(g, W, x + w.w * 0.58, Y - 4, w.w * 0.45, w.h + 15, r, sharp); rock(g, W, x + w.w * 0.2, Y, w.w * 0.22, 26, r); }
   else for (const [a, b] of cut(w.h, Math.max(1, Math.round(w.h / 36)))) for (const [u, v] of cut(w.w, Math.max(1, Math.round(w.w / 34)))) rock(g, W, x + (u + v) / 2, y + b, (v - u) / 2 + 2.5, b - a + 13 + r() * 16, r, sharp);
-  if (k === 2 || k === 8) { g.save(); g.globalCompositeOperation = "source-atop"; const l = g.createLinearGradient(0, y - 30, 0, y + 4); l.addColorStop(0, "#ffffff"); l.addColorStop(0.55, "#ffffffcc"); l.addColorStop(1, "#ffffff00"); g.fillStyle = l; g.fillRect(x - MX, y - MT, w.w + 2 * MX, MT + 6); g.restore(); }
   if (k === 3 || k === 1 || k === 6) { g.save(); g.globalCompositeOperation = "source-atop"; for (let i = 0; i < w.w / 9; i++) veil(g, x + r() * w.w, y - 14 + r() * (w.h + 8), 8 + r() * 8, 4 + r() * 4, k === 3 ? "#7f9f7c" : k === 6 ? "#8fae52" : "#5fa08f", 0.75); g.restore(); } // mousse, algues
-  g.save(); g.globalCompositeOperation = "source-atop"; const l = g.createLinearGradient(0, Y - 15, 0, Y + 3); l.addColorStop(0, `${BASE[k]}00`); l.addColorStop(1, `${BASE[k]}cc`); g.fillStyle = l; g.fillRect(x - MX, Y - 16, w.w + 2 * MX, 40); g.restore(); // le pied prend la couleur du sol
-  for (let i = 0; i < 2 + w.w / 26; i++) veil(g, x + r() * w.w, Y + 1 + r() * 3, 13 + r() * 12, 4.5 + r() * 3, BASE[k], 0.95); veil(g, x - 2, Y - 5, 12, 12, BASE[k], 0.8); // amas poussés par le vent
+  g.save(); g.globalCompositeOperation = "source-atop"; const l = g.createLinearGradient(0, Y - 15, 0, Y + 3); l.addColorStop(0, `${BASE[k]}00`); l.addColorStop(1, `${BASE[k]}55`); g.fillStyle = l; g.fillRect(x - MX, Y - 16, w.w + 2 * MX, 40); g.restore(); // le pied prend un peu la couleur du sol
+  for (let i = 0; i < 2 + w.w / 26; i++) veil(g, x + r() * w.w, Y + 4 + r() * 3, 13 + r() * 12, 3.5 + r() * 2, BASE[k], 0.9); // amas poussés par le vent
   for (let i = 0; i < 3; i++) { const q = r() < 0.5 ? x - 3 - r() * 10 : X + 3 + r() * 10; rock(g, W, q, Y - 4 + r() * 9, 2.5 + r() * 3.5, 4 + r() * 6, r); }
   tuft(g, W, k, x + 2 + r() * 8, Y + 3, 0.8 + r() * 0.4, r); if (w.w > 40) tuft(g, W, k, X - 4 - r() * 14, Y + 4, 0.7 + r() * 0.5, r);
+  if (w.fente) split(g, W, w, r);
 }
 /** L'image d'un obstacle, faite une fois puis gardée. */
 function kept(g, key, x, y, w, h, paint) {
@@ -171,8 +183,8 @@ const spot = (x, y, n = 0) => Math.round(x * 31 + (((y % 656) + 656) % 656) * 97
 /** Un obstacle, et la petite vie qu'il porte (feu, lanterne, ambre). */
 export function drawBlock(g, w, W, k, t) {
   const n = spot(w.x, w.y, w.w), c = w.x + w.w / 2, T = w.y - 16, live = n % 3 > 0;
-  kept(g, `${k}|${n}|${w.h}`, w.x - MX, w.y - MT, w.w + 2 * MX, w.h + MT + MB, (o) => build(o, w, W, k, dice(n)));
-  if (k === 4 && live) { const a = wind(t * 2.4, w.x) * 2; veil(g, c, T - 10, 44, 44, "#ffc56a", 0.7); shape(g, `M${c - 9} ${T - 3}H${c + 9}L${c + 4} ${T + 8}H${c - 4}Z`, W.bodyD, 0); shape(g, `M${c - 7} ${T - 3}Q${c - 6 + a} ${T - 11} ${c + a * 1.6} ${T - 21}Q${c + 8 + a} ${T - 10} ${c + 7} ${T - 3}Z`, "#ff9a45", 0); shape(g, `M${c - 3.5} ${T - 3}Q${c - 2} ${T - 8} ${c + a} ${T - 13}Q${c + 4} ${T - 7} ${c + 3.5} ${T - 3}Z`, "#fff0b0", 0); }
+  kept(g, `${k}|${n}|${w.h}|${w.fente ?? 0}`, w.x - MX, w.y - MT, w.w + 2 * MX, w.h + MT + MB, (o) => build(o, w, W, k, dice(n)));
+  if (k === 4 && live) { const a = wind(t * 2.4, w.x) * 2; veil(g, c, T - 10, 44, 44, "#ffc56a", 0.7); shape(g, `M${c - 9} ${T - 3}H${c + 9}L${c + 4} ${T + 8}H${c - 4}Z`, W.bodyD, 1.3); shape(g, `M${c - 7} ${T - 3}Q${c - 6 + a} ${T - 11} ${c + a * 1.6} ${T - 21}Q${c + 8 + a} ${T - 10} ${c + 7} ${T - 3}Z`, "#ff9a45", 1.1); shape(g, `M${c - 3.5} ${T - 3}Q${c - 2} ${T - 8} ${c + a} ${T - 13}Q${c + 4} ${T - 7} ${c + 3.5} ${T - 3}Z`, "#fff0b0", 0); }
   if (k === 3 && live) { const a = wind(t * 0.7, w.x) * 3; stroke(g, `M${c - 12} ${T + 12}Q${c - 14} ${T - 26} ${c + 4} ${T - 28}`, W.bodyD, 2.6); stroke(g, `M${c + 4} ${T - 28}L${c + 4 + a * 0.4} ${T - 22}`, W.bodyD, 1); veil(g, c + 4 + a, T - 14, 40, 40, "#ffd98e", 0.75); shape(g, ell(c + 4 + a * 0.6, T - 15, 6, 7.5), "#ffe2a4", 1); stroke(g, `M${c + a * 0.6} ${T - 20}h8M${c + a * 0.6} ${T - 10}h8`, W.bodyD, 1.6); }
   if (k === 6 && live) for (const [q, h, z] of [[-9, 13, 8], [4, 21, 12], [13, 11, 7]]) { const e = c + q, a = wind(t * 0.6, w.x + q) * 0.8; stroke(g, `M${e} ${T + 9}Q${e - 2} ${T - h * 0.4} ${e + a} ${T - h}`, W.ink, 5); stroke(g, `M${e} ${T + 9}Q${e - 2} ${T - h * 0.4} ${e + a} ${T - h}`, "#efe3bd", 3.4); shape(g, `M${e + a - z} ${T - h + 2}Q${e + a - z * 0.8} ${T - h - z * 1.1} ${e + a} ${T - h - z * 1.1}Q${e + a + z * 0.8} ${T - h - z * 1.1} ${e + a + z} ${T - h + 2}Q${e + a} ${T - h - 2} ${e + a - z} ${T - h + 2}Z`, q === 4 ? "#c4503c" : "#e0a050", 1.2); g.fillStyle = "#f6ead0"; g.fill(ell(e + a - z * 0.35, T - h - z * 0.4, z * 0.16, z * 0.13)); g.fill(ell(e + a + z * 0.3, T - h - z * 0.55, z * 0.14, z * 0.11)); }
   if (k === 7 && live) { const b = 0.6 + 0.4 * Math.sin(t * 2.2 + w.x); veil(g, c, T + 8, w.w * 0.5 + 16, 30, "#ff7a2e", 0.6 * b); const d = `M${c - 11} ${T - 6}L${c - 5} ${T + 2}L${c - 8} ${T + 10}L${c} ${T + 17}M${c - 5} ${T + 2}L${c + 5} ${T - 2}L${c + 11} ${T + 6}`; stroke(g, d, "#ff6a22", 3.4); stroke(g, d, "#ffe08a", 1.3 * b); }
@@ -182,16 +194,18 @@ export function drawBlock(g, w, W, k, t) {
 }
 /** Ce qui traîne au sol d'une salle, sans gêner : touffes, cailloux. */
 export function drawLitter(g, W, k, x, y, n) { kept(g, `s${k}|${n % 9}`, x - 16, y - 24, 32, 32, (o) => { const r = dice(n % 9 + 3); veil(o, x, y, 13, 5, BASE[k], 0.5); if (n % 3) tuft(o, W, k, x, y, 0.65 + r() * 0.4, r); else for (let i = 0; i < 3; i++) rock(o, W, x - 7 + i * 6 + r() * 3, y + r() * 4 - 2, 2 + r() * 2.6, 3 + r() * 4, r); }); }
-/** La fente d'une pierre qui cache un passage : de la lumière en sort, de plus en plus. */
-export function drawCrack(g, w, t) {
-  const x = w.x + w.w / 2, y = w.y + w.h - 5, z = 3 - w.fente, b = 0.65 + 0.35 * Math.sin(t * 3); veil(g, x, y - 12, 30 + z * 8, 26, "#ffe2a0", (0.4 + z * 0.2) * b);
-  const d = ["M0 0L-3 -8L2 -15L-2 -24L1 -31", "M-3 -8L-11 -12L-14 -19M2 -15L10 -18", "M-2 -24L-9 -29M10 -18L15 -26M-1 -3L9 -6"].slice(0, 1 + z).join(""); g.save(); g.translate(x, y); g.beginPath(); g.rect(-w.w / 2 + 2, -w.h - 12, w.w - 4, w.h + 16); g.clip(); stroke(g, d, "#1a1218", 4.6); stroke(g, d, "#ffd98a", 1.6 + z * 0.4); g.restore();
-}
-/** Le passage ouvert : des marches qui descendent vers une lueur. */
+/** La lueur qui passe par la fente, de plus en plus. */
+export function drawCrack(g, w, t) { const z = 3 - w.fente; veil(g, w.x + w.w / 2, w.y + w.h * 0.6 - 6, 22 + z * 9, 24 + z * 5, "#ffd98a", (0.28 + z * 0.16) * (0.65 + 0.35 * Math.sin(t * 3))); }
+/** Le passage ouvert : une dalle brisée, des marches qui descendent vers une lueur. */
 export function drawHole(g, W, o, t) {
-  const { x, y } = o, [top, face, dark] = W.stone; veil(g, x, y + 3, 40, 24, "#ffe2a0", 0.4 + 0.15 * Math.sin(t * 3)); const r = dice(5); for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU; if (Math.sin(a) < 0.3) rock(g, W, x + Math.cos(a) * 24, y + Math.sin(a) * 14, 4 + r() * 3, 5 + r() * 4, r); }
-  shape(g, ell(x, y + 2, 21, 12.6), "#150f1c", 1.4); g.save(); g.clip(ell(x, y + 2, 21, 12.6)); for (let i = 0; i < 4; i++) { shape(g, `M${x - 15 + i * 2} ${y - 6 + i * 5}H${x + 15 - i * 2}V${y - 1.5 + i * 5}H${x - 15 + i * 2}Z`, [top, face, dark, "#2a2030"][i], 0.6); } veil(g, x, y + 12, 18, 9, "#ffd27d", 0.8); g.restore();
-  for (let i = 0; i < 11; i++) { const a = (i / 11) * TAU; if (Math.sin(a) >= 0.3) rock(g, W, x + Math.cos(a) * 24, y + Math.sin(a) * 14 + 3, 4 + r() * 3, 4 + r() * 3, r); }
+  const { x, y } = o, [top, face, dark] = W.stone; veil(g, x, y + 2, 46, 30, "#ffe2a0", 0.4 + 0.12 * Math.sin(t * 3));
+  kept(g, `trou|${W.ink}`, x - 40, y - 28, 80, 58, (g) => {
+    const r = dice(5), ring_ = (rx, ry, k, dy = 0) => Array.from({ length: 13 }, (_, i) => { const a = (i / 13) * TAU, q = 1 + (r() - 0.5) * k; return [x + Math.cos(a) * rx * q, y + dy + Math.sin(a) * ry * q]; }), rim = ring_(33, 20, 0.16), low = poly(rim.map(([u, v]) => [u, v + 5])), slab = poly(rim), pit = poly(ring_(23, 13.5, 0.08));
+    g.fillStyle = dark; g.fill(low); inked(g, W, low, 1.7); g.fillStyle = top; g.fill(slab); inked(g, W, slab, 1.7); g.save(); g.globalAlpha = 0.75; g.strokeStyle = W.ink; g.lineWidth = 1.1; for (const i of [1, 4, 6, 9, 11]) { const [u, v] = rim[i]; g.stroke(poly([[u, v], [x + (u - x) * 0.84 + 1.5, y + (v - y) * 0.84], [x + (u - x) * 0.72, y + (v - y) * 0.72]], false)); } g.restore();
+    g.save(); g.clip(pit); g.fillStyle = "#17101a"; g.fill(pit); for (let i = 0; i < 4; i++) { const e = 21 - i * 3.6, v = y - 11 + i * 5.6; g.fillStyle = [top, face, dark, "#3a2a34"][i]; g.fill(poly([[x - e, v], [x + e, v], [x + e - 1, v + 3.2], [x - e + 1, v + 3.2]])); g.fillStyle = ["#0000", W.ink, W.ink, W.ink][i]; g.fill(poly([[x - e, v - 0.9], [x + e, v - 0.9], [x + e, v], [x - e, v]])); } g.restore(); inked(g, W, pit, 1.7);
+    for (const [u, v, s] of [[-31, 10, 5], [28, 13, 4.2], [33, 4, 3]]) rock(g, W, x + u, y + v, s, s * 1.7, r);
+  });
+  veil(g, x, y + 9, 15, 7, "#ffc765", 0.85);
 }
 /** Ce qui attend dans une salle cachée : un coffre, une source, ou un ermite dans sa souche. */
 export function drawFind(g, W, o, t) {
@@ -242,7 +256,7 @@ export function drawGate(g, W, k, open, t) {
   if (open > 0.02) { const l = g.createLinearGradient(0, -58, 0, 10); l.addColorStop(0, `${W.sky[2]}00`); l.addColorStop(0.5, `${W.sky[2]}cc`); l.addColorStop(1, `${W.sky[2]}00`); g.save(); g.globalAlpha = open * (0.75 + 0.15 * Math.sin(t * 2.4)); g.fillStyle = l; g.fillRect(c - 34, -58, 68, 68); g.restore(); }
   for (let i = 0; i < 9 && open < 0.98; i++) { const q = i % 2 ? 1 : -1, y = 2 - i * 5.6, e = q * (36 - 74 * (1 - open)), d = `M${c + q * 38} ${y}Q${c + q * 14} ${y - 13 - (i % 3) * 4} ${c - e * -0.2} ${y - 5}T${c + e} ${y - 11 + (i % 4) * 3}`; stroke(g, d, W.bodyD, 5.4); stroke(g, d, "#8a6248", 3.4); if (open < 0.3) shape(g, `M${c + e * 0.4} ${y - 7}q5 -6 10 -1q-4 5 -10 1Z`, k === 2 ? "#ffffff" : k === 3 ? "#f0b6c6" : "#93b36a", 0.7); }
   for (const q of [-1, 1]) {
-    const x = c + q * 45; shape(g, `M${x - 10} 9L${x - 8 + q} -44L${x - 3} -52L${x + 6} -49L${x + 8 + q} -30L${x + 10} 9Q${x} 14 ${x - 10} 9Z`, face, 0); shape(g, `M${x - 10} 9L${x - 8 + q} -44L${x - 3} -52L${x - 2} 11Z`, dark, 0); shape(g, `M${x - 8 + q} -44L${x - 3} -52L${x + 6} -49L${x + 2} -42Z`, top, 0); g.save(); g.globalAlpha = 0.6; stroke(g, `M${x + 6 + q} -46L${x + 8.5} 6`, W.sky[2], 1.3); g.restore();
+    const x = c + q * 45, all = poly([[x - 10, 9], [x - 8 + q, -44], [x - 3, -52], [x + 6, -49], [x + 8 + q, -30], [x + 10, 9], [x, 13]]); g.save(); g.clip(all); g.fillStyle = face; g.fillRect(x - 14, -56, 28, 72); g.fillStyle = dark; g.fill(poly([[x - 12, 14], [x - 12, -46], [x - 6 + q, -42], [x - 5, -20], [x - 3, 14]])); g.fillStyle = top; g.fill(poly([[x - 10 + q, -44], [x - 3, -54], [x + 8, -50], [x + 9, -36], [x + 2, -42]])); hatch(g, W, x - 8, -14, 4, 6); g.restore(); inked(g, W, all, 1.7);
     g.save(); g.globalAlpha = 0.35 + open * 0.65; stroke(g, `M${x + 2} -30V-8M${x + 2} -22L${x - 2} -27M${x + 2} -16L${x + 6} -21`, open > 0.5 ? W.accent : W.mask, 1.8); g.restore();
   }
 }
