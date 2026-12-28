@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rang, stage, typeOf, onGround, PACTES, ranger, W, AUTEL, CHARMES, climb, crans, create, grow, tempo, treeCost, BETS, epreuve, isRune, PATHS, price, purse, RUNES, SHOP, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
+import { LOSS, rang, stage, typeOf, onGround, PACTES, ranger, W, AUTEL, CHARMES, climb, crans, create, grow, tempo, treeCost, BETS, epreuve, isRune, PATHS, price, purse, RUNES, SHOP, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
 import { awake, branch, drop, WAKE, WAKE_WOOD, find, FAMILIES, forge, graft, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
 import { boost, booster, CADEAUX, deckOf, OUVRE, FIRST, ELEMENTS, FUSIONS, levelsOf, POWERS, TYPES } from "../../public/donjon/cartes.js";
 import { doree, doreesOf, OR } from "../../public/donjon/cartes.js";
@@ -403,4 +403,11 @@ test("donjon : une carte dorée est moitié plus forte, très rare, et jamais ga
   assert.equal(doree(["feu", "vol", "glace"], [], () => 0), "feu"); assert.equal(doree(["feu", "vol", "glace"], ["feu"], () => 0), "vol"); assert.equal(doree(["feu"], [], () => OR), ""); assert.deepEqual(doreesOf(["feu", "feu", "zzz", "__proto__", 3]), ["feu"]); assert.deepEqual(doreesOf(null), []);
   for (const k of Object.keys(POWERS)) if (!(POWERS as Record<string, { flat?: boolean }>)[k].flat) for (const l of [0, 5, 40]) assert.ok(boost(k, l, true) > boost(k, l)); assert.ok(boost("armure", 999, true) <= 1.5); assert.equal(boost("feu", 0, true), 1.5);
   assert.deepEqual(create({ players: [{ stick: "arc", or: ["feu", "nul"] } as never], seed: 1 }).players[0].or, ["feu"]);
+});
+
+test("donjon : un tir perd un tiers de sa force par monstre traversé, 30 % par rebond, et « Double attaque » ralentit les tirs", () => {
+  const hits = (stick: string, powers: Record<string, number>, spots: number[][]) => { const st = solo({}, { players: [{ stick }], seed: 2 }), p = st.players[0]; st.walls = []; st.zones = []; st.pots = []; dummy(st, 160, 300); const f = st.foes[0]; st.foes = spots.map(([x, y], i) => ({ ...f, id: 50 + i, x, y, cd: 99 })); Object.assign(p.powers, powers); p.x = 160; p.y = 400; p.cd = 0; step(st); const s = st.shots[0], cd = p.cd; p.cd = 99; for (let i = 0; i < 90; i++) step(st); return { hp: st.foes.map((o: { hp: number }) => 999 - o.hp), s, cd }; };
+  const row = hits("arbalete", {}, [[160, 320], [160, 280], [160, 240]]).hp; assert.ok(Math.abs(row[1] / row[0] - LOSS.pass) < 0.01 && Math.abs(row[2] / row[1] - LOSS.pass) < 0.01);
+  const a = hits("arc", {}, [[160, 320]]), b = hits("arc", { double: 1 }, [[160, 320]]), c = hits("epee", {}, [[160, 365]]), d = hits("epee", { double: 1 }, [[160, 365]]); assert.ok(Math.abs(a.cd / b.cd - LOSS.double) < 0.01); assert.equal(c.cd, d.cd);
+  const st = solo({}, { players: [{ stick: "fronde" }], seed: 2 }); st.walls = []; st.foes = []; st.waves = 9; st.shots = [{ id: 1, by: 0, k: "fronde", x: 160, y: 12, vx: 0, vy: -380, r: 5, dmg: 10, life: 2, bounce: 1, pass: 0, hit: [], boost: true, ret: false }] as never; for (let i = 0; i < 4; i++) step(st); assert.ok(Math.abs(st.shots[0].dmg - 10 * LOSS.bounce) < 0.01);
 });

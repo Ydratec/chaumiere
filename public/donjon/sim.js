@@ -475,7 +475,7 @@ export const dashWait = (p) => (p.rune === "jumelle" ? 2.3 : 1.7) * 0.78 ** (p.p
 /** Où est la i-ième épine sur c. */
 export const thorn = (p, i, c, t) => { const a = t * 2.7 + (i / c) * Math.PI * 2; return [p.x + Math.cos(a) * 44, p.y - 6 + Math.sin(a) * 34]; };
 function attack(st, p, S, foe) {
-  const G = gesture(p.mait), move = G > 0 && ++p.gn % (p.mait >= VITE ? 3 : 4) === 0, big = p.voies.bois >= 40 && ++p.bk % 5 === 0, slow = tempo(p.arbre), third = p.rune === "retour" && ++p.nth % 3 === 0, dmg = S.dmg * slow * (p.rune === "patience" && p.since >= 2 ? 3 : 1) * (p.rune === "marche" ? (S.move ? 1.15 : p.mv ? 0.6 : 1) : 1) * (third && !S.speed ? 2 : 1) * (big ? 3 : 1) * (p.vent ? 1.6 : 1) * (p.sil ? 1 + 0.8 * n(p, "lancee") * b(p, "lancee") : 1); p.vent = p.sil = false; if (move) st.ev.push({ k: "geste", i: p.i, x: p.x, y: p.y, s: S.sub }); p.since = 0; st.ev.push({ k: "tir", s: S.sub, x: p.x, y: p.y, i: p.i }); p.cd = (S.cd * slow) / (1 + 0.25 * n(p, "vitesse") * b(p, "vitesse")) / (fx(p) === "souple" ? 1.1 : 1);
+  const G = gesture(p.mait), move = G > 0 && ++p.gn % (p.mait >= VITE ? 3 : 4) === 0, big = p.voies.bois >= 40 && ++p.bk % 5 === 0, slow = tempo(p.arbre), third = p.rune === "retour" && ++p.nth % 3 === 0, dmg = S.dmg * slow * (p.rune === "patience" && p.since >= 2 ? 3 : 1) * (p.rune === "marche" ? (S.move ? 1.15 : p.mv ? 0.6 : 1) : 1) * (third && !S.speed ? 2 : 1) * (big ? 3 : 1) * (p.vent ? 1.6 : 1) * (p.sil ? 1 + 0.8 * n(p, "lancee") * b(p, "lancee") : 1); p.vent = p.sil = false; if (move) st.ev.push({ k: "geste", i: p.i, x: p.x, y: p.y, s: S.sub }); p.since = 0; st.ev.push({ k: "tir", s: S.sub, x: p.x, y: p.y, i: p.i }); p.cd = (S.cd * slow) / (1 + 0.25 * n(p, "vitesse") * b(p, "vitesse")) / (fx(p) === "souple" ? 1.1 : 1) / (S.speed ? LOSS.double ** n(p, "double") : 1);
   if (p.echo) { p.echo = false; p.cd = 0.1; }
   const mates = targets(st).filter((q) => q !== p), shot = (a, v, o) => st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5, dmg: dmg * 0.5 * G, life: 0.8, bounce: 0, pass: 0, hit: [], boost: false, ret: false, ...o });
   if (p.voies.bois >= 15 && (p.ech = (p.ech ?? 0) + 1) % 4 === 0) for (let i = 0; i < 6; i++) shot(i * 1.047 + p.a, 330, { k: "arc", dmg: 9, life: 0.45, leaf: 1 });
@@ -502,7 +502,7 @@ function attack(st, p, S, foe) {
   }
   const heavy = move && S.sub === "arc" ? 2 * G : 1, extra = move && S.sub === "arbalete" ? { boom: 60, bG: G } : {};
   for (let i = 0; i < front + n(p, "dos"); i++) {
-    const back = i >= front, c = front, k = back ? 0 : i - (c - 1) / 2, a = a0 + (back ? Math.PI : 0), off = k * (S.r * 2 + 4);
+    const back = i >= front, c = front, k = back ? 0 : i - (c - 1) / 2, a = a0 + (back ? Math.PI : 0), off = k * Math.min(16, S.r * 2 + 4);
     st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x - Math.sin(a) * off, y: p.y + Math.cos(a) * off, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: heavy > 1 ? 9 : S.r, dmg: dmg * heavy * (back ? 0.75 * b(p, "dos") : i ? 0.75 * b(p, "double") : 1), life: Math.min(3, (S.range + 30) / S.speed), bounce: n(p, "rebond") + (S.bounce ?? 0), pass: third || heavy > 1 ? 99 : n(p, "perce"), hit: [], boost: false, ret: third, ...extra });
   }
 }
@@ -737,6 +737,8 @@ function fireStep(st) {
 function turn(s) { if (!s.ret) return false; Object.assign(s, { ret: false, back: true, life: 2.5, hit: [] }); return true; }
 /** L'encre s'étale : on y patauge. */
 function splash(st, s) { s.life = 0; st.pools.push({ x: s.x, y: s.y, r: 32, t: 5, a: s.k === "acide" ? 1 : 0 }); if (st.pools.length > 5) st.pools.shift(); st.ev.push({ k: "flaque", x: s.x, y: s.y, a: s.k === "acide" ? 1 : 0 }); }
+/** Ce qu'un tir garde de sa force après avoir traversé un monstre, après un rebond ; et la cadence qui reste par tir en plus. */
+export const LOSS = { pass: 0.67, bounce: 0.7, double: 0.85 };
 function shotStep(st, s) {
   s.life -= DT;
   const S = SUBS[s.k]; // rien pour les tirs des monstres
@@ -753,7 +755,7 @@ function shotStep(st, s) {
     if ((s.k === "encre" || s.k === "acide")) return splash(st, s);
     const w = s.by >= 0 && st.walls.find((o) => o.fente && nx > o.x - 7 && nx < o.x + o.w + 7 && ny > o.y - 7 && ny < o.y + o.h + 7); if (w) chip(st, w);
     if (s.bounce <= 0) { if (!turn(s)) { s.life = 0; } return; }
-    s.bounce--; s.hit = []; if (s.by >= 0 && !s.rz && n(st.players[s.by], "rebond")) { s.rz = 1; s.dmg *= b(st.players[s.by], "rebond"); }
+    s.bounce--; s.hit = []; if (s.by >= 0) s.dmg *= LOSS.bounce; if (s.by >= 0 && !s.rz && n(st.players[s.by], "rebond")) { s.rz = 1; s.dmg *= b(st.players[s.by], "rebond"); }
     if (hx || !hy) s.vx = -s.vx;
     if (hy || !hx) s.vy = -s.vy;
     return;
@@ -770,7 +772,7 @@ function shotStep(st, s) {
     const wide = s.boom; if (wide) { st.ev.push({ k: "boom", x: s.x, y: s.y, r: wide }); for (const o of st.foes) if (o !== f && reachable(o) && dist(o, s) < wide + o.r) hitFoe(st, p, o, s.dmg * 0.6 * (s.bG ?? 1), s.boost); }
     if (!S.pierce && s.pass-- <= 0) { s.life = 0; return; }
     if (n(p, "perce") && !s.pz) { s.pz = 1; s.dmg *= b(p, "perce"); }
-    s.hit.push(f.id);
+    s.dmg *= LOSS.pass; s.hit.push(f.id);
   }
 }
 

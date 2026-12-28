@@ -3,8 +3,8 @@
 
 /** max : exemplaires utiles dans une partie (3 par défaut). from : étape de l'histoire à partir de laquelle on peut la trouver. flat : elle n'a pas de niveau. */
 export const POWERS = {
-  double: { name: "Double attaque", desc: "Un tir de plus. À l'épée : +50 % de dégâts." },
-  rebond: { name: "Rebond", desc: "Tes tirs rebondissent sur les murs. À l'épée : portée +25 %." },
+  double: { name: "Double attaque", desc: "Un tir de plus, mais tu tires 15 % moins vite. À l'épée : +50 % de dégâts." },
+  rebond: { name: "Rebond", desc: "Tes tirs rebondissent sur les murs, en perdant 30 % de leur force. À l'épée : portée +25 %." },
   feu: { name: "Feu", desc: "Brûle les monstres pendant 3 secondes." },
   glace: { name: "Glace", desc: "Ralentit les monstres touchés." },
   vol: { name: "Vol de vie", desc: "Chaque monstre vaincu te rend de la vie." },
@@ -18,7 +18,7 @@ export const POWERS = {
   vent: { name: "Vent", desc: "Tes coups repoussent les monstres.", from: 14 },
   lumiere: { name: "Lumière", desc: "Un coup sur quatre éblouit le monstre et l'arrête un instant.", from: 14 },
   aimant: { name: "Aimant", desc: "Le butin vient de loin et l'expérience compte 20 % de plus." },
-  perce: { name: "Perce", desc: "Tes tirs traversent un monstre de plus. À l'épée : +15 % de dégâts." },
+  perce: { name: "Perce", desc: "Tes tirs traversent un monstre de plus, en perdant un tiers de leur force. À l'épée : +15 % de dégâts." },
   dos: { name: "Dans le dos", desc: "Tu tires aussi derrière toi. À l'épée : tu frappes tout autour.", max: 1 },
   second: { name: "Second souffle", desc: "Une fois, tu te relèves au lieu de tomber.", max: 1 },
   rage: { name: "Rage", desc: "Plus tu es blessé, plus tu frappes fort." },
