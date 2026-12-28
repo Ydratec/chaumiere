@@ -8,7 +8,7 @@ import { branch, SUBS } from "../../public/donjon/branches.js";
 export function bot(st, i) {
   const p = st.players[i], S = branch(p.stick);
   const mate = st.players.find((q) => q.i !== i && q.down && !q.gone);
-  if (st.phase === "exit") { const F = !st.next && st.fork?.filter((o) => o.on), to = F?.[(st.room >> 1) % F.length]; const c = st.trou ? path(st, p, st.trou) : to && !(st.autel && !st.autel.used) ? path(st, p, to) : st.autel && !st.autel.used ? path(st, p, st.autel) : p.y < 24 ? { x: W / 2, y: p.y - 40 } : path(st, p, { x: W / 2, y: 20 }), l = Math.hypot(c.x - p.x, c.y - p.y) || 1; return { x: (c.x - p.x) / l, y: (c.y - p.y) / l }; }
+  if (st.phase === "exit") { const c = st.trou ? path(st, p, st.trou) : st.kind === "cache" && !st.autel.used ? path(st, p, st.autel) : p.y < 24 ? { x: W / 2, y: p.y - 40 } : path(st, p, { x: W / 2, y: 20 }), l = Math.hypot(c.x - p.x, c.y - p.y) || 1; return { x: (c.x - p.x) / l, y: (c.y - p.y) / l }; }
   const foes = st.foes.filter(reachable);
   let x = 0, y = 0, danger = false;
   const push = (o, w) => { const d = Math.hypot(p.x - o.x, p.y - o.y) || 1; x += ((p.x - o.x) / d) * w; y += ((p.y - o.y) / d) * w; };

@@ -1,6 +1,6 @@
 // Affichage, commandes et réseau. Les règles : sim.js. Le paysage et les particules : decor.js. Les mondes et créatures : mondes.js. Le héros : hero.js.
-import { typeOf, AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, shut, climb, crans, create, dashWait, DT, FLAT, FOES, thorn, geyserOn, grow, H, NEXT, isPet, LEVELS, moveHero, PET_POWERS, PETS, pick, plan, ranger, need, stage, step, STORY, PACTES, might, sturdy, RIVAL, treeCost, W, WORLDS } from "./sim.js";
-import { boost, booster, CADEAUX, DECK, deckOf, elementOf, ELEMENTS, FUSIONS, isCard, kindOf, LEAST, levelsOf, most, OUVRE, POWERS, RONCE, tally, TYPES, upgrade } from "./cartes.js";
+import { typeOf, AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, climb, crans, create, dashWait, DT, FLAT, FOES, thorn, geyserOn, grow, H, NEXT, LEVELS, moveHero, pick, plan, ranger, need, stage, step, STORY, PACTES, might, sturdy, RIVAL, treeCost, W, WORLDS } from "./sim.js";
+import { boost, booster, doree, doreesOf, CADEAUX, DECK, deckOf, elementOf, ELEMENTS, FUSIONS, isCard, kindOf, LEAST, levelsOf, most, OUVRE, POWERS, RONCE, tally, TYPES, upgrade } from "./cartes.js";
 import { awake, BONUS, branch, drop, FAMILIES, find, forge, graft, raised, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
 import { GESTE, GESTES, gesture as punch, late, LATE, lesson, mastery, spentOn, STYLE, STYLES, VOIES, voiesOf, VITE } from "./voies.js";
 import { drawAnimal } from "./animaux.js";
@@ -16,7 +16,7 @@ import { field, lair, rack, scene, stop } from "./tableaux.js";
 import { sign } from "./lettres.js";
 import { lit, tidy } from "./lumiere.js";
 import { drawFoe } from "./betes.js";
-import { BEASTS, drawAltar, drawBet, drawBlock, drawCrack, drawFind, drawFire, drawHole, drawGate, drawSign, drawStall, drawLitter, drawPot, SCENES } from "./mondes.js";
+import { BEASTS, drawAltar, drawBlock, drawCrack, drawFind, drawFire, drawHole, drawGate, drawLitter, drawPot, SCENES } from "./mondes.js";
 
 const $ = (id) => document.getElementById(id), R = Math.random;
 let bare = null, dive = 0, aim = null, finger = null; // bare : la branche qu'on casse ; dive : où en est la plongée de la caméra (0 à 1)
@@ -52,14 +52,14 @@ const learned = { ...load("maitrise", {}) }, duels = { g: 0, p: 0, ...load("riva
 const HUE = { racines: ["#3b8763", "#74bd8a"], bois: ["#c4502f", "#ea8d47"], feuilles: ["#2b9c94", "#8adbc0"] }, leafOf = (v) => { const [a, b] = Object.entries(v ?? {}).sort((x, y) => y[1] - x[1]); return a && a[1] >= 8 && a[1] > b[1] ? HUE[a[0]] : undefined; };
 // Les cartes. `cards` : { carte: [niveau, exemplaires en trop] } ; `deck` : celles qu'on emporte ; `offers` : les tirages gagnés, pas encore choisis ([carte, carte, carte, exemplaires] ; 0 exemplaire : un cadeau du début, les trois se gardent).
 const cards = Object.fromEntries(Object.entries(load("cartes", {})).filter(([k, v]) => isCard(k) && Array.isArray(v)).map(([k, v]) => [k, [whole(v[0], 0, 999), whole(v[1], 0, 9999)]]));
-let offers = load("tirages", []).filter((o) => Array.isArray(o) && o.length === 4 && o.slice(0, 3).every(isCard)); const open_ = (k) => far >= OUVRE[k];
+let offers = load("tirages", []).filter((o) => Array.isArray(o) && o.length >= 4 && o.slice(0, 3).every(isCard)), gold = doreesOf(load("dorees", [])); const open_ = (k) => far >= OUVRE[k];
 for (const l in CADEAUX) if (l < far) for (const k of CADEAUX[l]) if (!offers.some((o) => !o[3] && o.includes(k))) cards[k] ??= [0, 0]; // une vieille partie, ou un cadeau perdu
 let deck = deckOf(load("deck", [])).filter((k) => cards[k]); const fill = () => { for (const k of Object.keys(cards)) if (deck.length < DECK && !deck.includes(k)) deck.push(k); }; if (deck.length < LEAST) fill();
-const keepCards = () => { save("cartes", cards); save("deck", deck); save("tirages", offers); }, levels = () => levelsOf(Object.fromEntries(Object.entries(cards).map(([k, [l]]) => [k, l]))), ripe = (k) => !POWERS[k].flat && cards[k]?.[1] >= upgrade(cards[k][0]);
+const keepCards = () => { save("cartes", cards); save("dorees", gold); save("deck", deck); save("tirages", offers); }, levels = () => levelsOf(Object.fromEntries(Object.entries(cards).map(([k, [l]]) => [k, l]))), ripe = (k) => !POWERS[k].flat && cards[k]?.[1] >= upgrade(cards[k][0]);
 /** Les paquets gagnés. first : l'étape qu'on vient de passer pour la première fois ; certaines offrent leurs cartes (CADEAUX), et rien d'autre avant que le deck s'ouvre. */
-const promise = (many, first = 0) => { if (CADEAUX[first]) offers.push([...CADEAUX[first], 0]); if (CADEAUX[first] || !open_("deck")) return keepCards(); const worth = 1 + Math.floor((far - 1) / 40); while (many-- > 0 && offers.length < 9) offers.push([...booster(far, Object.keys(cards)), worth]); keepCards(); };
+const promise = (many, first = 0) => { if (CADEAUX[first]) offers.push([...CADEAUX[first], 0]); if (CADEAUX[first] || !open_("deck")) return keepCards(); const worth = 1 + Math.floor((far - 1) / 40); while (many-- > 0 && offers.length < 9) { const l = booster(far, Object.keys(cards)), or = doree(l, gold); offers.push([...l.filter((k) => k !== or), ...(or ? [or] : []), worth, or]); } keepCards(); };
 /** Tout ce que mon héros apporte dans une partie. */
-const mine_ = () => ({ stick, pet, color, arbre: tree, charmes: worn, rune: runeOf(stick), voies, graines, mait: skill(branch(stick).sub)[0], duel: duels.g, deck, cartes: levels() });
+const mine_ = () => ({ stick, pet, color, arbre: tree, charmes: worn, rune: runeOf(stick), voies, graines, mait: skill(branch(stick).sub)[0], duel: duels.g, deck, cartes: levels(), or: gold });
 const go = (s) => { tour = Math.floor((s - 1) / TOUR); world = STORY[Math.floor((s - 1) / LEVELS) % STORY.length]; level = ((s - 1) % LEVELS) + 1; };
 go(far);
 const TALES = {
@@ -83,7 +83,7 @@ const weight = () => worn.reduce((a, k) => a + CHARMES[k].cost, 0);
 // Les runes : gagnées sur les chefs (donc déduites de l'étape), et celle que porte chaque arme.
 const ownsRune = (k) => far > RUNES[k].at, runes = load("runes", {}), runeOf = (id) => (isRune(runes[id]) && ownsRune(runes[id]) ? runes[id] : "");
 let seenRunes = load("runesvues", []); const freshRunes = () => Object.keys(RUNES).filter((k) => ownsRune(k) && !seenRunes.includes(k));
-let pet = isPet(query.get("sp")) ? query.get("sp") : isPet(load("animal")) ? load("animal") : "cat";
+const pet = null; // les animaux sont au repos : leurs pouvoirs (sim.js) et leurs dessins (animaux.js) attendent qu'on leur redonne une place
 const color = Math.max(0, Math.min(7, Number(query.get("co")) || 0));
 let st = null, me = 0, paused = false, net = null; // net : { ws, code, token, snaps, x, y, hist, n } quand on joue à deux
 keep();
@@ -159,10 +159,10 @@ function vignette() {
   const c = el("canvas"), g = c.getContext("2d"), first = stage(STORY[0], 1, tour), at = stage(world, level, tour), [x, y] = spotOf(at - first), n = STORY.length - 1 - STORY.indexOf(world), L = land(world, level - 1 + (far > at ? 1 : 0)); c.width = 372; c.height = 528; const z = 372 / 215, X = Math.max(0, Math.min(175, x - 107)), Y = Math.max(n * MAPH, Math.min(n * MAPH + MAPH - 306, y - 125));
   g.scale(z, z); g.translate(-X, -Y); g.drawImage(L, 0, (n + 1) * MAPH - (L.height * 390) / L.width, 390, (L.height * 390) / L.width); live(g, Y, Y + 306, { t: 1, tour, far, first, at, hero: standing(false) }); dress(world); return c;
 }
-/** Le héros et son animal, debout sur la carte ou en chemin. `way_` : la direction, s'il marche. */
+/** Le héros, debout sur la carte ou en chemin. `way_` : la direction, s'il marche. */
 const standing = (way_, now = 0) => (g, x, y) => {
   const t = now / 1000, side = way_ ? -Math.sign(way_[0] || 1) : x > 195 ? -1 : 1, off = plan(world, level, tour).boss && !way_ && stage(world, level, tour) >= far ? 46 : 0; setMood(SCENES[world].ink); // devant un gardien, il attend à côté
-  g.save(); g.translate(x + side * (off + 26), y + 9 + (off ? 6 : 0)); g.scale(0.8 * -side, 0.8); drawAnimal(g, pet, color, { t, run: way_ ? 1 : 0, ph: now / 60 }); g.restore();
+  g.save(); g.translate(x + side * (off + 26), y + 9 + (off ? 6 : 0)); g.scale(0.8 * -side, 0.8); if (pet) drawAnimal(g, pet, color, { t, run: way_ ? 1 : 0, ph: now / 60 }); g.restore();
   g.save(); g.translate(x + side * off, y + (off ? 10 : 2)); g.scale(0.92, 0.92); drawHero(g, { a: way_ ? Math.atan2(way_[1], way_[0]) : Math.PI / 2, t, walk: way_ ? 1 : 0, ph: now / 75, sx: 0, sy: 0, stick, robe: 0, leaf: leafOf(voies), level: tree, leaves: Array(leafCount(tree)).fill(1), hurt: 0 }); g.restore();
 };
 /** La carte bouge : une seule toile, un peu plus haute que l'écran, qui suit le défilement. */
@@ -206,7 +206,7 @@ function herald(then = () => {}) {
   const [fam_, name, text, art, go_, logo] = NEUF[k], next = () => herald(then), close = zoom(card({ fam: fam_, name, text, art, logo: logo ? icon(logo) : null, tag: "Nouveau" }), [go_ && act("Aller voir", "fort", () => { $("fiche").hidden = true; if (st) menu(false); go_(); }), act("Continuer", go_ ? "" : "fort", () => close())], next);
 }
 /** La prochaine chose à découvrir, pour l'écran de victoire. */
-const BIENTOT = { heros: ["o-tas", "Ton héros"], chemins: ["inconnu", "Des chemins à choisir"], deck: ["o-deck", "Composer ton deck"], elements: ["prisme", "Les éléments"], reliques: ["r-miroir", "Les reliques"], charmes: ["coeur", "Les charmes"], forge: ["feu", "La forge"], runes: ["echo", "Les runes"], abime: ["o-menu", "L'Abîme"] };
+const BIENTOT = { heros: ["o-tas", "Ton héros"], chemins: ["inconnu", "Marchand et rencontres"], deck: ["o-deck", "Composer ton deck"], elements: ["prisme", "Les éléments"], reliques: ["r-miroir", "Les reliques"], charmes: ["coeur", "Les charmes"], forge: ["feu", "La forge"], runes: ["echo", "Les runes"], abime: ["o-menu", "L'Abîme"] };
 let mode = 0; // la carte de devant sur l'accueil
 /** Un seul nombre pour comparer deux branches : dégâts par seconde, et 15 % par niveau de pouvoir. */
 const force = (id) => { const b = branch(id); return Math.round((b.dmg / b.cd) * (1 + 0.15 * Object.values(awake(id, tree)).reduce((a, n) => a + n, 0))); };
@@ -233,7 +233,7 @@ const order = Object.keys(SUBS), ranked = (l) => l.sort((a, b) => branch(b).rare
 const ready = () => bundle.some((o) => graft(bundle, o, Object.values(held)));
 /** L'écran du héros : lui en grand, son compagnon, ses trois armes, et les branches de l'arme choisie. */
 function showHero() {
-  panel("tas"); describe($("tasdesc"), stick); $("petlogo").replaceChildren(icon(PETS[pet][1])); $("tascarte").replaceChildren(tilt(armCard(stick), () => showArms(fam)));
+  panel("tas"); describe($("tasdesc"), stick); $("tascarte").replaceChildren(tilt(armCard(stick), () => showArms(fam)));
   $("greffer").hidden = !open_("forge"); $("graver").hidden = !open_("runes"); $("greffer").onclick = () => showForge(stick); badge($("greffer"), ready() ? "!" : 0);
   badge($("changer"), news.length + raws.length); badge($("graver"), freshRunes().length); badge($("arbre"), spare());
 }
@@ -244,12 +244,12 @@ let shelf = fam;
 function showArms(look = shelf) {
   shelf = look; panel("armes");
   $("bois").replaceChildren(...Object.entries(FAMILIES).map(([f, label]) => { const b = el("button", "", label); b.setAttribute("aria-pressed", f === shelf); badge(b, news.filter((o) => branch(o).fam === f).length); b.onclick = () => { showArms(f); $("armes").scrollTop = 0; }; return b; }));
-  $("tasliste").replaceChildren(...ranked(bundle.filter((o) => branch(o).fam === shelf)).map((id) => { const b = armCard(id, { key: `arme${id}`, tag: id === stick ? "En main" : news.includes(id) ? "Nouvelle" : "", cls: id === stick ? "choisie" : "" }); b.onclick = () => openArm(id); return b; }));
+  $("tasliste").replaceChildren(...ranked(bundle.filter((o) => branch(o).fam === shelf)).map((id) => { const b = armCard(id, { key: `arme${id}`, tag: id === stick ? "Équipée" : news.includes(id) ? "Nouvelle" : "", cls: id === stick ? "choisie" : "" }); b.onclick = () => openArm(id); return b; }));
   $("atelier").hidden = !raws.length; $("atelier").textContent = raws.length > 1 ? `Casser une branche (${raws.length})` : "Casser une branche";
 }
 function openArm(id) {
   news = news.filter((o) => o !== id); keep(); const text = el("p", "fiche"); describe(text, id);
-  const close = zoom(armCard(id), [text, id === stick ? null : act("Prendre en main", "fort", () => { take(id); close(); }), branch(id).rare < 4 && open_("forge") && act("Améliorer à la forge", "", () => showForge(id))], () => showArms());
+  const close = zoom(armCard(id), [text, id === stick ? null : act("Équiper", "fort", () => { take(id); close(); }), branch(id).rare < 4 && open_("forge") && act("Améliorer à la forge", "", () => showForge(id))], () => showArms());
 }
 $("changer").onclick = () => showArms(news.length ? branch(news.at(-1)).fam : fam);
 /** La forge : une arme sur l'enclume, deux branches de même rareté au feu. On voit ce que ça donnera avant de frapper. */
@@ -265,9 +265,9 @@ function showForge(first) {
     $("forger").disabled = !ok; $("forger").onclick = strike;
     const y = $("forgeliste").scrollTop, list = ranked(bundle.filter((o) => branch(o).rare < 4));
     $("forgeliste").replaceChildren(...list.map((id) => {
-      const on = id === main || gifts.includes(id), mine = hands().includes(id), b = tile(id, 62, on); if (mine) { const m = document.createElement("i"); m.textContent = "en main"; b.append(m); }
+      const on = id === main || gifts.includes(id), mine = hands().includes(id), b = tile(id, 62, on); if (mine) { const m = document.createElement("i"); m.textContent = "équipée"; b.append(m); }
       if (main && rare < 4 && !on && (branch(id).rare !== rare || mine || !left)) b.classList.add("non");
-      b.onclick = () => { if (busy) return; if (id === main) { main = null; gifts = []; } else if (gifts.includes(id)) gifts = gifts.filter((o) => o !== id); else if (!main || rare > 3) { main = id; gifts = []; } else if (mine) return note("Tu la tiens en main : elle ne peut pas brûler.", 2200); else if (branch(id).rare !== rare) return note(`Il faut la même rareté : ${RARITY[rare].toLowerCase()}.`, 2200); else if (left) gifts.push(id); else return note("Le feu est plein. Touche une branche posée pour la retirer.", 2400); show(); }; return b;
+      b.onclick = () => { if (busy) return; if (id === main) { main = null; gifts = []; } else if (gifts.includes(id)) gifts = gifts.filter((o) => o !== id); else if (!main || rare > 3) { main = id; gifts = []; } else if (mine) return note("Elle est équipée : elle ne peut pas brûler.", 2200); else if (branch(id).rare !== rare) return note(`Il faut la même rareté : ${RARITY[rare].toLowerCase()}.`, 2200); else if (left) gifts.push(id); else return note("Le feu est plein. Touche une branche posée pour la retirer.", 2400); show(); }; return b;
     })); $("forgeliste").scrollTop = y;
   }
   function strike() {
@@ -313,7 +313,7 @@ const HOW = { etape: (v) => `Termine le niveau ${((v - 1) % LEVELS) + 1} : ${WOR
 const rows = (d) => d.split(" À l'épée : "), told_ = (k) => { const [a, b] = rows((POWERS[k] ?? RONCE[k]).desc); return b && !branch(stick).speed ? cap(b) : a; }; // le texte qui vaut pour l'arme en main
 const cap = (t) => t.replace(/^./, (c) => c.toUpperCase()), fits = (F, l) => F.of.every((o) => l.includes(o));
 /** La carte d'un bonus. big : ses deux plans, pour l'incliner ; sinon la petite, aplatie. l : son niveau (0 = le premier). */
-const face = (k, { big = false, l = cards[k]?.[0] ?? 0, ...o } = {}) => card({ fam: kindOf(k), name: (POWERS[k] ?? RONCE[k]).name, rank: POWERS[k] && !POWERS[k].flat ? l + 1 : "", art: () => scene(k), key: big ? "" : k, ...o, cls: `${finish(l)} ${o.cls ?? ""}` });
+const face = (k, { big = false, l = cards[k]?.[0] ?? 0, or = gold.includes(k), ...o } = {}) => card({ fam: kindOf(k), name: (POWERS[k] ?? RONCE[k]).name, rank: POWERS[k] && !POWERS[k].flat ? l + 1 : "", art: () => scene(k), key: big ? "" : k, ...o, cls: `${or ? "doree" : finish(l)} ${o.cls ?? ""}` });
 /** Ce que craint un monde, et si le deck a de quoi. */
 const fear = (w) => { const t = TYPES[WORLDS[w].type], E = ELEMENTS[t.craint], have = deck.some((k) => E.of.includes(k)), e = line(t.craint, `${WORLDS[w].name} craint ${E.le}`, have ? "Ton deck a ce qu'il faut" : "Rien dans ton deck pour en profiter"); if (!have) e.classList.add("dort"); return e; };
 /** Contre qui une carte d'élément est bonne, ou mauvaise. */
@@ -331,19 +331,29 @@ function showCard(k, up = false) {
   const P = POWERS[k], [l, spare_] = cards[k], n = deck.filter((o) => o === k).length, cost = upgrade(l), big = face(k, { big: true, text: rows(P.desc).map((t, i) => (i ? el("em", "", `Avec une lame : ${t}`) : t)) }), full = n < most(k) && deck.length >= DECK, few = n && deck.length <= LEAST;
   const again = (up_) => { keepCards(); showCard(k, up_); }, bar = el("i"); bar.style.width = `${Math.min(1, spare_ / cost) * 100}%`; const less = act("−", "rond", () => { deck.splice(deck.indexOf(k), 1); again(); }, !n || few), more = act("+", "rond", () => { deck.push(k); again(); }, n >= most(k) || full); less.setAttribute("aria-label", "Retirer du deck"); more.setAttribute("aria-label", "Ajouter au deck");
   zoom(big, [
-    versus(k), ...Object.entries(FUSIONS).filter(([, F]) => F.of.includes(k)).map(([q, F]) => { const o = F.of.find((x) => x !== k), e = line(q, `Avec ${cards[o] ? POWERS[o].name : "une carte à découvrir"} : ${F.name}`, F.desc); if (!deck.includes(o)) e.classList.add("dort"); return e; }),
+    gold.includes(k) ? el("p", "centre", el("b", "", "Version dorée : moitié plus forte")) : null, versus(k), ...Object.entries(FUSIONS).filter(([, F]) => F.of.includes(k)).map(([q, F]) => { const o = F.of.find((x) => x !== k), e = line(q, `Avec ${cards[o] ? POWERS[o].name : "une carte à découvrir"} : ${F.name}`, F.desc); if (!deck.includes(o)) e.classList.add("dort"); return e; }),
     el("div", "compte", less, el("p", "", el("b", "", `${n} dans ton deck`), few ? `${LEAST} cartes au moins` : full ? "Ton deck est plein" : `${most(k)} au plus`), more),
-    P.flat ? null : el("div", "monte", el("div", "", el("b", "", l ? `Effet +${Math.round((boost(k, l) - 1) * 100)} %` : "Premier niveau"), el("span", "jauge", bar), `${spare_} copie${spare_ > 1 ? "s" : ""} sur ${cost}`), act("Améliorer", ripe(k) ? "fort" : "", () => { cards[k] = [l + 1, spare_ - cost]; play("niveau"); again(true); }, !ripe(k)))], showDeck);
+    P.flat ? null : el("div", "monte", el("div", "", el("b", "", l || gold.includes(k) ? `Effet +${Math.round((boost(k, l, gold.includes(k)) - 1) * 100)} %` : "Premier niveau"), el("span", "jauge", bar), `${spare_} copie${spare_ > 1 ? "s" : ""} sur ${cost}`), act("Améliorer", ripe(k) ? "fort" : "", () => { cards[k] = [l + 1, spare_ - cost]; play("niveau"); again(true); }, !ripe(k)))], showDeck);
   if (up && !CALM) burst(big);
 }
-/** Le paquet gagné : on le déchire, trois cartes se retournent, on en garde une. */
+/** Le paquet gagné, comme dans l'app : on le déchire, on découvre les cartes une par une, puis on en garde une seule. */
 function showPack(after) {
-  panel("tirage"); const o = offers[0]; if (!o) return after(); const n = o[3], table = $("tirage"); $("tiragetitre").textContent = offers.length > 1 ? `${offers.length} paquets` : "Un paquet"; const gift = !n; if (gift) $("tiragetitre").textContent = deck.length ? "Trois cartes de plus" : "Tes premières cartes"; $("tiragemot").textContent = "Déchire-le, ou touche-le"; $("tiragefin").textContent = "Plus tard"; $("tiragefin").hidden = gift; $("tiragefin").onclick = after;
-  const deal_ = () => { $("tiragefin").hidden = true; setTimeout(() => { if (table.hidden) return; $("tiragetitre").textContent = gift ? "Elles sont à toi" : "Garde une carte"; $("tiragemot").textContent = gift && !deck.length ? "En jeu, ramasse les lueurs vertes. Quand la barre verte est pleine, tu prends une carte" : "";
-    const l = o.slice(0, 3).map((k, i) => { const have = cards[k], e = face(k, { big: true, text: told_(k), tag: gift ? "" : have ? `+${n} copie${n > 1 ? "s" : ""}` : "Nouvelle" }); e.style.setProperty("--i", i); return e; });
-    $("table").className = "main trois"; $("table").replaceChildren(...l); const all = () => { for (const k of o.slice(0, 3)) cards[k] ??= [0, 0]; fill(); offers.shift(); keepCards(); offers.length ? showPack(after) : after(); }; if (gift) { $("tiragefin").textContent = "Les prendre"; $("tiragefin").hidden = false; $("tiragefin").onclick = () => l[0].click(); }
-    deal(l, (i) => { if (gift) return all(); const k = o[i], have = cards[k]; cards[k] = have ? [have[0], have[1] + n] : [0, n - 1]; offers.shift(); keepCards(); offers.length ? showPack(after) : after(k); }, undefined, gift); }, CALM ? 0 : 750); };
-  $("table").className = ""; $("table").replaceChildren(pack(() => scene("duo"), () => { play("bonus"); deal_(); }));
+  panel("tirage"); const o = offers[0]; if (!o) return after(); const n = o[3], or = o[4] ?? "", l = o.slice(0, 3), gift = !n, table = $("table"), end = $("tiragefin"), say_ = (a, b = "") => { $("tiragetitre").textContent = a; $("tiragemot").textContent = b; };
+  const done = (k) => { offers.shift(); keepCards(); offers.length ? showPack(after) : after(k); }, all = () => { for (const k of l) cards[k] ??= [0, 0]; fill(); done(); };
+  const take_ = (k) => { const have = cards[k]; cards[k] = have ? [have[0], have[1] + n] : [0, n - 1]; if (k === or) gold.push(k); done(k); };
+  const one = (k, i) => { const e = face(k, { big: true, or: k === or, text: told_(k), tag: k === or ? "Dorée" : gift ? "" : cards[k] ? `+${n} copie${n > 1 ? "s" : ""}` : "Nouvelle" }); e.style.setProperty("--i", i); return e; };
+  const choose = () => {
+    if ($("tirage").hidden) return; say_(gift ? "Elles sont à toi" : "Garde une carte", gift && !deck.length ? "En jeu, ramasse les lueurs vertes. Quand la barre verte est pleine, tu prends une carte" : "");
+    const f = l.map(one); table.className = "main trois"; table.replaceChildren(...f); if (gift) { end.textContent = "Les prendre"; end.hidden = false; end.onclick = () => f[0].click(); } deal(f, (i) => (gift ? all() : take_(l[i])), undefined, gift);
+  };
+  const reveal = () => { // la pile : celle du dessus part d'un toucher ou d'un glissé
+    if ($("tirage").hidden) return; let i = 0; const f = l.map(one); table.className = "pile"; table.replaceChildren(...f);
+    const top = () => { say_(l[i] === or ? "Une carte dorée !" : `${i + 1} sur 3`, l[i] === or ? "Moitié plus forte, pour toujours" : "Touche-la pour voir la suivante"); f.forEach((e, q) => { e.style.zIndex = 9 - q; e.style.setProperty("--d", Math.max(0, q - i)); e.inert = q !== i; e.classList.toggle("dessous", q > i); }); if (l[i] === or) { play("niveau"); navigator.vibrate?.([40, 60, 90]); if (!CALM) burst(f[i]); } else play("touche"); };
+    const next = (way_ = -1) => { const e = f[i]; if (e.classList.contains("partie")) return; e.style.setProperty("--w", way_); e.classList.add("partie"); if (++i < f.length) top(); else setTimeout(choose, CALM ? 0 : 320); };
+    f.forEach((e) => { tilt(e, () => next()); const { onpointerup: up, onpointerdown: down } = e; let x = 0; e.onpointerdown = (q) => { x = q.clientX; down(q); }; e.onpointerup = (q) => { const d = q.clientX - x; up(q); if (Math.abs(d) > 50) next(Math.sign(d)); }; }); top();
+  };
+  say_(gift ? (deck.length ? "Trois cartes de plus" : "Tes premières cartes") : offers.length > 1 ? `${offers.length} paquets` : "Un paquet", "Déchire-le, ou touche-le"); end.textContent = "Plus tard"; end.hidden = gift; end.onclick = after;
+  table.className = ""; table.replaceChildren(pack(() => scene("duo"), () => { play("bonus"); end.hidden = true; setTimeout(reveal, CALM ? 0 : 750); }));
 }
 /** Distribue des cartes face cachée, qui se retournent ; celle qu'on touche est jouée, les autres tombent. */
 function deal(l, take_, lively_ = () => true, every = false) {
@@ -352,13 +362,13 @@ function deal(l, take_, lively_ = () => true, every = false) {
 function showCharms() {
   panel("charmes"); const all = crans(tree), mine = owned(), fresh_ = mine.filter((k) => !seenCharms.includes(k)); $("titre").textContent = "Charmes";
   $("crans").replaceChildren(...Array.from({ length: all }, (_, i) => el("i", `cran ${i < weight() ? "pris" : ""}`)), el("span", "", all - weight() ? `${all - weight()} cran${all - weight() > 1 ? "s" : ""} libre${all - weight() > 1 ? "s" : ""}` : "Plus de cran libre"));
-  $("charmeliste").replaceChildren(...Object.keys(CHARMES).map((k) => { const has_ = mine.includes(k), e = charmCard(k, has_, { key: `charme${k}${has_}`, tag: worn.includes(k) ? "Porté" : fresh_.includes(k) ? "Nouveau" : "", cls: worn.includes(k) ? "choisie" : has_ ? "" : "close" }); e.onclick = () => openCharm(k); return e; }));
+  $("charmeliste").replaceChildren(...Object.keys(CHARMES).map((k) => { const has_ = mine.includes(k), e = charmCard(k, has_, { key: `charme${k}${has_}`, tag: worn.includes(k) ? "Équipé" : fresh_.includes(k) ? "Nouveau" : "", cls: worn.includes(k) ? "choisie" : has_ ? "" : "close" }); e.onclick = () => openCharm(k); return e; }));
   seenCharms = mine; save("charmesvus", mine);
 }
 const charmCard = (k, has_, o = {}) => card({ fam: "objet", name: has_ ? CHARMES[k].name : "?", rank: CHARMES[k].cost, logo: icon(k), art: () => [field(has_ ? 4 : 5, 50, has_ ? 0.05 : 0.6)], ...o });
 function openCharm(k) {
   const c = CHARMES[k], own = owned().includes(k), on = worn.includes(k), room_ = crans(tree) - weight();
-  const close = zoom(charmCard(k, own, { text: own ? c.desc : `${HOW[c.gain[0]](c.gain[1])}.`, cls: own ? "" : "close" }), [own && el("p", "", `Il prend ${c.cost} cran${c.cost > 1 ? "s" : ""}${on ? "" : room_ < c.cost ? ` et il t'en reste ${room_}. Retire un autre charme, ou fais grandir ton arbre` : ` sur les ${room_} qui te restent`}.`), own && act(on ? "Retirer" : "Porter", on ? "" : "fort", () => { worn = on ? worn.filter((q) => q !== k) : [...worn, k]; save("portes", worn); close(); }, !on && room_ < c.cost)], showCharms);
+  const close = zoom(charmCard(k, own, { text: own ? c.desc : `${HOW[c.gain[0]](c.gain[1])}.`, cls: own ? "" : "close" }), [own && el("p", "", `Il prend ${c.cost} cran${c.cost > 1 ? "s" : ""}${on ? "" : room_ < c.cost ? ` et il t'en reste ${room_}. Retire un autre charme, ou fais grandir ton arbre` : ` sur les ${room_} qui te restent`}.`), own && act(on ? "Retirer" : "Équiper", on ? "" : "fort", () => { worn = on ? worn.filter((q) => q !== k) : [...worn, k]; save("portes", worn); close(); }, !on && room_ < c.cost)], showCharms);
 }
 /** Graver une rune sur l'arme en main. */
 const runeText = (k) => { const [far_, near] = RUNES[k].desc.split(" À l'épée : "); return near && !branch(stick).speed ? near.replace(/^./, (c) => c.toUpperCase()) : far_; };
@@ -376,6 +386,7 @@ $("graver").onclick = showRunes;
 // ---------- défi du jour ----------
 // Dans l'app (?salle=), le serveur donne la graine, retient l'essai et tient le classement de la salle. Ailleurs, on joue pour soi.
 const salle = /^[0-9a-f-]{36}$/i.test(query.get("salle") ?? "") ? query.get("salle") : "", today = () => new Date().toLocaleDateString("sv");
+if (salle) { $("sortie").hidden = false; $("sortie").onclick = () => (top.location.href = `/r/${salle}/games`); }
 async function ask(body) {
   if (salle) { const r = await fetch(`/api/sylve/${salle}`, body ? { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) } : {}); const o = await r.json().catch(() => ({})); if (!r.ok) throw new Error(o.error ?? "Le défi ne répond pas. Réessaie."); return o; }
   const day = today(), seed = Number(day.replaceAll("-", "")); let mine = load("defi", null); if (mine?.day !== day) mine = null;
@@ -425,8 +436,31 @@ const find_ = (k) => bundle.find((b) => branch(b).sub === k) ?? `${k}-7.0`;
 $("pagearmes").onclick = () => { records = false; arms = true; showBook(); }; $("pagebetes").onclick = () => { records = arms = false; showBook(); }; $("pagerecords").onclick = () => { arms = false; records = true; showBook(); };
 for (const b of $("onglets").children) b.prepend(icon(`o-${b.dataset.page}`));
 for (const b of $("onglets").children) b.onclick = () => ({ menu, tas: showHero, deck: showDeck, charmes: showCharms, carnet: showBook })[b.dataset.page]();
-function swap(d) { const l = Object.keys(PETS); pet = l[(l.indexOf(pet) + d + l.length) % l.length]; save("animal", pet); showHero(); note(`${PETS[pet][0]} : ${PET_POWERS[PETS[pet][1]].desc.replace(/^./, (c) => c.toLowerCase()).replace(/\.$/, "")}`, 2200); }
-$("petavant").onclick = () => swap(-1); $("petapres").onclick = () => swap(1); $("planretour").onclick = menu; $("planjouer").onclick = () => solo(); $("planadeux").onclick = () => panel("deux");
+/** Glisser à gauche ou à droite passe au sous-onglet d'à côté, sinon à l'onglet d'à côté ; dans une page sans onglet, vers la droite, on revient. */
+const here_ = () => (st || !$("fiche").hidden ? "" : $("menu").hidden ? [...document.querySelectorAll(".voile")].find((s) => !s.hidden && s.id in PAGES)?.id ?? "" : "menu"), ON = "[aria-current=page],[aria-pressed=true]";
+const sheets = (bar_ = "") => (bar_ === "pages" ? [$("betes"), $("records")] : bar_ === "bois" ? [$("tasliste")] : here_() === "menu" ? [$("feuille")] : [...($(here_())?.children ?? [])]);
+function beside(d) {
+  const id = here_(), near_ = (bar_) => { const l = [...$(bar_).children].filter((b) => !b.hidden); return l[l.findIndex((b) => b.matches(ON)) + d]; }, sub = { carnet: "pages", armes: "bois" }[id], a = sub && near_(sub); if (a) return [a, sub];
+  if (document.querySelector(`#onglets [data-page="${id}"]`)) return [near_("onglets"), ""]; return [d < 0 && (id === "plan" ? $("planretour") : !$("retour").hidden && $("retour")), ""];
+}
+const across = (e) => { for (; e && e !== document.body; e = e.parentElement) if (e.id === "anneau" || e.id === "taplan" || e.tagName === "INPUT" || e.scrollWidth > e.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(e).overflowX) && !e.matches(".voile")) return true; return false; };
+let drag = null, slid = 0; const pull = (x, l) => l.forEach((e) => (e.style.translate = x ? `${x}px` : ""));
+addEventListener("pointerdown", (e) => { drag = here_() && e.isPrimary && !across(e.target) ? { x: e.clientX, y: e.clientY, t: e.timeStamp, on: false, l: [] } : null; }, true);
+addEventListener("pointermove", (e) => {
+  if (!drag || !e.isPrimary) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (!drag.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) drag = null; else if (Math.abs(dx) > 12) drag.on = true; if (!drag?.on) return; }
+  const [to, bar_] = beside(dx < 0 ? 1 : -1), l = sheets(to ? bar_ : ""); if (l[0] !== drag.l[0]) pull(0, drag.l); drag.l = l; pull(dx * (to ? 0.8 : 0.18), l);
+}, true);
+const lache = (e) => {
+  const g = drag; drag = null; if (!g?.on || !e.isPrimary) return; const dx = e.clientX - g.x, [to] = beside(dx < 0 ? 1 : -1), from = g.l[0]?.style.translate; pull(0, g.l); slid = e.timeStamp;
+  if (e.type === "pointerup" && to && (Math.abs(dx) > 70 || Math.abs(dx) > 24 && Math.abs(dx) / (e.timeStamp - g.t) > 0.35)) { slid = 0; to.click(); slid = e.timeStamp; } else if (!CALM) for (const o of g.l) o.animate([{ translate: from }, { translate: "0px" }], { duration: 180, easing: "ease-out" });
+};
+addEventListener("pointerup", lache, true); addEventListener("pointercancel", lache, true);
+addEventListener("click", (e) => {
+  if (slid && e.timeStamp - slid < 60 && e.detail) { slid = 0; e.stopPropagation(); return e.preventDefault(); } // la fin d'un glissé n'est pas un toucher
+  const b = e.target.closest?.("#onglets button, #pages button, #bois button, #retour, #planretour, #arbre, #changer, #greffer, #graver"); if (!b || CALM) return; const l = [...b.parentNode.children], bar_ = b.parentNode.id, d = /retour/.test(b.id) ? -1 : bar_ === "onglets" || bar_ === "pages" || bar_ === "bois" ? Math.sign(l.indexOf(b) - l.findIndex((o) => o.matches(ON))) : 1;
+  if (d) requestAnimationFrame(() => here_() && sheets(bar_).forEach((o) => o.animate([{ translate: `${d * 55}vw`, opacity: 0 }, { translate: "0px", opacity: 1 }], { duration: 240, easing: "cubic-bezier(.2,.8,.3,1)" })));
+}, true);
+$("planretour").onclick = menu; $("planjouer").onclick = () => solo(); $("planadeux").onclick = () => panel("deux");
 /** Nouvelle partie à l'écran : on repart d'un air propre. */
 function fresh() { headKey = barKey = ""; texts = []; slashes = []; bolts = []; shown = ""; paused = false; decor.parts.length = 0; motion.clear(); veil = 1; dress(st.world); mark(); }
 let had = {}; // où j'en étais au départ, pour le récapitulatif de fin
@@ -478,27 +512,30 @@ $("rejoindre").onsubmit = (e) => { e.preventDefault(); const code = $("code").va
 document.addEventListener("visibilitychange", () => { if (!document.hidden) return; if (st) logbook(); if (!net) pause(true); });
 
 /** Fenêtres de choix et de fin, selon l'état de la partie. */
+let wait = 0;
 function windows() {
   if (paused) { if (st.phase === "fight" || st.phase === "exit") return; paused = false; }
   const c = st.picks?.[me], key = st.phase === "pick" ? `pick${st.lvl}.${st.due}${st.altar}${c.done}${c.of}` : st.phase;
   if (st.phase === "pick" && st.players.length > 1 && !c.done) $("choixinfo").textContent = `Choisis une carte (${Math.ceil(st.pickT)})`;
-  if (key === shown) return;
+  if (key === shown || c?.done && st.players.length < 2) return;
+  if (shown.startsWith("pick") && st.phase !== "pick" && (st.due > 0 || st.offres[0] && st.offres[0] !== "chemin" || st.players.some((p) => p.don > 0)) && ++wait < 8) return; wait = 0; // un autre choix suit : la fenêtre reste ouverte
   if (st.phase === "won" || st.phase === "lost") { if (st.players[me].downT < 1.4) return; } // laisser voir l'animation
   shown = key;
   if (st.phase === "fight" || st.phase === "exit" || st.phase === "enter") return panel();
   if (st.phase === "pick") {
     panel("choix"); note("", 0); if (!c.done && !st.altar) play("bonus"); const shop = st.altar === "marchand";
-    $("choixtitre").textContent = { repos: "Le sanctuaire", marchand: "Le marchand", pari: "La table des paris", pacte: "Le pacte", relique: c.lache ? "Laquelle laisser ?" : "Une relique" }[st.altar] ?? (c.tri ? "Retirer une carte" : "Nouvelle carte"); if (st.players.length < 2) $("choixinfo").textContent = { repos: "L'arbre pâle t'offre une chose", marchand: `Il te reste ${purse(st, st.players[me])} de sève à dépenser`, pari: "Tu peux aussi ne rien prendre", pacte: "Pas une égratignure : une ombre te propose un marché", relique: c.lache ? "Tu as cinq places, pas une de plus" : "Elle compte tes cartes et multiplie tes dégâts, jusqu'à la fin" }[st.altar] ?? (c.tri ? "Elle ne reviendra plus de la partie" : st.defi ? "" : "Tirées de ton deck");
+    $("choixtitre").textContent = { repos: "Le sanctuaire", marchand: "Le marchand", pari: "La table des paris", pacte: "Le pacte", chemin: "Et maintenant ?", relique: c.lache ? "Laquelle laisser ?" : "Une relique" }[st.altar] ?? (c.tri ? "Retirer une carte" : "Nouvelle carte"); if (st.players.length < 2) $("choixinfo").textContent = { repos: "L'arbre pâle t'offre une chose", marchand: `Il te reste ${purse(st, st.players[me])} de sève à dépenser`, pari: "Tu peux aussi ne rien prendre", chemin: "La suite du niveau attend", pacte: "Pas une égratignure : une ombre te propose un marché", relique: c.lache ? "Tu as cinq places, pas une de plus" : "Elle compte tes cartes et multiplie tes dégâts, jusqu'à la fin" }[st.altar] ?? (c.tri ? "Elle ne reviendra plus de la partie" : st.defi ? "" : "Tirées de ton deck");
     if (c.done) { $("choixinfo").textContent = "Ton ami choisit encore…"; $("sansrien").hidden = true; return $("cartes").replaceChildren(); }
     const p = st.players[me], send = (k) => (net ? net.ws?.send(JSON.stringify({ t: "pick", k })) : pick(st, me, k)), pass = c.of.find((k) => k === "rien" || k === "p-non"), of = c.of.filter((k) => k !== pass), near = !branch(p.stick).speed;
-    $("sansrien").hidden = !pass; if (pass) { $("sansrien").textContent = shop ? "J'ai fini" : (RIEN[pass] ?? PACTES[pass]).name; $("sansrien").onclick = () => send(pass); }
+    $("sansrien").hidden = !pass; if (pass) { $("sansrien").textContent = shop ? "J'ai fini" : st.altar === "chemin" ? "Aucun des deux" : (RIEN[pass] ?? PACTES[pass]).name; $("sansrien").onclick = () => send(pass); }
+    if (shop && $("cartes").firstChild?.dataset.k) return [...$("cartes").children].forEach((e) => { const sold = !of.includes(e.dataset.k); e.disabled = sold || price(st, e.dataset.k) > purse(st, p); if (sold) e.querySelector(".cout").textContent = "Pris"; }); // on achète : rien d'autre ne bouge
     const l = of.map((k, i) => {
-      const bonus = POWERS[k] ?? RONCE[k], P = bonus ?? AUTEL[k] ?? SHOP[k] ?? BETS[k] ?? PACTES[k] ?? RELIQUES[k], had_ = p.powers[k] ?? 0, F = !had_ && !c.tri && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || p.powers[o])), full = POWERS[k] && !c.tri && had_ >= most(k), lv = POWERS[k] ? (st.defi ? 0 : cards[k]?.[0] ?? 0) + (p.nv?.[k] ?? 0) : 0;
-      const [a, b] = rows(P.desc), text = [b && near ? cap(b) : a]; if (P.prix) text.push(el("em", "prix", `Mais : ${P.prix.replace(/^./, (q) => q.toLowerCase())}`)); if (F) text.push(el("em", "", `${F.name} : ${F.desc.replace(/^./, (q) => q.toLowerCase())}`)); if (full) text.push(el("em", "", "Déjà au complet : +3 niveaux"));
-      const cost = SHOP[k] && price(st, k), tag = F ? "Fusion" : had_ && !c.tri && !full ? `×${had_ + 1}` : bonus && !c.tri && open_("elements") && elementOf(k) === TYPES[WORLDS[st.world].type].craint ? "Efficace" : "", e = isRelique(k) ? relic(k, { text, tag: c.lache ? (i === of.length - 1 ? "Nouvelle" : detail(st, p)[i].mot) : detail(st, { ...p, rel: [...p.rel, k] }).at(-1).mot.replace(/^(\+0 %|×1)$/, "") }) : bonus ? face(k, { big: true, l: lv, text, tag }) : card({ fam: { a: "nature", m: "chance", b: "frappe", p: "ombre" }[k[0]], name: P.name, text, logo: icon(k), art: () => [field(st.world, 70 + i, 0.15)] });
-      if (cost) { e.querySelector(".tableau").append(el("i", "cout", sign("seve"), cost)); e.disabled = cost > purse(st, p); } e.style.setProperty("--i", i); return e;
+      const bonus = POWERS[k] ?? RONCE[k], P = bonus ?? AUTEL[k] ?? SHOP[k] ?? BETS[k] ?? PACTES[k] ?? PATHS[k] ?? RELIQUES[k], had_ = p.powers[k] ?? 0, F = !had_ && !c.tri && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || p.powers[o])), full = POWERS[k] && !c.tri && had_ >= most(k), lv = POWERS[k] ? (st.defi ? 0 : cards[k]?.[0] ?? 0) + (p.nv?.[k] ?? 0) : 0;
+      const [a, b] = rows(P.desc), text = [cap(b && near ? b : a)]; if (P.prix) text.push(el("em", "prix", `Mais : ${P.prix.replace(/^./, (q) => q.toLowerCase())}`)); if (F) text.push(el("em", "", `${F.name} : ${F.desc.replace(/^./, (q) => q.toLowerCase())}`)); if (full) text.push(el("em", "", "Déjà au complet : +3 niveaux"));
+      const cost = SHOP[k] && price(st, k), tag = F ? "Fusion" : had_ && !c.tri && !full ? `×${had_ + 1}` : bonus && !c.tri && open_("elements") && elementOf(k) === TYPES[WORLDS[st.world].type].craint ? "Efficace" : "", e = isRelique(k) ? relic(k, { text, tag: c.lache ? (i === of.length - 1 ? "Nouvelle" : detail(st, p)[i].mot) : detail(st, { ...p, rel: [...p.rel, k] }).at(-1).mot.replace(/^(\+0 %|×1)$/, "") }) : bonus ? face(k, { big: true, l: lv, text, tag }) : card({ fam: { marchand: "objet", relique: "relique", inconnu: "ombre", elite: "frappe", pari: "chance" }[k] ?? { a: "nature", m: "chance", b: "frappe", p: "ombre" }[k[0]], name: P.name, text, logo: icon(k), art: () => [field(st.world, 70 + i, 0.15)] });
+      if (cost) { e.querySelector(".tableau").append(el("i", "cout", sign("seve"), cost)); e.disabled = cost > purse(st, p); e.dataset.k = k; } e.style.setProperty("--i", i); return e;
     });
-    $("cartes").className = `main ${l.length === 2 || l.length === 4 ? "deux" : "trois"}`; $("cartes").replaceChildren(...l); return deal(l, (i) => send(of[i]));
+    $("cartes").className = `main ${l.length === 2 || l.length === 4 ? "deux" : "trois"}`; $("cartes").replaceChildren(...l); return deal(l, (i) => send(of[i]), () => !shop);
   }
   note("", 0); const won = st.phase === "won", here = stage(st.world, st.level, st.tour), next = won, best = bilan.abime;
   if (won) { bilan.gagnees++; if (!st.players[me].touched) bilan.intact++; } if (st.abime && !st.defi) bilan.abime = Math.max(best, Math.floor(st.room)); save("bilan", bilan); play(won ? "gagne" : "perdu"); report(true);
@@ -567,7 +604,7 @@ function smooth() {
 }
 
 // ---------- effets ----------
-const say = (x, y, s, c = "", z = 15, d = 0.8) => texts.push({ x, y, s, c, z, d, t: 0 });
+const say = (x, y, s, c = "", z = 15, d = 0.8) => { for (let i = 0; i < 4; i++) { const o = texts.find((e) => e.t < e.d * 0.6 && Math.abs(e.y - y) < (e.z + z) * 0.45 && Math.abs(e.x - x) < (`${e.s}`.length * e.z + `${s}`.length * z) * 0.27); if (!o) break; y = o.y - (o.z + z) * 0.5; } texts.push({ x, y, s, c, z, d, t: 0 }); }; // au-dessus de ceux qui sont déjà là
 function spray(n, o) { for (let i = 0; i < n; i++) { const a = o.a === undefined ? R() * 6.28 : o.a + (R() - 0.5) * (o.open ?? 1), v = (o.v ?? 60) * (0.35 + R() * 0.65); decor.emit({ ...o, x: o.x + (R() - 0.5) * (o.wide ?? 0), y: o.y + (R() - 0.5) * (o.wide ?? 0) * 0.6, vx: Math.cos(a) * v + (o.wx ?? 0), vy: Math.sin(a) * v + (o.wy ?? 0), life: (o.life ?? 0.6) * (0.6 + R() * 0.6), size: (o.size ?? 3) * (0.6 + R() * 0.7), color: Array.isArray(o.color) ? o.color[(R() * o.color.length) | 0] : o.color, rot: o.rot ?? R() * 6 }); } }
 const ring = (x, y, r, color, life = 0.5) => decor.emit({ x, y: y + 14, size: r * 0.3, end: r, life, color, alpha: 0.8, shape: SHAPE.ring });
 /** Assez de sève : le héros monte de niveau sur-le-champ, et son arbre pousse. */
@@ -587,7 +624,7 @@ function learn_(v) {
 let bye = null; // le rival qui s'en va
 /** L'établi oublié : l'arme en main gagne une rareté, sans rien brûler. */
 function better() { const id = held[fam], up = raised(id), i = bundle.indexOf(id); if (i < 0 || branch(id).rare > 2) return ""; bundle[i] = up; bundle = [...new Set(bundle)]; if (runes[id]) { runes[up] = runes[id]; delete runes[id]; save("runes", runes); } take(up); return RARITY[branch(up).rare].toLowerCase(); }
-const HEAR = { tambour: "terre", braise: "boom", foudre: "foudre", fente: "pierre", ouvre: "boom", tresor: "niveau", adieu: "porte", souffle: "tele", pacte: "terre", don: "niveau", dash: "dash", jarre: "jarre", decharge: "foudre", rage: "rage", door: "porte", fork: "pierre", boom: "boom", bolt: "foudre", bloc: "bloc", brise: "jarre", terre: "terre", tele: "tele", rayon: "rayon", fleur: "fleur", fusion: "niveau", up: "coeur", ouch: "ouch", paye: "paye", sceau: "boom", renvoi: "bloc", moisson: "coeur", ancre: "terre", chemin: "pierre" };
+const HEAR = { tambour: "terre", braise: "boom", foudre: "foudre", fente: "pierre", ouvre: "boom", tresor: "niveau", adieu: "porte", souffle: "tele", don: "niveau", dash: "dash", jarre: "jarre", decharge: "foudre", rage: "rage", door: "porte", boom: "boom", bolt: "foudre", bloc: "bloc", brise: "jarre", terre: "terre", tele: "tele", rayon: "rayon", fleur: "fleur", fusion: "niveau", up: "coeur", ouch: "ouch", paye: "paye", sceau: "boom", renvoi: "bloc", moisson: "coeur", ancre: "terre" };
 function effect(e) {
   play(e.k === "tir" ? e.s : e.k === "hit" ? (e.b ? "crit" : "hit") : e.k === "die" ? (e.r > 18 ? "bigdie" : "die") : e.k === "loot" ? e.l : e.k === "pari" ? (e.ok ? "bois" : "ouch") : HEAR[e.k]);
   const C = SCENES[st.world], y = e.y - 12;
@@ -608,7 +645,6 @@ function effect(e) {
   else if (e.k === "decharge") { ring(e.x, y, e.r, "#eafff6", 0.35); spray(16, { x: e.x, y, v: 170, life: 0.3, size: 6, color: ["#ffffff", "#8fe0d0"], shape: SHAPE.spark, drag: 3 }); }
   else if (e.k === "rage") { ring(e.x, y, 90, C.accent, 0.7); if (!CALM) shake = 0.45; spray(30, { x: e.x, y, v: 150, life: 0.9, size: 7, color: [C.accent, "#ffd98a"], shape: SHAPE.petal, drag: 2, spin: 5 }); }
   else if (e.k === "souffle") { say(e.x, e.y - 58, "à bout de souffle !", "#b8860b", 20, 1.4); }
-  else if (e.k === "pacte") { ring(e.x, y, 60, "#c2314f", 0.9); spray(24, { x: e.x, y, v: 70, wy: -30, life: 1.2, size: 6, color: ["#c2314f", "#f0677a"], shape: SHAPE.petal, drag: 2, spin: 4 }); note("Salle parfaite ! Un pacte t'attend près de l'arbre rouge.", 3200); }
   else if (e.k === "don") { if (e.i === me) note(`Tu reçois : ${e.l.map((k) => (POWERS[k] ?? RONCE[k]).name).join(" et ")}.`, 3600); }
   else if (e.k === "fusion") { if (e.i === me) note(`Deux cartes s'unissent : ${FUSIONS[e.f].name}. ${FUSIONS[e.f].desc}`, 4200); }
   else if (e.k === "die") { // il se défait en sable et en étoffe, et une lueur s'élève
@@ -619,8 +655,6 @@ function effect(e) {
   }
   else if (e.k === "paye") { if (e.i === me && !st.defi) { seve -= e.v; save("seve", seve); } } // la sève dépensée ne fera pas pousser l'arbre
   else if (e.k === "score") { if (e.i === me) setTimeout(() => st?.players?.[me]?.rel?.length && tally_(st.players[me]), 60); }
-  else if (e.k === "fork") { if (!met.fork) { met.fork = 1; save("vus", met); note("Deux chemins : va vers la pierre de ton choix", 4200); } }
-  else if (e.k === "chemin") { note(`${PATHS[e.c].name} : ${PATHS[e.c].desc}`, 2600); ring(e.x, e.y - 10, 44, C.mask, 0.6); spray(14, { x: e.x, y: e.y, wide: 40, v: 50, wy: -40, life: 0.9, size: 6, color: [C.mask, C.dust], shape: SHAPE.petal, drag: 2, spin: 3 }); }
   else if (e.k === "pari") { if (!e.ok) { hurt = 0.6; if (!CALM) shake = 0.3; } if (e.b === "b-os") say(e.x, e.y - 60, e.ok ? "gagné !" : "perdu…", e.ok ? "#b8860b" : C.accent, 22, 1.6); else if (e.b === "b-sang") hurt = 0.4; }
   else if (e.k === "sceau") { ring(e.x, y, 56, "#ffd98a", 0.35); spray(12, { x: e.x, y, v: 140, life: 0.4, size: 6, color: ["#ffd98a", "#ffffff"], shape: SHAPE.spark, drag: 3 }); }
   else if (e.k === "ancre") { ring(e.x, e.y, 60, C.mask, 0.35); for (let i = 0; i < 14; i++) { const a = R() * 6.28, d = 70 + R() * 60; decor.emit({ x: e.x + Math.cos(a) * d, y: e.y + Math.sin(a) * d, vx: -Math.cos(a) * 170, vy: -Math.sin(a) * 170, life: 0.35, size: 6, color: C.mask, shape: SHAPE.petal }); } }
@@ -828,7 +862,7 @@ function draw(v, dt) {
   }
   if (!v) { room = -1; scroll = tail = gate = 0; } else now_ = { walls: v.walls, zones: v.zones };
   { const goal = v?.phase === "exit" ? Math.min(0, (v.players[me].y - 70) * 0.55) : 0, d = goal - scroll; scroll += Math.abs(d) > 200 ? Math.sign(d) * Math.min(Math.abs(d), 620 * dt) : d * soft(4.2, dt); if (Math.abs(d) < 0.3) scroll = goal; } // file, puis se pose
-  gate += ((v?.phase === "exit" ? (shut(v) ? 0.17 : 1) : v?.phase === "fight" && v.waves < 1 ? 0.17 + 0.05 * Math.sin(clock * 6) : 0) - gate) * soft(3.2, dt); if (v?.phase !== "enter" && scroll < 30) tail = Math.max(0, tail - dt * 1.4);
+  gate += ((v?.phase === "exit" ? 1 : v?.phase === "fight" && v.waves < 1 ? 0.17 + 0.05 * Math.sin(clock * 6) : 0) - gate) * soft(3.2, dt); if (v?.phase !== "enter" && scroll < 30) tail = Math.max(0, tail - dt * 1.4);
   const past = scroll > 1; if (!past && prev.walls.length + prev.zones.length) prev = { walls: [], zones: [] };
   place(v, dt); view[1] -= scroll * view[2]; if (dive < 0.3) C.ambient(decor.emit, CALM ? dt * 0.3 : dt * lively); else if (dive < 0.95) for (const p of decor.parts) p.life = 0; // de si près, la poussière ferait des taches
   decor.step(dt);
@@ -849,8 +883,7 @@ function draw(v, dt) {
     }
     if (!past) for (const o of litter) all.push([-300, () => drawLitter(g, C, k, o.x, o.y, o.n)]);
     if (v.trou) all.push([-200, () => drawHole(g, C, v.trou, clock)]);
-    if (v.autel) all.push([v.autel.y + 6, () => (v.kind === "cache" ? drawFind : { marchand: drawStall, pari: drawBet }[v.autel.k] ?? drawAltar)(g, C, v.autel, clock)]);
-    if (v.fork && v.phase !== "enter") for (const o of v.fork) all.push([o.y + 6, () => { drawSign(g, C, o, v.next ? (v.next === o.k ? 1 : -1) : 0, clock); text(PATHS[o.k].name, o.x, o.y + 31, 16, "#ffffff", C.ink); }]);
+    if (v.autel) all.push([v.autel.y + 6, () => (v.kind === "cache" ? drawFind : drawAltar)(g, C, v.autel, clock)]);
     for (const o of v.fires) all.push([o.y + 4, () => drawFire(g, o, clock)]); for (const o of v.pots) all.push([o.y + 6, () => drawPot(g, C, o, clock)]);
     for (const m of v.marks) { const q = 1 - Math.min(1, m.t / 0.95); g.fillStyle = C.accent; g.globalAlpha = 0.18; g.fill(ell(m.x, m.y + 4, m.r, m.r * FLAT)); g.globalAlpha = 0.4; g.fill(ell(m.x, m.y + 4, m.r * q, m.r * FLAT * q)); g.globalAlpha = 0.9; g.strokeStyle = C.accent; g.lineWidth = 1.8; g.stroke(ell(m.x, m.y + 4, m.r, m.r * FLAT)); g.globalAlpha = 1; }
     for (const l of v.loot) all.push([l.go ? 900 : l.y, () => drawLoot(l, C)]);
@@ -914,7 +947,7 @@ function head(v) {
   const boss = v.foes.find((f) => bossName(v.world, f.k)), p = v.players[me], key = `${v.world}.${v.level}.${v.room}.${boss?.id ?? ""}.${JSON.stringify(p.powers)}${p.rel}`;
   if (key !== headKey) {
     headKey = key; $("reliques").hidden = !p.rel.length; $("reliquesrang").replaceChildren(...p.rel.map((k) => relic(k, { name: "", key: k, label: RELIQUES[k].name }))); $("boss").hidden = !boss; $("lieu").replaceChildren(...(boss ? [bossName(v.world, boss.k), ...(open_("elements") && typeOf(v.world, boss.k) ? [icon(typeOf(v.world, boss.k).craint)] : [])] : [])); $("salle").textContent = v.kind === "cache" ? "Salle cachée" : v.abime ? `Palier ${v.room}` : `Salle ${v.room}/${v.rooms}`;
-    $("pas").replaceChildren(...(boss ? [] : [...Object.keys(FUSIONS).filter((k) => FUSIONS[k].of.every((o) => p.powers[o])).map(icon), ...Object.entries(p.powers).filter(([, n]) => n).map(([k, n]) => { const e = icon(k); if (n > 1) e.dataset.n = n; return e; })]));
+    $("pas").replaceChildren(...(boss ? [] : [...Object.keys(FUSIONS).filter((k) => FUSIONS[k].of.every((o) => p.powers[o])).map(icon), ...Object.entries(p.powers).filter(([, n]) => n).reverse().map(([k, n]) => { const e = icon(k); if (n > 1) e.dataset.n = n; return e; })]));
   }
   const F = $("force"); if (p.rel.length && !F.dataset.fixe) { const t = fois(strength(v, p)); if (F.textContent !== t) F.textContent = t; }
   const two = p.voies.feuilles >= 8 && p.res > 0, wait = Math.round(20 * (1 - Math.min(1, p.dashCd / dashWait(p)))) * 5, now = `${v.defi}.${v.lvl}.${v.xp}.${seve}.${tree}.${boss?.hp}.${wait}.${two}`; if (now === barKey) return; barKey = now; // on ne touche à la page que si un chiffre a changé

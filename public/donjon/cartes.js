@@ -72,7 +72,7 @@ const KINDS = { nature: ["feu", "glace", "venin", "foudre", "floraison", "epines
 export const kindOf = (k) => Object.keys(KINDS).find((f) => KINDS[f].includes(k)) ?? "frappe";
 export const MAX_STACK = 3, DECK = 12, LEAST = 8;
 /** Ce que le jeu découvre peu à peu : l'étape de l'histoire à partir de laquelle chaque chose existe. Une nouveauté à la fois, étalées sur les deux premiers mondes et un peu plus. Le défi du jour est fermé pour l'instant : le rouvrir, c'est lui remettre une étape ici, et son annonce dans NEUF (game.js). */
-export const OUVRE = { cartes: 2, heros: 3, chemins: 6, carnet: 8, deck: 11, elements: 14, reliques: 17, forge: 21, runes: 26, charmes: 31, abime: 41 };
+export const OUVRE = { cartes: 2, heros: 3, carnet: 8, deck: 11, elements: 14, reliques: 17, forge: 21, runes: 26, charmes: 31, chemins: 36, abime: 41 };
 /** Les premières cartes : quatre paquets de trois, toutes à garder, au bout de ces niveaux-là. Avec la douzième, le deck est plein et l'on peut commencer à le composer. Le cinquième paquet complète les éléments. */
 export const CADEAUX = { 1: ["double", "feu", "vitesse"], 3: ["critique", "vol", "glace"], 6: ["armure", "epines", "vigueur"], 10: ["rebond", "foudre", "floraison"], 13: ["vent", "lumiere", "venin"] };
 export const FIRST = Object.keys(CADEAUX).filter((l) => l < OUVRE.deck).flatMap((l) => CADEAUX[l]);
@@ -87,7 +87,10 @@ export const levelsOf = (o) => Object.fromEntries(Object.keys(POWERS).flatMap((k
 export const upgrade = (l) => 2 + l;
 /** Ce qu'apporte le niveau d'une carte. Celles qui agissent sur la vitesse ou la défense plafonnent à +50 %, sinon plus rien ne te toucherait. */
 const SOFT = ["vitesse", "armure", "second", "garde"];
-export const boost = (k, l) => (SOFT.includes(k) ? 1 + (0.5 * l) / (l + 5) : 1 + 0.1 * l);
+export const boost = (k, l, or = false) => (SOFT.includes(k) ? 1 + (0.5 * (l + (or ? 5 : 0))) / (l + (or ? 10 : 5)) : (1 + 0.1 * l) * (or ? 1.5 : 1));
+/** Les cartes dorées : la même, moitié plus forte pour toujours. Une sur cent dans les paquets. */
+export const OR = 0.01, doreesOf = (l) => (Array.isArray(l) ? [...new Set(l)].filter((k) => isCard(k) && !POWERS[k].flat) : []);
+export const doree = (l, owned, rnd = Math.random) => l.find((k) => rnd() < OR && !POWERS[k].flat && !owned.includes(k)) ?? "";
 /** Trois cartes à gagner, parmi celles que l'étape `far` permet ; au moins une nouvelle tant qu'il en reste. */
 export function booster(far, owned, rnd = Math.random) {
   const out = [], pull = (l) => l.length && out.push(l[Math.floor(rnd() * l.length)]), can = Object.keys(POWERS).filter((k) => (POWERS[k].from ?? 0) <= far && !(POWERS[k].flat && owned.includes(k)));

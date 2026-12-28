@@ -1,6 +1,6 @@
 // Combat du donjon : règles pures, sans affichage. Le même fichier tourne dans le navigateur (seul) et sur le serveur (à deux).
 // Une partie = create(...) puis step(st, entrées) à pas fixe. Même graine + mêmes entrées = même partie.
-import { boost, deckOf, elementOf, FUSIONS, levelsOf, MAX_STACK, OUVRE, POWERS, TYPES } from "./cartes.js";
+import { boost, deckOf, doreesOf, elementOf, FUSIONS, levelsOf, MAX_STACK, OUVRE, POWERS, TYPES } from "./cartes.js";
 import { comptes, force, isRelique, PLACES, porte, RELIQUES } from "./reliques.js";
 import { awake, branch, drop, SUBS, WAKE_WOOD } from "./branches.js";
 import { gesture, late, spentOn, STYLE, VITE, voiesOf } from "./voies.js";
@@ -24,7 +24,7 @@ export const BETS = {
   "b-os": { name: "Lancer l'os", desc: "Une chance sur deux : +35 % de dégâts jusqu'à la fin, ou la moitié de ta vie en moins." },
 };
 export const RIEN = { rien: { name: "Passer ton chemin", desc: "" } };
-/** Les deux chemins qu'on voit avant une porte. inconnu : on ne sait qu'en entrant. off : désactivé pour l'instant, il suffit de l'enlever pour le remettre. */
+/** Ce qu'on propose entre deux salles, à l'écran. inconnu : on ne sait qu'après. off : désactivé pour l'instant, il suffit de l'enlever pour le remettre. */
 export const PATHS = { elite: { name: "Combat rude", desc: "des champions, et une relique à la clé", off: true }, marchand: { name: "Marchand", desc: "il se paie en sève" }, pari: { name: "Pari", desc: "de la vie contre un gros bonus", off: true }, relique: { name: "Relique", desc: "à choisir parmi trois" }, inconnu: { name: "Inconnu", desc: "tu verras bien" } };
 /** Les runes, à graver sur une arme : une seule par arme. at : le niveau de l'histoire dont le chef la donne. */
 export const RUNES = {
@@ -232,9 +232,8 @@ const here = (st) => st.players.filter((p) => !p.gone);
 const targets = (st) => st.players.filter((p) => !p.gone && !p.off && !p.down);
 const n = (p, k) => p.powers[k] ?? 0;
 /** La force d'une carte : son niveau, gagné hors de la partie (`cartes`) et pendant (`nv`). */
-const b = (p, k) => boost(k, (p.cartes[k] ?? 0) + (p.nv[k] ?? 0));
+const b = (p, k) => boost(k, (p.cartes[k] ?? 0) + (p.nv[k] ?? 0), p.or.includes(k));
 /** La porte reste fermée tant qu'on n'a pas choisi son chemin. */
-export const shut = (st) => !!st.fork && !st.next;
 /** Ce que sait faire le bois de son bâton (WOODS dans branches.js). */
 const fx = (p) => (p.arbre >= WAKE_WOOD && branch(p.stick)?.fx) || "";
 
@@ -243,10 +242,10 @@ const fx = (p) => (p.arbre >= WAKE_WOOD && branch(p.stick)?.fx) || "";
  * @param {{ world?: number, level?: number, tour?: number, players?: any[], seed?: number, abime?: boolean, defi?: boolean }} o
  * @returns {any} l'état de la partie */
 export function create({ world = 0, level = 1, tour = 0, players = [{ stick: "arc" }], seed = 1, abime = false, defi = false }) {
-  const st = { rng: seed | 0, t: 0, debut: 0, world, level, tour, abime: abime || defi, defi, first: Math.max(0, STORY.indexOf(world)), fork: null, next: "", fires: [], room: 0, rooms: abime || defi ? 999 : plan(world, level, tour).rooms, kind: "", autel: null, marks: [], pots: [], pacte: 0, trou: null, secrets: 0, duel: Math.max(0, ...players.map((p) => (Number.isSafeInteger(p.duel) ? Math.min(p.duel, 999) : 0))), boss: "", xp: 0, lvl: 1, due: 0, owed: 0, seve: 0, found: [], loot: [], phase: "fight", id: 1, waves: 0, pickT: 0,
+  const st = { rng: seed | 0, t: 0, debut: 0, world, level, tour, abime: abime || defi, defi, first: Math.max(0, STORY.indexOf(world)), offres: [], stock: [], partis: [], next: "", fini: 0, fires: [], room: 0, rooms: abime || defi ? 999 : plan(world, level, tour).rooms, kind: "", autel: null, marks: [], pots: [], pacte: 0, trou: null, secrets: 0, duel: Math.max(0, ...players.map((p) => (Number.isSafeInteger(p.duel) ? Math.min(p.duel, 999) : 0))), boss: "", xp: 0, lvl: 1, due: 0, owed: 0, seve: 0, found: [], loot: [], phase: "fight", id: 1, waves: 0, pickT: 0,
     walls: [], zones: [], pools: [], foes: [], shots: [], ev: [], picks: null,
     players: players.map((p, i) => ({ i, name: p.name ?? "", stick: branch(p.stick) ? p.stick : "arc", pet: isPet(p.pet) ? p.pet : null, color: Number.isInteger(p.color) && p.color >= 0 && p.color < 8 ? p.color : 0, arbre: Number.isInteger(p.arbre) ? clamp(p.arbre, 0, 9999) : 0, voies: grown(p, defi), mait: !defi && Number.isInteger(p.mait) ? clamp(p.mait, 0, 999) : 0, gn: 0, bk: 0, res: 1, resCd: 0, bite: 1, vent: false, again: true, petCd: 2, mute: defi, rune: isRune(p.rune) ? p.rune : "", spent: 0, nth: 0, echo: false, reap: 0, twin: false, charmes: wear(p.charmes, Number.isInteger(p.arbre) ? p.arbre : 0), dashT: 0, dashCd: 0, dx: 0, dy: 0, dash: [], atk: 0, force: 1, garde: 0, shell: true, touched: 0, t0: 0, frag: 1, faim: 1, x: W / 2, y: H - 60, a: -Math.PI / 2, hp: 100, max: 100, powers: {},
-      cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, jeu: defi ? epreuve(seed).deck : deckOf(p.deck), joue: [], cartes: defi ? {} : levelsOf(p.cartes), nv: {}, tri: 0, rel: [], pris: [], compte: null, sac: some({ rng: (seed + 7919 * (i + 1)) | 0 }, Object.keys(RELIQUES), 99), don: 0, nb: 0, serie: 0, bat: 0, lum: 0, orage: 0, chasse: 0, sil: false, off: false, offT: 0, gone: false, kills: 0 })) };
+      cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, jeu: defi ? epreuve(seed).deck : deckOf(p.deck), joue: [], cartes: defi ? {} : levelsOf(p.cartes), or: defi ? [] : doreesOf(p.or), nv: {}, tri: 0, rel: [], pris: [], compte: null, sac: some({ rng: (seed + 7919 * (i + 1)) | 0 }, Object.keys(RELIQUES), 99), don: 0, nb: 0, serie: 0, bat: 0, lum: 0, orage: 0, chasse: 0, sil: false, off: false, offT: 0, gone: false, kills: 0 })) };
   st.players.forEach((p) => { p.compte = comptes(p.pris, {}); p.powers = awake(p.stick, p.arbre); for (const c of p.charmes) { const g = CHARMES[c].give; if (g) p.powers[g] = Math.min(POWERS[g].max ?? MAX_STACK, n(p, g) + 1); }
     p.hp = p.max = Math.round((sturdy(p) + (fx(p) === "solide" ? 20 : 0) + (has(p, "coeur") ? 25 : 0)) * (has(p, "masque") ? 0.7 : 1)); });
   st.due = Math.max(...st.players.map((p) => (p.voies.bois >= 8 ? 1 : 0) + Object.values(p.voies).reduce((a, q) => a + late(q), 0)));
@@ -274,22 +273,28 @@ const quiet = (st) => !!st.kind && st.kind !== "elite" && st.kind !== "rival";
 const ouvert = (st, k) => st.abime || stage(st.world, st.level, st.tour) >= OUVRE[k], riche = (st) => ouvert(st, "reliques");
 /** Au premier niveau, personne n'a encore de carte : pas d'expérience ni de choix. */
 const joueurs = (st) => st.players.some((p) => p.jeu.length || p.joue.length);
-/** La salle est finie : la porte s'ouvre, ou deux chemins se présentent (jamais avant le sanctuaire, le rival ni le chef). */
+/** La salle est finie : la porte s'ouvre. Une fois sur trois, une proposition s'affiche avant de repartir (jamais au début : les parties y sont courtes). */
 function unlock(st) {
-  const r = Math.floor(st.room) + 1, P = plan(st.world, st.level, st.tour), last = quiet(st), can = st.abime ? ![0, 5, 8, 9].includes(r % 10) && r > 1 : ouvert(st, "chemins") && r > 2 && r !== P.rival && r !== P.mini && r < st.rooms && !P.repos.includes(r);
+  const r = Math.floor(st.room), P = plan(st.world, st.level, st.tour);
   if (riche(st) && (st.kind === "elite" || st.room === 1 || st.boss)) for (const p of here(st)) p.don++;
-  const ways = Object.keys(PATHS).filter((k) => !PATHS[k].off && (r > 3 || k !== "marchand") && (k !== "relique" || riche(st)));
-  st.phase = "exit"; st.next = ""; st.fork = can && !last && ways.length > 1 ? some(st, ways, 2).map((k, i) => ({ k, x: i ? W - 76 : 76, y: 92, on: false })) : null; // le marchand vient plus tard : il faut de quoi payer. Après un lieu calme, toujours un combat
-  st.ev.push(st.fork ? { k: "fork" } : { k: "door" });
+  st.phase = "exit"; st.fini = st.t; st.next = ""; st.offres = st.kind === "repos" ? ["repos"] : !quiet(st) && ouvert(st, "chemins") && r % 3 === 0 && !P.repos.includes(r + 1) ? ["chemin"] : []; st.ev.push({ k: "door" });
+}
+const lieux = (st) => Object.keys(PATHS).filter((k) => !PATHS[k].off && (k !== "relique" || riche(st)));
+/** Chacun a répondu : on ouvre ce qui a été choisi. À deux, si les avis diffèrent, le sort tranche. */
+function suite(st) {
+  if (st.altar === "chemin") {
+    const l = st.picks.map((c) => c.done).filter((k) => PATHS[k]); let k = l[Math.floor(rnd(st) * l.length)]; if (!k) return;
+    if (k === "inconnu") { const o = [...lieux(st).filter((q) => q !== "inconnu"), "repos"]; k = o[Math.floor(rnd(st) * o.length)]; }
+    if (k === "elite") st.next = k; else st.offres.unshift(k); st.partis = []; if (k === "marchand") st.stock = Object.keys(SHOP).filter((q) => q !== "m-relique" || riche(st));
+  } else if (st.altar === "marchand") { st.picks.forEach((c, i) => { if (!SHOP[c.done]) st.partis.push(i); }); if (st.stock.length && here(st).some((p) => !st.partis.includes(p.i))) st.offres.unshift("marchand"); } // il reste ouvert tant qu'on achète
 }
 function enterRoom(st) {
-  if (st.next === "inconnu") { const l = ["elite", "marchand", "pari", "repos", "relique"].filter((k) => !PATHS[k]?.off && (k !== "relique" || riche(st))); st.next = l[Math.floor(rnd(st) * l.length)]; }
   const hidden = st.next === "cache"; st.room = hidden ? st.room + 0.5 : Math.floor(st.room) + 1; st.trou = null; // une demi-salle : la cache ne compte pas
   st.phase = st.room > 1 ? "enter" : "fight"; st.gateT = 0; st.picks = null; st.shots = []; st.foes = []; st.pools = [];
   if (st.abime && !hidden) st.world = STORY[(st.first + Math.floor((st.room - 1) / 5)) % STORY.length]; // tous les cinq paliers, un autre monde et un chef
   const P = plan(st.world, st.level, st.tour), boss = (st.boss = st.abime ? (st.room % 10 === 0 ? WORLDS[st.world].boss ?? "roi" : st.room % 5 === 0 ? "brute" : "") : st.room === st.rooms ? P.boss : st.room === P.mini ? "brute" : ""), D = hard(st);
-  st.kind = !boss && (st.abime ? st.room % 10 === 9 : P.repos.includes(st.room)) ? "repos" : boss ? "" : !hidden && !st.defi && (st.abime ? st.room % 10 === 8 : st.room === P.rival) ? "rival" : st.next; st.next = ""; st.fork = null; st.fires = [];
-  const calm_ = quiet(st); st.autel = calm_ ? { x: W / 2, y: 262, used: false, k: hidden ? ["coffre", "ermite", "source", ...(here(st).every((p) => branch(p.stick).rare < 3) ? ["etabli"] : [])].at(Math.floor(rnd(st) * 4)) ?? "coffre" : st.kind, left: st.kind === "marchand" ? Object.keys(SHOP).filter((k) => k !== "m-relique" || riche(st)) : [] } : null; st.marks = [];
+  st.kind = !boss && (st.abime ? st.room % 10 === 9 : P.repos.includes(st.room)) ? "repos" : boss ? "" : !hidden && !st.defi && (st.abime ? st.room % 10 === 8 : st.room === P.rival) ? "rival" : st.next; st.next = ""; st.offres = []; st.fires = [];
+  const calm_ = quiet(st); st.autel = calm_ ? { x: W / 2, y: 262, used: false, k: hidden ? ["coffre", "ermite", "source", ...(here(st).every((p) => branch(p.stick).rare < 3) ? ["etabli"] : [])].at(Math.floor(rnd(st) * 4)) ?? "coffre" : st.kind } : null; st.marks = [];
   st.walls = (boss ? LAYOUTS[boss === "brute" || boss === "reine" ? 0 : 6] : hidden ? [[0, 2, 2, 2], [8, 2, 2, 2], [0, 5, 2, 3], [8, 5, 2, 3], [0, 9, 2, 2], [8, 9, 2, 2], [0, 12, 3, 2], [7, 12, 3, 2]] : st.kind === "rival" ? LAYOUTS[6] : calm_ ? [[1, 7, 1, 1], [8, 7, 1, 1], [2, 4.5, 1, 1], [7, 4.5, 1, 1]] : LAYOUTS[st.room === 1 ? 0 : 1 + Math.floor(rnd(st) * (LAYOUTS.length - 1))]).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T }));
   st.zones = [];
   if (!st.defi && ouvert(st, "chemins") && st.room >= 2 && !boss && !calm_ && st.kind !== "rival" && st.walls.length && st.secrets <= st.room / 12 && rnd(st) < 0.08) { const l = st.walls.filter((w) => w.w * w.h <= 2 * T * T), w = (l.length ? l : st.walls)[Math.floor(rnd(st) * (l.length || st.walls.length))]; w.fente = 3; st.secrets++; }
@@ -343,7 +348,7 @@ function wave(st, D) {
 
 // ---------- murs ----------
 const inWall = (st, x, y, r) => st.walls.some((w) => { const cx = clamp(x, w.x, w.x + w.w), cy = clamp(y, w.y, w.y + w.h); return (x - cx) ** 2 + (y - cy) ** 2 < r * r; });
-export const blocked = (st, x, y, r) => (st.phase === "exit" && !shut(st) && y < r && y > -50 && Math.abs(x - W / 2) < GATE - r ? false : x < r || y < r || x > W - r || y > H - r || inWall(st, x, y, r));
+export const blocked = (st, x, y, r) => (st.phase === "exit" && y < r && y > -50 && Math.abs(x - W / 2) < GATE - r ? false : x < r || y < r || x > W - r || y > H - r || inWall(st, x, y, r));
 /** Avance en glissant le long des murs. Renvoie true si on a pu bouger. */
 function slide(st, o, dx, dy, r, fly) {
   if (fly) { o.x = clamp(o.x + dx, r, W - r); o.y = clamp(o.y + dy, r, H - r); return true; }
@@ -364,7 +369,7 @@ export function moveHero(st, p, inp, dt = DT) {
   const wood = fx(p), zone = (inZone(st, p) ? { slow: 0.5, ice: 1.45 }[WORLDS[st.world].zone] ?? 1 : 1) * (inPool(st, p) ? 0.55 : 1), soft = wood === "porte" ? Math.max(1, zone) : zone;
   const k = (SPEED * soft * (p.gel > 0 ? 0.55 : 1) * (wood === "vif" ? 1.08 : 1) * (petPower(p) === "vitesse" ? 1.12 : 1) * (p.voies?.feuilles >= 15 ? 1.1 : 1) * dt * Math.min(1, 0.55 + l * 0.45)) / l;
   slide(st, p, x * k, y * k, HERO_R);
-  if (st.phase === "exit" && !shut(st) && y < 0 && p.y < 40) slide(st, p, clamp(W / 2 - p.x, -SPEED * dt, SPEED * dt) * -y / l, 0, HERO_R); // vers le haut, on est guidé vers la porte
+  if (st.phase === "exit" && y < 0 && p.y < 40) slide(st, p, clamp(W / 2 - p.x, -SPEED * dt, SPEED * dt) * -y / l, 0, HERO_R); // vers le haut, on est guidé vers la porte
   return true;
 }
 export function sees(st, a, b) {
@@ -447,7 +452,7 @@ const foeShot = (st, f, a, speed, more) => st.shots.push({ id: st.id++, by: -1, 
 // ---------- compagnon ----------
 function petStep(st, p) {
   const power = petPower(p), P = PET_POWERS[power], L = p.voies.feuilles, strong = 1 + 0.08 * L;
-  if (power && L >= 3 && (p.bite -= DT) <= 0) { const l = st.foes.filter((f) => reachable(f) && dist(f, p) < 170).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, L >= 25 ? 3 : 1); for (const f of l) { hitFoe(st, p, f, 5 * strong); st.ev.push({ k: "pet", i: p.i, p: "crocs", x: f.x, y: f.y }); } p.bite = l.length ? 2.4 / (1 + 0.02 * L) : 0.2; }
+  if (!p.mute && L >= 3 && (p.bite -= DT) <= 0) { const l = st.foes.filter((f) => reachable(f) && dist(f, p) < 170).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, L >= 25 ? 3 : 1); for (const f of l) { hitFoe(st, p, f, 5 * strong); st.ev.push({ k: "pet", i: p.i, p: "crocs", x: f.x, y: f.y }); } p.bite = l.length ? 2.4 / (1 + 0.02 * L) : 0.2; }
   if (!P?.cd || (p.petCd -= DT) > 0 || power === "bouclier") return;
   const near = st.foes.filter((f) => reachable(f) && dist(f, p) < (power === "aboie" ? 95 : 140)).sort((a, b) => dist(a, p) - dist(b, p)), f = near[0];
   let x = p.x, y = p.y;
@@ -661,7 +666,7 @@ function foeStep(st, f) {
     case "astre": // une couronne d'éclats, encore et encore
       if (f.act === "pulse") { v = 0; if (f.actT <= 0) { f.n++; for (let i = 0; i < 7; i++) foeShot(st, f, (i / 7) * 6.283 + f.n * 0.45, 105, { life: 3 }); f.act = ""; f.cd = 2.7; } } else if (f.cd <= 0 && d < 300) { f.act = "pulse"; f.actT = 0.8; v = 0; } break;
     case "image": { // ton image à l'envers : elle bouge quand tu bouges, tire quand tu tires, et s'essouffle toutes les cinq secondes
-      if (f.act === "souffle") { v = 0; if (f.actT <= 0) { f.act = ""; f.n = 0; } break; } if ((f.n += k) > 5) { f.act = "souffle"; f.actT = 1.8; v = 0; break; }
+      if (f.act === "souffle") { v *= 0.55; if (f.actT <= 0) { f.act = ""; f.n = 0; } break; } if ((f.n += k) > 5) { f.act = "souffle"; f.actT = 1.8; v = 0; break; }
       const x = clamp(W - p.x, 20, W - 20), y = clamp(H - p.y, 30, H - 30), e = hyp(x - f.x, y - f.y); vx = (x - f.x) / (e || 1); vy = (y - f.y) / (e || 1); v = Math.min(v, e * 6); if (f.cd <= 0 && p.since < 0.06) { f.cd = 0.95; foeShot(st, f, aim, 165); } break; }
     case "ronce": // plantée : ses racines visent l'endroit où tu es
       if (f.act === "racine") { if (f.actT <= 0) { st.ev.push({ k: "terre", x: f.dx, y: f.dy }); near(22, f.dx, f.dy).forEach((q) => hurtHero(st, q, f.dmg, ["rac", 1.1])); f.act = ""; f.cd = 2.1; } }
@@ -773,12 +778,12 @@ function shotStep(st, s) {
 export function pick(st, i, k) {
   const c = st.picks?.[i], p = st.players[i];
   if (st.phase !== "pick" || !c || c.done || !c.of.includes(k)) return false;
-  if (SHOP[k]) { const cost = price(st, k); if (purse(st, p) < cost) return false; p.spent += cost; st.ev.push({ k: "paye", i, v: cost }); st.autel.left = st.autel.left.filter((o) => o !== k); st.autel.used = false; } // il a peut-être encore de quoi
+  if (SHOP[k]) { const cost = price(st, k); if (purse(st, p) < cost) return false; p.spent += cost; st.ev.push({ k: "paye", i, v: cost }); st.stock = st.stock.filter((o) => o !== k); }
   c.done = k;
   if (c.lache) { p.rel = p.rel.filter((o) => o !== k); p.sac.push(k); st.ev.push({ k: "score", i }); return true; }
   if (isRelique(k)) { p.sac = p.sac.filter((o) => o !== k); p.rel.push(k); if (k === "r-nid") p.jeu.push("ronce", "ronce", "ronce"); if (p.rel.length > PLACES) { c.of = [...p.rel]; c.lache = true; c.done = ""; } else st.ev.push({ k: "score", i }); return true; }
   if (c.tri) { p.jeu.splice(p.jeu.indexOf(k), 1); return true; }
-  if (k === "rien") return true;
+  if (k === "rien" || PATHS[k]) return true;
   if (SHOP[k]) { if (k === "m-vie") p.hp = Math.min(p.max, p.hp + p.max * 0.4); else if (k === "m-force") p.force += 0.12; else if (k === "m-relique") p.don++; else { if (k === "m-tri") p.tri++; st.due++; } return true; }
   if (BETS[k]) {
     const lose = (q) => { p.hp = Math.max(1, p.hp * (1 - q)); }; let ok = 1; if (k === "b-sang") { lose(0.3); st.due += 2; } else if (k === "b-os") { ok = rnd(st) < 0.5 ? 1 : 0; if (ok) p.force += 0.35; else lose(0.5); }
@@ -815,12 +820,13 @@ function choices(st, p, many) {
 const hand = (p) => (has(p, "couronne") ? 4 : 3) + n(p, "eventail");
 function openPicks(st, altar = "") {
   st.back = st.phase; st.phase = "pick"; st.pickT = 15; st.altar = altar; if (!altar) st.due--;
-  const owed = here(st).some((p) => p.don > 0); // une relique gagnée, ou celle du lieu
+  const voies = altar === "chemin" ? some(st, lieux(st), 2) : [], owed = here(st).some((p) => p.don > 0); // une relique gagnée, ou celle du lieu
   st.picks = st.players.map((p) => {
     p.mv = p.aim = false; if (!p.down && (!altar || altar === "repos")) { p.hp = Math.min(p.max, p.hp + p.max * 0.12); p.inv = Math.max(p.inv, 1); }
     if (altar === "relique") { const mine = !owed || p.don > 0; if (p.don > 0) p.don--; return { of: [...p.sac.slice(0, 3), "rien"], done: p.gone || !mine ? "-" : "" }; }
     if (altar === "pacte") { const l = Object.keys(PACTES).filter((k) => k !== "p-non" && !(k === "p-ombre" && n(p, "second")) && !(k === "p-faim" && p.faim > 1)), of = []; while (of.length < 2) of.push(l.splice(Math.floor(rnd(st) * l.length), 1)[0]); return { of: [...of, "p-non"], done: p.gone ? "-" : "" }; }
-    if (altar) return { of: altar === "marchand" ? [...st.autel.left, "rien"] : altar === "pari" ? [...Object.keys(BETS), "rien"] : Object.keys(AUTEL), done: p.gone ? "-" : "" };
+    if (altar === "marchand") return { of: [...st.stock, "rien"], done: p.gone || st.partis.includes(p.i) ? "-" : "" };
+    if (altar) return { of: altar === "chemin" ? [...voies, "rien"] : altar === "pari" ? [...Object.keys(BETS), "rien"] : Object.keys(AUTEL), done: p.gone ? "-" : "" };
     if (p.tri > 0) { p.tri--; const l = [...new Set(p.jeu)], of = l.filter((k) => k === "ronce"); while (of.length < 6 && of.length < l.length) { const k = l[Math.floor(rnd(st) * l.length)]; if (!of.includes(k)) of.push(k); } return { of, tri: true, done: p.gone || !of.length ? "-" : "" }; }
     const of = choices(st, p, hand(p));
     return { of, done: p.gone || !of.length ? "-" : "" };
@@ -876,10 +882,10 @@ function treasure(st) {
 }
 /** Les coups qui tombent du ciel, là où le sol est marqué. */
 function markStep(st) { for (const m of st.marks) if ((m.t -= DT) <= 0) { st.ev.push({ k: m.feu ? "braise" : m.vif ? "foudre" : "terre", x: m.x, y: m.y }); for (const p of targets(st)) if (onGround(m, p, m.r + 6)) hurtHero(st, p, m.dmg); } st.marks = st.marks.filter((m) => m.t > 0); }
-/** Personne d'autre que les parfaits : si l'un des héros n'a pris aucun coup dans cette salle, un pacte apparaît parfois. Une fois par niveau (dans l'Abîme, tous les dix paliers au plus). */
+/** Personne d'autre que les parfaits : si l'un des héros n'a pris aucun coup dans cette salle, un pacte est parfois proposé. Une fois par niveau (dans l'Abîme, tous les dix paliers au plus). */
 function temptation(st) {
   if (!ouvert(st, "chemins") || st.autel || st.boss || st.kind === "rival" || st.room < 2 || st.room >= st.rooms || (st.pacte && st.room - st.pacte < 10) || !here(st).some((p) => p.touched === p.t0) || rnd(st) > 0.3) return;
-  for (const y of [270, 220, 330, 180, 390]) for (const x of [W / 2 + 85, W / 2 - 85, W / 2]) if (!st.autel && !blocked(st, x, y, 30) && targets(st).every((p) => dist(p, { x, y }) > 70)) { st.autel = { x, y, used: false, pacte: true }; st.pacte = st.room; st.ev.push({ k: "pacte", x, y }); }
+  st.pacte = st.room; st.offres = ["pacte"];
 }
 export function step(st, inputs = []) {
   if (st.phase === "won" || st.phase === "lost") { st.t += DT; st.players.forEach((p) => (p.downT += DT)); return st; }
@@ -888,7 +894,7 @@ export function step(st, inputs = []) {
     st.players.forEach((p) => { p.up += DT; if (p.off && !p.gone && (p.offT += DT) > 20) p.gone = true; });
     if (here(st).length > 1) st.pickT -= DT; // seul, on prend son temps
     st.picks.forEach((c, i) => { if (!c.done && (st.pickT <= 0 || st.players[i].gone)) pick(st, i, c.of[Math.floor(rnd(st) * c.of.length)]); });
-    if (st.picks.every((c) => c.done)) { st.phase = st.back; st.picks = null; }
+    if (st.picks.every((c) => c.done)) { suite(st); st.phase = st.back; st.picks = null; }
     return st;
   }
   if (st.phase === "enter") {
@@ -900,8 +906,8 @@ export function step(st, inputs = []) {
     st.players.forEach((p, i) => !p.gone && heroStep(st, p, inputs[i]));
     potStep(st); crackStep(st); lootStep(st); for (const s of [...st.shots]) shotStep(st, s); st.shots = st.shots.filter((s) => s.life > 0); if (st.due > 0) { openPicks(st); return st; } if (here(st).some((p) => p.don > 0)) { openPicks(st, "relique"); return st; }
     if (st.trou && targets(st).some((p) => dist(p, st.trou) < 20)) { lootStep(st, true); st.next = "cache"; enterRoom(st); return st; }
-    if (st.autel && !st.autel.used && targets(st).some((p) => dist(p, st.autel) < 40)) { st.autel.used = true; if (st.kind === "cache") treasure(st); else if (st.autel.k !== "marchand" || st.autel.left.length) { openPicks(st, st.autel.pacte ? "pacte" : st.kind); return st; } }
-    if (st.fork) for (const o of st.fork) { const d = Math.min(...targets(st).map((p) => dist(p, o))); if (d > 46) o.on = true; else if (o.on && d < 30 && st.next !== o.k) { if (!st.next) st.ev.push({ k: "door" }); st.next = o.k; st.ev.push({ k: "chemin", x: o.x, y: o.y, c: o.k }); } } // il faut y aller exprès ; on peut changer d'avis
+    if (st.offres.length && (st.t - st.fini > 0.6 || st.offres[0] !== "chemin")) { if (st.autel) st.autel.used = true; openPicks(st, st.offres.shift()); return st; } // le temps que le butin arrive
+    if (st.kind === "cache" && st.autel && !st.autel.used && targets(st).some((p) => dist(p, st.autel) < 40)) { st.autel.used = true; treasure(st); }
     const all = targets(st), over = all.filter((p) => p.y < -20).length;
     if (over) st.gateT += DT;
     if (over && (over === all.length || st.gateT > 10)) { lootStep(st, true); enterRoom(st); }

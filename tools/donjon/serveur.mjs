@@ -37,8 +37,8 @@ const begin = (r) => {
   r.st = create({ world: r.world, level: r.level, tour: r.tour, players: r.seats, seed: randomInt(2 ** 31) }); r.ev = [];
   r.seats.forEach((s, i) => { s.inp = null; if (!s.ws) r.st.players[i].off = true; });
 };
-const seat = (ws, { stick, pet, color, arbre, charmes, rune, voies, graines, mait, duel, deck, cartes }) => ({ ws, rune, voies, graines, mait, duel, deck, cartes, // create() vérifie tout ça
-  token: randomBytes(12).toString("hex"), stick: branch(stick) ? stick : "arc", pet: isPet(pet) ? pet : "cat", color: Number(color) || 0, arbre: Math.trunc(Number(arbre)) || 0, charmes, inp: null, seq: 0 });
+const seat = (ws, { stick, pet, color, arbre, charmes, rune, voies, graines, mait, duel, deck, cartes, or }) => ({ ws, rune, voies, graines, mait, duel, deck, cartes, or, // create() vérifie tout ça
+  token: randomBytes(12).toString("hex"), stick: branch(stick) ? stick : "arc", pet: isPet(pet) ? pet : null, color: Number(color) || 0, arbre: Math.trunc(Number(arbre)) || 0, charmes, inp: null, seq: 0 });
 const num = (v) => (typeof v === "number" && Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
 const wss = new WebSocketServer({ server: http, path: "/donjon-ws", maxPayload: 4096 });
@@ -74,7 +74,7 @@ wss.on("connection", (ws) => {
     if (m.t === "i") { s.inp = { x: num(m.x), y: num(m.y), d: !!m.d }; s.seq = Number.isSafeInteger(m.n) ? m.n : s.seq; }
     else if (m.t === "pick" && r.st && typeof m.k === "string") pick(r.st, me, m.k);
     else if (m.t === "ordre" && r.st) ranger(r.st, me, m.l);
-    else if (m.t === "stick" && branch(m.stick)) { s.stick = m.stick; s.rune = m.rune; s.arbre = Math.trunc(Number(m.arbre)) || s.arbre; for (const k of ["voies", "graines", "mait", "duel", "deck", "cartes"]) if (k in m) s[k] = m[k]; } // nouvelle branche en main : comptera à la prochaine partie
+    else if (m.t === "stick" && branch(m.stick)) { s.stick = m.stick; s.rune = m.rune; s.arbre = Math.trunc(Number(m.arbre)) || s.arbre; for (const k of ["voies", "graines", "mait", "duel", "deck", "cartes", "or"]) if (k in m) s[k] = m[k]; } // nouvelle branche en main : comptera à la prochaine partie
     else if (m.t === "again" && r.st && (r.st.phase === "won" || r.st.phase === "lost") && r.seats.every((x) => x.ws)) {
       if (m.next && r.st.phase === "won") { if (r.level < LEVELS) r.level++; else { const w = STORY.indexOf(r.world) + 1; r.world = STORY[w % STORY.length]; if (w === STORY.length) r.tour++; r.level = 1; } }
       begin(r); tell(r, code);
