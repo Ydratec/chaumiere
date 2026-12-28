@@ -242,7 +242,7 @@ const fx = (p) => (p.arbre >= WAKE_WOOD && branch(p.stick)?.fx) || "";
  * @param {{ world?: number, level?: number, tour?: number, players?: any[], seed?: number, abime?: boolean, defi?: boolean }} o
  * @returns {any} l'état de la partie */
 export function create({ world = 0, level = 1, tour = 0, players = [{ stick: "arc" }], seed = 1, abime = false, defi = false }) {
-  const st = { rng: seed | 0, t: 0, debut: 0, world, level, tour, abime: abime || defi, defi, first: Math.max(0, STORY.indexOf(world)), offres: [], stock: [], partis: [], next: "", fini: 0, fires: [], room: 0, rooms: abime || defi ? 999 : plan(world, level, tour).rooms, kind: "", autel: null, marks: [], pots: [], pacte: 0, trou: null, secrets: 0, duel: Math.max(0, ...players.map((p) => (Number.isSafeInteger(p.duel) ? Math.min(p.duel, 999) : 0))), boss: "", xp: 0, lvl: 1, due: 0, owed: 0, seve: 0, found: [], loot: [], phase: "fight", id: 1, waves: 0, pickT: 0,
+  const st = { rng: seed | 0, base: abime || defi ? seed | 0 : Math.imul(stage(world, level, tour), 0x2545f491), t: 0, debut: 0, world, level, tour, abime: abime || defi, defi, first: Math.max(0, STORY.indexOf(world)), offres: [], stock: [], partis: [], next: "", fini: 0, fires: [], room: 0, rooms: abime || defi ? 999 : plan(world, level, tour).rooms, kind: "", autel: null, marks: [], pots: [], pacte: 0, trou: null, secrets: 0, duel: Math.max(0, ...players.map((p) => (Number.isSafeInteger(p.duel) ? Math.min(p.duel, 999) : 0))), boss: "", xp: 0, lvl: 1, due: 0, owed: 0, seve: 0, found: [], loot: [], phase: "fight", id: 1, waves: 0, pickT: 0,
     walls: [], zones: [], pools: [], foes: [], shots: [], ev: [], picks: null,
     players: players.map((p, i) => ({ i, name: p.name ?? "", stick: branch(p.stick) ? p.stick : "arc", pet: isPet(p.pet) ? p.pet : null, color: Number.isInteger(p.color) && p.color >= 0 && p.color < 8 ? p.color : 0, arbre: Number.isInteger(p.arbre) ? clamp(p.arbre, 0, 9999) : 0, voies: grown(p, defi), mait: !defi && Number.isInteger(p.mait) ? clamp(p.mait, 0, 999) : 0, gn: 0, bk: 0, res: 1, resCd: 0, bite: 1, vent: false, again: true, petCd: 2, mute: defi, rune: isRune(p.rune) ? p.rune : "", spent: 0, nth: 0, echo: false, reap: 0, twin: false, charmes: wear(p.charmes, Number.isInteger(p.arbre) ? p.arbre : 0), dashT: 0, dashCd: 0, dx: 0, dy: 0, dash: [], atk: 0, force: 1, garde: 0, shell: true, touched: 0, t0: 0, frag: 1, faim: 1, x: W / 2, y: H - 60, a: -Math.PI / 2, hp: 100, max: 100, powers: {},
       cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, jeu: defi ? epreuve(seed).deck : deckOf(p.deck), joue: [], cartes: defi ? {} : levelsOf(p.cartes), or: defi ? [] : doreesOf(p.or), nv: {}, tri: 0, rel: [], pris: [], compte: null, sac: some({ rng: (seed + 7919 * (i + 1)) | 0 }, Object.keys(RELIQUES), 99), don: 0, nb: 0, serie: 0, bat: 0, lum: 0, orage: 0, chasse: 0, sil: false, off: false, offT: 0, gone: false, kills: 0 })) };
@@ -267,6 +267,16 @@ const LAYOUTS = [ // arène de 10 × 18 cases de 32 : [colonne, ligne, largeur, 
   [[2, 5, 1, 2], [3, 6, 2, 1], [7, 9, 1, 2], [5, 10, 2, 1]], [[4.5, 4.5, 1, 1], [2, 7.5, 1, 1], [7, 7.5, 1, 1], [4.5, 10.5, 1, 1]], [[0, 5, 2, 1], [8, 5, 2, 1], [3.5, 8, 3, 1], [0, 11.5, 2, 1], [8, 11.5, 2, 1]],
   [[2.5, 4.5, 1, 2], [6.5, 9.5, 1, 2], [7, 5, 2, 1], [1, 10.5, 2, 1]], [[4.5, 5, 1, 3], [1.5, 9, 1, 1], [7.5, 9, 1, 1], [3, 12, 1, 1]], [[1, 6, 2, 2], [6.5, 11, 2, 1], [6, 5, 1, 1]], [[6, 4.5, 3, 1], [1, 8, 3, 1], [6, 11.5, 3, 1]],
 ];
+LAYOUTS.push( // d'autres plans : portes, piliers, couloirs, chicanes, enclos
+  [[0, 5, 4, 1], [6, 5, 4, 1], [4, 9, 2, 2]], [[2, 5, 1, 1], [4.5, 6.5, 1, 1], [7, 8, 1, 1], [4.5, 9.5, 1, 1], [2, 11, 1, 1]], [[3, 5, 1, 5], [6, 7, 1, 5]], [[0, 5, 6, 1], [4, 9, 6, 1]],
+  [[2, 6, 6, 1], [2, 10, 6, 1]], [[4, 6, 2, 1], [4, 9, 2, 1], [1, 7.5, 1, 1], [8, 7.5, 1, 1], [4, 12, 2, 1]], [[2, 5, 2, 2], [6, 5, 2, 2], [2, 10, 2, 2], [6, 10, 2, 2]], [[0, 6, 1, 5], [9, 6, 1, 5], [4, 8, 2, 2]],
+  [[1, 5, 3, 1], [1, 6, 1, 2], [6, 10, 3, 1], [8, 8, 1, 2]], [[4, 5, 1, 2], [5, 8, 1, 2], [4, 11, 1, 2]], [[1, 5, 1, 1], [3, 7, 1, 1], [5, 9, 1, 1], [7, 11, 1, 1]], [[0, 8, 4, 1], [6, 8, 4, 1], [2, 5, 1, 1], [7, 5, 1, 1], [2, 11, 1, 1], [7, 11, 1, 1]],
+  [[2, 5, 6, 1], [2, 6, 1, 2], [7, 6, 1, 2]], [[2, 9, 1, 3], [7, 9, 1, 3], [2, 12, 6, 1]], [[3, 5, 1, 1], [6, 5, 1, 1], [1, 8, 1, 1], [4.5, 8, 1, 1], [8, 8, 1, 1], [3, 11, 1, 1], [6, 11, 1, 1]], [[0, 5, 1, 2], [2.5, 8, 2, 1], [6, 6, 2, 1], [8.5, 10, 1.5, 1], [4, 12, 2, 1]],
+);
+/** Un niveau est toujours le même (murs, pièges, jarres, monstres) : on peut l'apprendre et recommencer. `fn` tire ses hasards de st.base (le niveau ; ou la graine, au défi et dans l'Abîme) et de l'endroit `n`, sans toucher au hasard de la partie (cartes, reliques, butin). */
+function fige(st, n, fn) { const k = st.rng; st.rng = Math.imul(st.base ^ Math.imul(n + 1, 0x9e3779b1), 0x85ebca6b); const r = fn(); st.rng = k; return r; }
+/** Le plan d'une salle : chacun sert une fois avant de revenir, à l'endroit ou en miroir. */
+const layout = (st) => { const l = fige(st, -7, () => some(st, LAYOUTS.slice(1), LAYOUTS.length - 1)), n = Math.floor(st.room) - 2, flip = fige(st, st.room * 64 + 1, () => rnd(st) < 0.5); return l[n % l.length].map(([x, y, w, h]) => [flip ? 10 - x - w : x, y, w, h]); };
 const some = (st, l, c) => { const out = [], left = [...l]; while (out.length < c && left.length) out.push(left.splice(Math.floor(rnd(st) * left.length), 1)[0]); return out; };
 const quiet = (st) => !!st.kind && st.kind !== "elite" && st.kind !== "rival";
 /** Une chose n'arrive qu'à partir de son étape (OUVRE, cartes.js) : le début reste simple. */
@@ -295,14 +305,14 @@ function enterRoom(st) {
   const P = plan(st.world, st.level, st.tour), boss = (st.boss = st.abime ? (st.room % 10 === 0 ? WORLDS[st.world].boss ?? "roi" : st.room % 5 === 0 ? "brute" : "") : st.room === st.rooms ? P.boss : st.room === P.mini ? "brute" : ""), D = hard(st);
   st.kind = !boss && (st.abime ? st.room % 10 === 9 : P.repos.includes(st.room)) ? "repos" : boss ? "" : !hidden && !st.defi && (st.abime ? st.room % 10 === 8 : st.room === P.rival) ? "rival" : st.next; st.next = ""; st.offres = []; st.fires = [];
   const calm_ = quiet(st); st.autel = calm_ ? { x: W / 2, y: 262, used: false, k: hidden ? ["coffre", "ermite", "source", ...(here(st).every((p) => branch(p.stick).rare < 3) ? ["etabli"] : [])].at(Math.floor(rnd(st) * 4)) ?? "coffre" : st.kind } : null; st.marks = [];
-  st.walls = (boss ? LAYOUTS[boss === "brute" || boss === "reine" ? 0 : 6] : hidden ? [[0, 2, 2, 2], [8, 2, 2, 2], [0, 5, 2, 3], [8, 5, 2, 3], [0, 9, 2, 2], [8, 9, 2, 2], [0, 12, 3, 2], [7, 12, 3, 2]] : st.kind === "rival" ? LAYOUTS[6] : calm_ ? [[1, 7, 1, 1], [8, 7, 1, 1], [2, 4.5, 1, 1], [7, 4.5, 1, 1]] : LAYOUTS[st.room === 1 ? 0 : 1 + Math.floor(rnd(st) * (LAYOUTS.length - 1))]).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T }));
+  st.walls = (boss ? LAYOUTS[boss === "brute" || boss === "reine" ? 0 : 6] : hidden ? [[0, 2, 2, 2], [8, 2, 2, 2], [0, 5, 2, 3], [8, 5, 2, 3], [0, 9, 2, 2], [8, 9, 2, 2], [0, 12, 3, 2], [7, 12, 3, 2]] : st.kind === "rival" ? LAYOUTS[6] : calm_ ? [[1, 7, 1, 1], [8, 7, 1, 1], [2, 4.5, 1, 1], [7, 4.5, 1, 1]] : st.room === 1 ? LAYOUTS[0] : layout(st)).map(([x, y, w, h]) => ({ x: x * T, y: y * T, w: w * T, h: h * T }));
   st.zones = [];
-  if (!st.defi && ouvert(st, "chemins") && st.room >= 2 && !boss && !calm_ && st.kind !== "rival" && st.walls.length && st.secrets <= st.room / 12 && rnd(st) < 0.08) { const l = st.walls.filter((w) => w.w * w.h <= 2 * T * T), w = (l.length ? l : st.walls)[Math.floor(rnd(st) * (l.length || st.walls.length))]; w.fente = 3; st.secrets++; }
-  if (st.room >= 2 && !boss && !calm_ && st.kind !== "rival") for (let k = 0; k < 3; k++) {
+  if (!st.defi && ouvert(st, "chemins") && st.room >= 2 && !boss && !calm_ && st.kind !== "rival" && st.walls.length && st.secrets <= st.room / 12) fige(st, st.room * 64 + 4, () => { if (rnd(st) >= 0.08) return; const l = st.walls.filter((w) => w.w * w.h <= 2 * T * T), w = (l.length ? l : st.walls)[Math.floor(rnd(st) * (l.length || st.walls.length))]; w.fente = 3; st.secrets++; });
+  if (st.room >= 2 && !boss && !calm_ && st.kind !== "rival") fige(st, st.room * 64 + 2, () => { for (let k = 0; k < 3; k++) {
     const r = 26 + rnd(st) * 12, z = { x: 40 + rnd(st) * (W - 80), y: 130 + rnd(st) * (H - 290), r };
     if (!inWall(st, z.x, z.y, r * 0.8) && st.zones.every((o) => dist(o, z) > o.r + r)) st.zones.push(z);
-  }
-  st.pots = []; if (!boss) for (let k = 0; k < 40 && st.pots.length < (hidden ? 6 : 2 + (st.room % 3)); k++) { const o = { id: st.id++, x: 24 + rnd(st) * (W - 48), y: 70 + rnd(st) * (H - 230) }; if (!blocked(st, o.x, o.y, 16) && Math.abs(o.x - W / 2) > 30 && (!st.autel || dist(o, st.autel) > 62) && st.pots.every((q) => dist(q, o) > 34)) st.pots.push(o); }
+  } });
+  st.pots = []; if (!boss) fige(st, st.room * 64 + 3, () => { for (let k = 0; k < 40 && st.pots.length < (hidden ? 6 : 2 + (st.room % 3)); k++) { const o = { id: st.id++, x: 24 + rnd(st) * (W - 48), y: 70 + rnd(st) * (H - 230) }; if (!blocked(st, o.x, o.y, 16) && Math.abs(o.x - W / 2) > 30 && (!st.autel || dist(o, st.autel) > 62) && st.pots.every((q) => dist(q, o) > 34)) st.pots.push(o); } });
   here(st).forEach((p, k, all) => { if (st.room > 1 && !hidden && p.voies.racines >= 3 && !p.down) p.hp = Math.min(p.max, p.hp + p.max * 0.04); p.shell = true; p.t0 = p.touched; if (!fusion(p, "hallali")) p.chasse = 0; if (st.room > 1 && n(p, "rosee") && !p.down) p.hp = Math.min(p.max, p.hp + p.max * Math.min(0.5, 0.06 * n(p, "rosee") * b(p, "rosee") * (fusion(p, "source") ? 2 : 1))); if (st.room > 1 && has(p, "racine") && !p.down) p.hp = Math.min(p.max, p.hp + 8); p.gx = W / 2 + (all.length > 1 ? (k ? 40 : -40) : 0); if (st.room > 1) { if (p.y > -20) { p.x = W / 2; p.y = -20; } p.y += NEXT; } else { p.x = p.gx; p.y = H - 60; } p.inv = 1; p.a = -Math.PI / 2; p.psn = p.gel = p.rac = 0; if (st.room > 1 && fx(p) === "tendre" && !p.down) p.hp = Math.min(p.max, p.hp + 7); });
   st.waves = boss || calm_ || st.kind === "rival" ? 0 : D.waves;
   if (st.phase === "fight") begin(st);
@@ -313,7 +323,7 @@ function begin(st) {
   if (quiet(st)) return unlock(st); st.phase = "fight"; st.debut = st.t;
   if (st.boss) { const f = spawn(st, st.boss, W / 2, 120, D, D.boss); f.lot = 5; f.dmg *= D.bossDmg; }
   else if (st.kind === "rival") { const f = spawn(st, "rival", W / 2, 130, D, D.boss * (1 + 0.07 * st.duel)); f.lot = 5; f.dmg *= D.bossDmg; f.sub = Object.keys(SUBS)[(st.duel * 5 + st.world) % Object.keys(SUBS).length]; }
-  else wave(st, D);
+  else fige(st, st.room * 64 + 10 + st.waves, () => wave(st, D));
 }
 function spawn(st, k, x, y, D, extra = 1) {
   const F = FOES[k], hp = Math.round(F.hp * D.hp * extra);
@@ -333,16 +343,16 @@ function wave(st, D) {
     const k = ok[Math.floor(rnd(st) * ok.length)];
     b -= FOES[k].cost;
     let x = W / 2, y = 90; // loin des joueurs et hors des murs
-    for (let i = 0; i < 40; i++) {
+    const far_ = st.rng; for (let i = 0; i < 40; i++) {
       x = 30 + rnd(st) * (W - 60); y = 40 + rnd(st) * (H * 0.75);
       if (!blocked(st, x, y, 16) && here(st).every((p) => dist(p, { x, y }) > 140)) break;
-    }
+    } st.rng = far_ + 0x6d2b79f5 | 0; // où que soit le héros, la suite de la vague ne change pas
     for (let i = 0; i < (FOES[k].pack ?? 1); i++) { // une bande arrive groupée, mais jamais dans un mur
       if (FOES[k].team && !i) for (const q of [-1, 1]) { const m = FOES[k].team[st.world] ?? "archer", o = !blocked(st, x + q * 26, y - 26, 13); spawn(st, m, o ? x + q * 26 : x + q, o ? y - 26 : y, D).lot = FOES[k].cost / 3; }
       const u = FOES[k].pack ? x + (i - 1) * 20 : x, v = FOES[k].pack ? y + (i % 2) * 14 : y, ok = !blocked(st, u, v, FOES[k].r + 1); spawn(st, k, ok ? u : x + i, ok ? v : y, D).lot = FOES[k].cost / (FOES[k].team ? 3 : FOES[k].pack ?? 1); // ce qu'il laissera
     }
     if (k === "jumeau") { const [a, c] = st.foes.slice(-2); a.tw = c.id; c.tw = a.id; c.side = 1; }
-    if (!FOES[k].pack && (st.kind === "elite" ? st.foes.filter((f) => f.el).length < 2 : at(st) > 2 && !st.foes.some((f) => f.el) && rnd(st) < 0.1 + Math.min(0.15, at(st) * 0.005))) { const f = st.foes.at(-1); f.el = ["vif", "dur", "epineux", "givre"][Math.floor(rnd(st) * 4)]; f.hp = f.max = Math.round(f.max * (f.el === "dur" ? 2.4 : 1.6)); f.r *= 1.12; f.lot *= 2.2; } // un champion
+    const luck = rnd(st), el = ["vif", "dur", "epineux", "givre"][Math.floor(rnd(st) * 4)]; if (!FOES[k].pack && (st.kind === "elite" ? st.foes.filter((f) => f.el).length < 2 : at(st) > 2 && !st.foes.some((f) => f.el) && luck < 0.1 + Math.min(0.15, at(st) * 0.005))) { const f = st.foes.at(-1); f.el = el; f.hp = f.max = Math.round(f.max * (f.el === "dur" ? 2.4 : 1.6)); f.r *= 1.12; f.lot *= 2.2; } // un champion
   }
 }
 
@@ -942,7 +952,7 @@ export function step(st, inputs = []) {
   else if (!here(st).some((p) => !p.down)) st.phase = "lost";
   if (st.phase === "lost") return st;
   if (!st.foes.length) {
-    if (st.waves > 0) wave(st, hard(st));
+    if (st.waves > 0) fige(st, st.room * 64 + 10 + st.waves, () => wave(st, hard(st)));
     else if (st.room >= st.rooms) { if (st.loot.length) return st; st.phase = "won"; st.shots = []; st.players.forEach((p) => { p.down = false; p.mv = p.aim = false; p.downT = 0; }); }
     else { st.shots = []; st.pools = []; st.marks = []; st.fires = []; unlock(st); for (const p of st.players) if (p.down && !p.gone) { p.down = false; p.hp = p.max * 0.3; p.up = 0; } temptation(st); }
   }

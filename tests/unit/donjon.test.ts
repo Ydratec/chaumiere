@@ -411,3 +411,17 @@ test("donjon : un tir perd un tiers de sa force par monstre traversé, 30 % par 
   const a = hits("arc", {}, [[160, 320]]), b = hits("arc", { double: 1 }, [[160, 320]]), c = hits("epee", {}, [[160, 365]]), d = hits("epee", { double: 1 }, [[160, 365]]); assert.ok(Math.abs(a.cd / b.cd - LOSS.double) < 0.01); assert.equal(c.cd, d.cd);
   const st = solo({}, { players: [{ stick: "fronde" }], seed: 2 }); st.walls = []; st.foes = []; st.waves = 9; st.shots = [{ id: 1, by: 0, k: "fronde", x: 160, y: 12, vx: 0, vy: -380, r: 5, dmg: 10, life: 2, bounce: 1, pass: 0, hit: [], boost: true, ret: false }] as never; for (let i = 0; i < 4; i++) step(st); assert.ok(Math.abs(st.shots[0].dmg - 10 * LOSS.bounce) < 0.01);
 });
+test("donjon : un niveau recommencé est identique, où que soit le héros ; et toutes ses salles se traversent", () => {
+  const see = (seed: number, x: number, opt: object = {}) => { // la suite des salles et des vagues, en balayant les monstres
+    const st: any = create({ players: [{ stick: "arc" }], seed, world: STORY[1], level: 17, ...opt } as never), out: unknown[] = []; let last = "";
+    for (let i = 0; i < 20000 && st.room < 12 && st.phase !== "won"; i++) {
+      const p = st.players[0]; p.hp = p.max; if (st.phase === "pick") pick(st, 0, st.altar === "pacte" ? "p-non" : st.picks[0].of.includes("rien") ? "rien" : st.picks[0].of[seed % st.picks[0].of.length]);
+      if (st.phase === "exit") { p.x = 160; p.y = Math.min(p.y, 20); st.trou = null; } else if (st.phase === "fight") { p.x = x; const k = `${st.room}.${st.waves}`; if (k !== last) { last = k; out.push([k, st.walls.map((w: any) => [w.x, w.y, w.w, w.h]), st.zones, st.pots.length, st.foes.map((f: any) => [f.k, f.el])]); } st.foes = []; }
+      step(st, [{ x: 0, y: st.phase === "exit" ? -1 : 0 }] as never); st.ev = [];
+    } return out; };
+  const a = see(1, 40); assert.ok(a.length > 12); assert.deepEqual(a, see(2, 280)); assert.notDeepEqual(a, see(1, 40, { level: 18 })); assert.notDeepEqual(see(1, 40, { abime: true }), see(2, 40, { abime: true }));
+  const walls = new Set(a.map((o: any) => JSON.stringify(o[1])).filter((w) => w !== "[]")), rooms = new Set(a.map((o: any) => o[0].split(".")[0])); assert.ok(walls.size >= rooms.size - 4); // pas deux fois le même plan
+  const seen = new Set<string>(); for (let level = 1; level < 21; level++) { const st: any = create({ players: [{ stick: "arc" }], world: STORY[2], level }); for (let r = 0; r < 14 && st.phase !== "won"; r++) { st.phase = "exit"; st.foes = []; st.waves = 0; st.offres = []; st.due = 0; st.trou = null; st.players[0].don = 0; st.players[0].x = 160; st.players[0].y = -30; step(st, [{ x: 0, y: -1 }] as never); if (st.phase === "exit") continue;
+    seen.add(JSON.stringify(st.walls)); const q = [[160, 516]], ok = new Set(["160,516"]); while (q.length) { const [x, y] = q.pop()!; for (const [u, v] of [[8, 0], [-8, 0], [0, 8], [0, -8]]) { const X = x + u, Y = y + v, k = `${X},${Y}`; if (X < 12 || X > 308 || Y < 12 || Y > 564 || ok.has(k) || st.walls.some((w: any) => X > w.x - 11 && X < w.x + w.w + 11 && Y > w.y - 11 && Y < w.y + w.h + 11)) continue; ok.add(k); q.push([X, Y]); } } assert.ok(ok.has("160,20"), JSON.stringify(st.walls)); } }
+  assert.ok(seen.size > 35);
+});
