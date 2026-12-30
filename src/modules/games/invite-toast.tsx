@@ -29,11 +29,17 @@ export function InviteToast({ roomId, me, people, quiz }: { roomId: string; me: 
     setInv({ key: m.id, from: m.host, text: m.target ? `te défie au Quiz : ${what}` : `lance une partie de Quiz : ${what}`, href: `/r/${roomId}/quiz?m=${m.id}` });
   });
 
+  const onLive = useEffectEvent((s: { id: string; host: string; title: string }) => {
+    if (s.host === me) return;
+    setInv({ key: s.id, from: s.host, text: `lance des questions en direct : ${s.title}`, href: `/r/${roomId}/live/${s.id}` });
+  });
+
   useEffect(() => {
     const ch = sb
       .channel(`invites-${roomId}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "games", filter: `room_id=eq.${roomId}` }, (p) => onGame(p.new as never))
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "quiz_matches", filter: `room_id=eq.${roomId}` }, (p) => onQuiz(p.new as never))
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "live_sessions", filter: `room_id=eq.${roomId}` }, (p) => onLive(p.new as never))
       .subscribe();
     return () => { sb.removeChannel(ch); };
   }, [sb, roomId]);
