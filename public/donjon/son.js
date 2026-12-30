@@ -42,6 +42,9 @@ const SHOTS = {
 const SOUNDS = {
   ...SHOTS,
   hit: () => { air(700 * w(0.2), 260, 0.06, 0.26); tone(190 * w(0.12), 80, 0.07, 0.17, { type: "triangle" }); }, crit: () => { air(1400, 300, 0.12, 0.4); tone(740 * w(0.03), 370, 0.14, 0.13, { type: "triangle" }); },
+  "h-hache": () => { tone(130 * w(), 42, 0.2, 0.42, { type: "triangle" }); air(620, 140, 0.16, 0.5, { q: 0.7 }); air(2600, 1200, 0.03, 0.24, { q: 3 }); }, "h-epee": () => { air(2400 * w(), 700, 0.08, 0.3, { q: 1.6 }); tone(230 * w(), 90, 0.07, 0.14, { type: "triangle" }); }, "h-dague": () => air(3600 * w(), 1500, 0.04, 0.24, { q: 2.5 }), "h-lance": () => { air(1800 * w(), 420, 0.07, 0.32, { q: 2 }); tone(260 * w(), 70, 0.08, 0.18, { type: "triangle" }); },
+  "h-arc": () => { tone(290 * w(), 130, 0.05, 0.2, { type: "triangle" }); air(1500 * w(), 500, 0.04, 0.24, { q: 2 }); }, "h-arbalete": () => { tone(170 * w(), 50, 0.14, 0.36, { type: "triangle" }); air(1300, 260, 0.09, 0.42); }, "h-fronde": () => { air(1000 * w(), 700, 0.035, 0.34, { q: 4 }); tone(400 * w(), 210, 0.04, 0.12, { type: "triangle" }); },
+  "h-sceptre": () => { tone(660 * w(0.02), 990, 0.22, 0.1); tone(180, 80, 0.12, 0.18, { type: "triangle" }); }, "h-baguette": () => tone(1180 * w(0.05), 790, 0.08, 0.08),
   die: () => { air(900 * w(0.2), 130, 0.28, 0.3, { q: 0.8 }); tone(240 * w(0.2), 60, 0.24, 0.13, { type: "triangle" }); }, bigdie: () => { tone(120, 28, 1.5, 0.5); air(700, 70, 1.6, 0.6, { q: 0.5 }); [392, 494, 587, 784].forEach((f, i) => tone(f, f, 1.2, 0.12, { type: "triangle", at: 0.5 + i * 0.14 })); },
   ouch: () => { tone(150, 52, 0.22, 0.46, { type: "triangle" }); air(420, 160, 0.16, 0.4, { q: 0.8 }); }, dash: () => air(700 * w(), 2900, 0.2, 0.32, { q: 0.9, rise: 0.05 }),
   xp: () => { const f = 880 * T ** ([0, 2, 4, 7, 9][(R() * 5) | 0]); tone(f, f * 1.02, 0.1, 0.05); }, seve: () => { tone(420 * w(0.04), 640, 0.13, 0.12); }, coeur: () => [523, 784].forEach((f, i) => tone(f, f, 0.26, 0.12, { at: i * 0.08 })),
@@ -55,7 +58,7 @@ const SOUNDS = {
   touche: () => air(1500 * w(), 900, 0.035, 0.2, { q: 2 }),
 };
 const GAP = { hit: 0.045, xp: 0.05, die: 0.06, terre: 0.06, seve: 0.06, bloc: 0.08 }, heard = {}; // dix coups d'un coup ne font pas dix fois le bruit
-export function play(k) { if (!mode || A?.state !== "running" || !SOUNDS[k] || A.currentTime - (heard[k] ?? -1) < (GAP[k] ?? 0.03)) return; heard[k] = A.currentTime; SOUNDS[k](); }
+export function play(k) { if (!mode || A?.state !== "running" || !SOUNDS[k] || A.currentTime - (heard[k] ?? -1) < (GAP[k] ?? (k?.startsWith("h-") ? 0.045 : 0.03))) return; heard[k] = A.currentTime; SOUNDS[k](); }
 /** Un craquement de bois. */
 export function noise(len, f, v) { wake(); if (mode && A) air(f, f * 0.8, len, v * 1.3); }
 /** Une note de plus en plus haute : le compte des reliques. */

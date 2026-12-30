@@ -3,7 +3,7 @@
 import { boost, deckOf, doreesOf, elementOf, FUSIONS, levelsOf, MAX_STACK, OUVRE, POWERS, TYPES } from "./cartes.js";
 import { comptes, force, isRelique, PLACES, porte, RELIQUES } from "./reliques.js";
 import { awake, branch, drop, SUBS, WAKE_WOOD } from "./branches.js";
-import { gesture, late, spentOn, STYLE, VITE, voiesOf } from "./voies.js";
+import { gesture, spentOn, STYLE, VITE, voiesOf } from "./voies.js";
 export const W = 320, H = 576, T = 32, DT = 1 / 60, LEVELS = 20;
 /** La porte, en haut au milieu : demi-largeur du passage. GAP : longueur du pont jusqu'à la salle suivante. */
 export const GATE = 36, GAP = 80, NEXT = H + GAP;
@@ -97,9 +97,9 @@ const harder = (st) => {
   const q = Math.min(1, (at(st) - 6) / 45), e = 1 - 0.5 * q * Math.max(0, 1 - (st.room - 1) / (st.rooms * 0.4)) + 0.18 * q * Math.max(0, st.room / st.rooms - 0.5) * 2; D.hp *= e; D.dmg *= 1 + (e - 1) * 0.8; return D;
 };
 const sapRate = (st) => { if (st.abime) return (12 + 2 * at(st)) / (6 * hard(st).budget); const { world, level } = st, s = at(st), { rooms } = plan(world, level, st.tour); let b = 0; for (let r = 1; r <= rooms; r++) b += 1.2 * difficulty(level, r, 1, world, s - 1).budget; return (12 + 2 * s) / b; };
-/** Le niveau du héros, compté à partir de 0 (l'écran affiche un de plus), sans maximum. Chaque niveau donne +2 % de dégâts, +2 points de vie, et un point à placer dans une voie de l'arbre (voies.js). */
+/** Le niveau du héros, compté à partir de 0 (l'écran affiche un de plus), sans maximum. Chaque niveau donne +2 % de dégâts, +2 points de vie, et un point à placer dans l'arbre (voies.js). */
 export const treeCost = (n) => 10 + 6 * n;
-export const might = (p) => 1 + 0.02 * p.arbre + 0.05 * p.voies.bois, sturdy = (p) => 100 + 2 * p.arbre + 5 * p.voies.racines;
+export const might = (p) => 1 + 0.02 * p.arbre + 0.05 * spentOn(p.voies, "bois"), sturdy = (p) => 100 + 2 * p.arbre + 5 * spentOn(p.voies, "racines");
 /** La sève gagnée fait monter tout seul : renvoie [sève restante, niveau]. */
 export function climb(seve, tree) { while (seve >= treeCost(tree)) seve -= treeCost(tree++); return [seve, tree]; }
 /** Au début les gestes sont amples : moins d'attaques, mais chacune compte autant de plus. Le rythme normal vient avec le niveau. */
@@ -137,7 +137,7 @@ export const PETS = {
 /** Ce que coûte un article à cet endroit du jeu, et ce qu'un joueur peut encore dépenser. */
 export const price = (st, k) => Math.max(2, Math.round(SHOP[k].cost * (12 + 2 * at(st)))), purse = (st, p) => st.seve - p.spent;
 /** Le défi du jour : même monde de départ, même arme, même rune et même niveau de héros pour tout le monde. */
-export const DEFI_TREE = 18, DEFI_VOIES = { racines: 8, bois: 7, feuilles: 3 };
+export const DEFI_TREE = 18, DEFI_VOIES = { seve: 5, ecorce: 3, entaille: 5, echardes: 2, coupantes: 3 };
 export function epreuve(seed) { const o = { rng: seed | 0 }, one = (l) => l[Math.floor(rnd(o) * l.length)]; return { world: one(STORY), stick: `${one(Object.keys(SUBS))}-${Math.floor(rnd(o) * 36 ** 5).toString(36)}.2`, rune: one(Object.keys(RUNES)), deck: (() => { const l = Object.keys(POWERS), d = []; while (d.length < 12) d.push(l.splice(Math.floor(rnd(o) * l.length), 1)[0]); return d; })() }; }
 export const isPet = (k) => typeof k === "string" && Object.hasOwn(PETS, k);
 const petPower = (p) => (p.pet && !p.mute ? PETS[p.pet][1] : "");
@@ -232,7 +232,9 @@ const here = (st) => st.players.filter((p) => !p.gone);
 const targets = (st) => st.players.filter((p) => !p.gone && !p.off && !p.down);
 const n = (p, k) => p.powers[k] ?? 0;
 /** La force d'une carte : son niveau, gagné hors de la partie (`cartes`) et pendant (`nv`). */
-const b = (p, k) => boost(k, (p.cartes[k] ?? 0) + (p.nv[k] ?? 0), p.or.includes(k));
+const b = (p, k) => boost(k, (p.cartes[k] ?? 0) + (p.nv[k] ?? 0), Math.min(1, (p.pd[k] ?? 0) / (p.powers[k] || 1)));
+/** Reste-t-il un exemplaire doré à prendre ? Ils sortent les premiers. */
+export const gilded = (p, k) => { const c = (l) => (l ?? []).filter((o) => o === k).length; return c(p.joue) < c(p.or); };
 /** La porte reste fermée tant qu'on n'a pas choisi son chemin. */
 /** Ce que sait faire le bois de son bâton (WOODS dans branches.js). */
 const fx = (p) => (p.arbre >= WAKE_WOOD && branch(p.stick)?.fx) || "";
@@ -245,10 +247,10 @@ export function create({ world = 0, level = 1, tour = 0, players = [{ stick: "ar
   const st = { rng: seed | 0, base: abime || defi ? seed | 0 : Math.imul(stage(world, level, tour), 0x2545f491), t: 0, debut: 0, world, level, tour, abime: abime || defi, defi, first: Math.max(0, STORY.indexOf(world)), offres: [], stock: [], partis: [], next: "", fini: 0, fires: [], room: 0, rooms: abime || defi ? 999 : plan(world, level, tour).rooms, kind: "", autel: null, marks: [], pots: [], pacte: 0, trou: null, secrets: 0, duel: Math.max(0, ...players.map((p) => (Number.isSafeInteger(p.duel) ? Math.min(p.duel, 999) : 0))), boss: "", xp: 0, lvl: 1, due: 0, owed: 0, seve: 0, found: [], loot: [], phase: "fight", id: 1, waves: 0, pickT: 0,
     walls: [], zones: [], pools: [], foes: [], shots: [], ev: [], picks: null,
     players: players.map((p, i) => ({ i, name: p.name ?? "", stick: branch(p.stick) ? p.stick : "arc", pet: isPet(p.pet) ? p.pet : null, color: Number.isInteger(p.color) && p.color >= 0 && p.color < 8 ? p.color : 0, arbre: Number.isInteger(p.arbre) ? clamp(p.arbre, 0, 9999) : 0, voies: grown(p, defi), mait: !defi && Number.isInteger(p.mait) ? clamp(p.mait, 0, 999) : 0, gn: 0, bk: 0, res: 1, resCd: 0, bite: 1, vent: false, again: true, petCd: 2, mute: defi, rune: isRune(p.rune) ? p.rune : "", spent: 0, nth: 0, echo: false, reap: 0, twin: false, charmes: wear(p.charmes, Number.isInteger(p.arbre) ? p.arbre : 0), dashT: 0, dashCd: 0, dx: 0, dy: 0, dash: [], atk: 0, force: 1, garde: 0, shell: true, touched: 0, t0: 0, frag: 1, faim: 1, x: W / 2, y: H - 60, a: -Math.PI / 2, hp: 100, max: 100, powers: {},
-      cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, jeu: defi ? epreuve(seed).deck : deckOf(p.deck), joue: [], cartes: defi ? {} : levelsOf(p.cartes), or: defi ? [] : doreesOf(p.or), nv: {}, tri: 0, rel: [], pris: [], compte: null, sac: some({ rng: (seed + 7919 * (i + 1)) | 0 }, Object.keys(RELIQUES), 99), don: 0, nb: 0, serie: 0, bat: 0, lum: 0, orage: 0, chasse: 0, sil: false, off: false, offT: 0, gone: false, kills: 0 })) };
+      cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, jeu: defi ? epreuve(seed).deck : deckOf(p.deck), joue: [], cartes: defi ? {} : levelsOf(p.cartes), or: defi ? [] : doreesOf(p.or), pd: {}, nv: {}, tri: 0, rel: [], pris: [], compte: null, sac: some({ rng: (seed + 7919 * (i + 1)) | 0 }, Object.keys(RELIQUES), 99), don: 0, nb: 0, serie: 0, bat: 0, lum: 0, orage: 0, chasse: 0, sil: false, off: false, offT: 0, gone: false, kills: 0 })) };
   st.players.forEach((p) => { p.compte = comptes(p.pris, {}); p.powers = awake(p.stick, p.arbre); for (const c of p.charmes) { const g = CHARMES[c].give; if (g) p.powers[g] = Math.min(POWERS[g].max ?? MAX_STACK, n(p, g) + 1); }
     p.hp = p.max = Math.round((sturdy(p) + (fx(p) === "solide" ? 20 : 0) + (has(p, "coeur") ? 25 : 0)) * (has(p, "masque") ? 0.7 : 1)); });
-  st.due = Math.max(...st.players.map((p) => (p.voies.bois >= 8 ? 1 : 0) + Object.values(p.voies).reduce((a, q) => a + late(q), 0)));
+  st.due = Math.max(...st.players.map((p) => p.voies.depart));
   enterRoom(st);
   return st;
 }
@@ -313,7 +315,7 @@ function enterRoom(st) {
     if (!inWall(st, z.x, z.y, r * 0.8) && st.zones.every((o) => dist(o, z) > o.r + r)) st.zones.push(z);
   } });
   st.pots = []; if (!boss) fige(st, st.room * 64 + 3, () => { for (let k = 0; k < 40 && st.pots.length < (hidden ? 6 : 2 + (st.room % 3)); k++) { const o = { id: st.id++, x: 24 + rnd(st) * (W - 48), y: 70 + rnd(st) * (H - 230) }; if (!blocked(st, o.x, o.y, 16) && Math.abs(o.x - W / 2) > 30 && (!st.autel || dist(o, st.autel) > 62) && st.pots.every((q) => dist(q, o) > 34)) st.pots.push(o); } });
-  here(st).forEach((p, k, all) => { if (st.room > 1 && !hidden && p.voies.racines >= 3 && !p.down) p.hp = Math.min(p.max, p.hp + p.max * 0.04); p.shell = true; p.t0 = p.touched; if (!fusion(p, "hallali")) p.chasse = 0; if (st.room > 1 && n(p, "rosee") && !p.down) p.hp = Math.min(p.max, p.hp + p.max * Math.min(0.5, 0.06 * n(p, "rosee") * b(p, "rosee") * (fusion(p, "source") ? 2 : 1))); if (st.room > 1 && has(p, "racine") && !p.down) p.hp = Math.min(p.max, p.hp + 8); p.gx = W / 2 + (all.length > 1 ? (k ? 40 : -40) : 0); if (st.room > 1) { if (p.y > -20) { p.x = W / 2; p.y = -20; } p.y += NEXT; } else { p.x = p.gx; p.y = H - 60; } p.inv = 1; p.a = -Math.PI / 2; p.psn = p.gel = p.rac = 0; if (st.room > 1 && fx(p) === "tendre" && !p.down) p.hp = Math.min(p.max, p.hp + 7); });
+  here(st).forEach((p, k, all) => { if (st.room > 1 && !hidden && p.voies.seve && !p.down) p.hp = Math.min(p.max, p.hp + p.max * 0.015 * p.voies.seve); p.shell = true; p.t0 = p.touched; if (!fusion(p, "hallali")) p.chasse = 0; if (st.room > 1 && n(p, "rosee") && !p.down) p.hp = Math.min(p.max, p.hp + p.max * Math.min(0.5, 0.06 * n(p, "rosee") * b(p, "rosee") * (fusion(p, "source") ? 2 : 1))); if (st.room > 1 && has(p, "racine") && !p.down) p.hp = Math.min(p.max, p.hp + 8); p.gx = W / 2 + (all.length > 1 ? (k ? 40 : -40) : 0); if (st.room > 1) { if (p.y > -20) { p.x = W / 2; p.y = -20; } p.y += NEXT; } else { p.x = p.gx; p.y = H - 60; } p.inv = 1; p.a = -Math.PI / 2; p.psn = p.gel = p.rac = 0; if (st.room > 1 && fx(p) === "tendre" && !p.down) p.hp = Math.min(p.max, p.hp + 7); });
   st.waves = boss || calm_ || st.kind === "rival" ? 0 : D.waves;
   if (st.phase === "fight") begin(st);
 }
@@ -377,7 +379,7 @@ export function moveHero(st, p, inp, dt = DT) {
   if (p.rac > 0) return false; // cloué au sol
   if (p.dashT > 0) return true;
   const wood = fx(p), zone = (inZone(st, p) ? { slow: 0.5, ice: 1.45 }[WORLDS[st.world].zone] ?? 1 : 1) * (inPool(st, p) ? 0.55 : 1), soft = wood === "porte" ? Math.max(1, zone) : zone;
-  const k = (SPEED * soft * (p.gel > 0 ? 0.55 : 1) * (wood === "vif" ? 1.08 : 1) * (petPower(p) === "vitesse" ? 1.12 : 1) * (p.voies?.feuilles >= 15 ? 1.1 : 1) * dt * Math.min(1, 0.55 + l * 0.45)) / l;
+  const k = (SPEED * soft * (p.gel > 0 ? 0.55 : 1) * (wood === "vif" ? 1.08 : 1) * (petPower(p) === "vitesse" ? 1.12 : 1) * (1 + 0.025 * (p.voies?.vent ?? 0)) * dt * Math.min(1, 0.55 + l * 0.45)) / l;
   slide(st, p, x * k, y * k, HERO_R);
   if (st.phase === "exit" && y < 0 && p.y < 40) slide(st, p, clamp(W / 2 - p.x, -SPEED * dt, SPEED * dt) * -y / l, 0, HERO_R); // vers le haut, on est guidé vers la porte
   return true;
@@ -405,9 +407,10 @@ export function path(st, p, f, r = 11) {
 export const geyserOn = (t) => t % 3 > 1.9;
 
 // ---------- dégâts ----------
-function hitFoe(st, p, f, dmg, cross, from) {
+/** arm : { s: arme, a: sens du coup }, quand c'est l'arme elle-même qui touche. */
+function hitFoe(st, p, f, dmg, cross, from, arm) {
   if (f.act === "souffle") { dmg *= 1.5; cross = true; } // essoufflé, il encaisse plus
-  const wood = fx(p); if (p.rel.length) { p.bat++; if (p.bat % 5 === 0 && porte(p, "r-tambour")) cross = true; } dmg *= might(p) * force(st, p, f, FOES[f.k].boss) * (1 + 0.5 * n(p, "rage") * b(p, "rage") * (1 - p.hp / p.max)) * (has(p, "masque") ? 1.3 : 1) * (has(p, "miroir") && p.hp >= p.max ? 1.25 : 1) * (1 + 0.02 * p.mait) * (p.voies.bois >= 3 && f.hp >= f.max ? 1.5 : 1) * (p.mait >= STYLE && branch(p.stick).fam === "arc" && dist(p, f) > 150 ? 1.25 : 1) * (p.rune === "meute" ? 1 + 0.08 * Math.min(8, st.foes.length) : 1);
+  const wood = fx(p); if (p.rel.length) { p.bat++; if (p.bat % 5 === 0 && porte(p, "r-tambour")) cross = true; } dmg *= might(p) * force(st, p, f, FOES[f.k].boss) * (1 + 0.5 * n(p, "rage") * b(p, "rage") * (1 - p.hp / p.max)) * (has(p, "masque") ? 1.3 : 1) * (has(p, "miroir") && p.hp >= p.max ? 1.25 : 1) * (1 + 0.02 * p.mait) * (f.hp >= f.max ? 1 + 0.15 * p.voies.entaille : 1) * (p.mait >= STYLE && branch(p.stick).fam === "arc" && dist(p, f) > 150 ? 1.25 : 1) * (p.rune === "meute" ? 1 + 0.08 * Math.min(8, st.foes.length) : 1);
   let w = 0; if (ouvert(st, "elements")) { // les éléments de tes cartes contre le type du monstre
     const t = typeOf(st.world, f.k), mine = []; for (const k in p.powers) if (n(p, k)) { const e = elementOf(k); if (e) mine.push(e); }
     if (t && mine.includes(t.craint)) { w = 1; dmg *= 1.5 + 0.4 * n(p, "prisme") * b(p, "prisme"); } else if (t && mine.length && mine.every((e) => e === t.tient)) { w = -1; dmg *= 0.75; }
@@ -427,19 +430,19 @@ function hitFoe(st, p, f, dmg, cross, from) {
   if (wood === "resine" && rnd(st) < 0.25) f.slow = Math.max(f.slow, 1.5);
   if (f.k === "oursin" && f.cd <= 0) { f.cd = 1.3; for (let i = 0; i < 6; i++) foeShot(st, f, (i / 6) * Math.PI * 2 + f.ph, 130); }
   if (p.mait >= STYLE && branch(p.stick).fam === "baton") f.slow = Math.max(f.slow, 0.9);
-  f.hp -= dmg; f.hit = 0.12; if (p.voies.bois >= 25 && !FOES[f.k].boss && f.hp < f.max * 0.15 || axe && f.hp < f.max * 0.25) f.hp = 0;
+  f.hp -= dmg; f.hit = 0.12; if (!FOES[f.k].boss && f.hp < f.max * 0.03 * p.voies.achever || axe && f.hp < f.max * 0.25) f.hp = 0;
   if (n(p, "feu")) { f.burn = 3; f.burnD = 4 * n(p, "feu") * b(p, "feu") * might(p) * force(st, p); }
   if (n(p, "glace")) f.slow = Math.max(f.slow, 1 + 0.5 * n(p, "glace") * b(p, "glace"));
-  st.ev.push({ k: "hit", x: f.x, y: f.y - f.r, n: Math.round(dmg), b: cross ? 1 : 0, ...(w && { w }) });
-  f.by = p.i;
-  const F = FOES[f.k];
+  st.ev.push({ k: "hit", x: f.x, y: f.y - f.r, n: Math.round(dmg), b: cross ? 1 : 0, id: f.id, ...(w && { w }), ...arm });
+  f.by = p.i; if (arm) { f.ha = arm.a; f.hs = arm.s; }
+  const F = FOES[f.k]; if (arm?.s === "hache" && !F.boss) f.cale = 0.22; // la hache l'arrête net
   if (n(p, "vent") && !F.boss && F.speed && f.act !== "charge") { const d = dist(f, p) || 1, v = (5 + 3 * n(p, "vent")) * b(p, "vent"); slide(st, f, ((f.x - p.x) / d) * v, ((f.y - p.y) / d) * v, Math.min(f.r * 0.8, 9.5), F.fly); }
   if (n(p, "lumiere") && ++p.lum % 4 === 0) { f.slow = Math.max(f.slow, 1.5); st.ev.push({ k: "eclat", x: f.x, y: f.y }); if (!F.boss) { f.cd = Math.max(f.cd, 0.5 + 0.3 * n(p, "lumiere") * b(p, "lumiere")); if (f.act === "prepare" || f.act === "vise" || f.act === "enfle") f.act = ""; } }
   if (n(p, "fournaise") && rnd(st) < 0.2) { st.ev.push({ k: "braise", x: f.x, y: f.y }); near_(st, p, f, 62, 9 * n(p, "fournaise") * b(p, "fournaise"), (o) => { o.burn = 3; o.burnD = Math.max(o.burnD, 4 * n(p, "fournaise") * might(p)); }); }
-  if (p.rune === "sceau" && (f.mk = (f.mk ?? 0) + 1) > 4) { f.mk = 0; st.ev.push({ k: "sceau", x: f.x, y: f.y }); for (const o of st.foes) if (reachable(o) && dist(o, f) < 56 + o.r) { const d = 18 * might(p); o.hp -= d; o.hit = 0.12; o.by = p.i; st.ev.push({ k: "hit", x: o.x, y: o.y - o.r, n: Math.round(d), b: 1 }); } } // sans passer par hitFoe : un éclat n'en déclenche pas un autre
+  if (p.rune === "sceau" && (f.mk = (f.mk ?? 0) + 1) > 4) { f.mk = 0; st.ev.push({ k: "sceau", x: f.x, y: f.y }); for (const o of st.foes) if (reachable(o) && dist(o, f) < 56 + o.r) { const d = 18 * might(p); o.hp -= d; o.hit = 0.12; o.by = p.i; st.ev.push({ k: "hit", x: o.x, y: o.y - o.r, n: Math.round(d), b: 1, id: o.id }); } } // sans passer par hitFoe : un éclat n'en déclenche pas un autre
 }
 /** Blesse ceux qui entourent un point, sans passer par hitFoe : un éclat n'en déclenche pas un autre. */
-function near_(st, p, c, r, dmg, also) { const d = dmg * might(p) * force(st, p); for (const o of st.foes) if (o !== c && o.hp > 0 && reachable(o) && dist(o, c) < r + o.r) { o.hp -= d; o.hit = 0.12; o.by = p.i; also?.(o); st.ev.push({ k: "hit", x: o.x, y: o.y - o.r, n: Math.round(d), b: 0 }); } }
+function near_(st, p, c, r, dmg, also) { const d = dmg * might(p) * force(st, p); for (const o of st.foes) if (o !== c && o.hp > 0 && reachable(o) && dist(o, c) < r + o.r) { o.hp -= d; o.hit = 0.12; o.by = p.i; also?.(o); st.ev.push({ k: "hit", x: o.x, y: o.y - o.r, n: Math.round(d), b: 0, id: o.id }); } }
 function hurtHero(st, p, dmg, effect) {
   if (p.inv > 0 || p.down || p.off || p.gone) return;
   const power = petPower(p);
@@ -447,22 +450,24 @@ function hurtHero(st, p, dmg, effect) {
     if (power === "bouclier") p.petCd = PET_POWERS.bouclier.cd;
     p.inv = 0.7; st.ev.push({ k: "pet", i: p.i, p: power, x: p.x, y: p.y }); return;
   }
+  if (p.voies.esquive && rnd(st) < 0.03 * p.voies.esquive) { p.inv = 0.5; st.ev.push({ k: "evite", x: p.x, y: p.y }); return; }
   if (n(p, "garde") && p.garde <= 0 || has(p, "carapace") && p.shell) { if (n(p, "garde") && p.garde <= 0) p.garde = 14 / b(p, "garde"); else p.shell = false; p.inv = 0.7; st.ev.push({ k: "pet", i: p.i, p: "bouclier", x: p.x, y: p.y }); return; }
-  if (fx(p) === "paisible") dmg *= 0.88; dmg *= Math.max(0.3, 1 - 0.12 * n(p, "armure") * b(p, "armure")) * (1 + 0.3 * n(p, "verre")) * p.frag * (p.voies.racines >= 8 ? 0.88 : 1) * (p.mait >= STYLE && branch(p.stick).fam === "epee" ? 0.85 : 1) * Math.max(0.6, 1 - 0.05 * p.compte.vie * porte(p, "r-peau")); p.touched++; p.serie = 0;
-  if (effect) { p[effect[0]] = Math.max(p[effect[0]], effect[1] * (p.voies.racines >= 15 ? 0.5 : 1)); st.ev.push({ k: "mal", i: p.i, e: effect[0], x: p.x, y: p.y }); }
+  if (fx(p) === "paisible") dmg *= 0.88; dmg *= Math.max(0.3, 1 - 0.12 * n(p, "armure") * b(p, "armure")) * (1 + 0.3 * n(p, "verre")) * p.frag * (1 - 0.03 * p.voies.ecorce) * (p.mait >= STYLE && branch(p.stick).fam === "epee" ? 0.85 : 1) * Math.max(0.6, 1 - 0.05 * p.compte.vie * porte(p, "r-peau")); p.touched++; p.serie = 0;
+  if (effect) { p[effect[0]] = Math.max(p[effect[0]], effect[1] * (1 - 0.12 * p.voies.calme)); st.ev.push({ k: "mal", i: p.i, e: effect[0], x: p.x, y: p.y }); }
   p.hp -= dmg; p.inv = 0.7; p.hurt = 0.3;
   st.ev.push({ k: "ouch", i: p.i, x: p.x, y: p.y - 30, n: Math.round(dmg) });
+  if (p.voies.ronces) { st.ev.push({ k: "ronces", x: p.x, y: p.y }); for (const f of st.foes) if (reachable(f) && dist(f, p) < 80 + f.r) hitFoe(st, p, f, 10 * p.voies.ronces); }
   if (n(p, "riposte")) { st.ev.push({ k: "fleur", x: p.x, y: p.y }); for (const f of st.foes) if (reachable(f) && dist(f, p) < 95 + f.r) hitFoe(st, p, f, 20 * n(p, "riposte") * b(p, "riposte") * (fusion(p, "tessons") ? 3 : 1)); }
   if (p.hp <= 0 && n(p, "second")) { delete p.powers.second; p.hp = p.max * 0.45 * b(p, "second"); p.inv = 2.5; p.up = 0; st.ev.push({ k: "up", x: p.x, y: p.y }); return; }
-  if (p.hp <= 0 && p.again && p.voies.racines >= 25) { p.again = false; p.hp = p.max * 0.4; p.inv = 2.5; p.up = 0; st.ev.push({ k: "up", x: p.x, y: p.y }); for (const f of st.foes) if (reachable(f) && dist(f, p) < 150 && FOES[f.k].speed) { const d = dist(f, p) || 1, m = FOES[f.k].boss ? 20 : 80; f.slow = Math.max(f.slow, 2); slide(st, f, ((f.x - p.x) / d) * m, ((f.y - p.y) / d) * m, Math.min(f.r * 0.8, 9.5), FOES[f.k].fly); } return; }
+  if (p.hp <= 0 && p.again && p.voies.repousse) { p.again = false; p.hp = p.max * (0.15 + 0.09 * p.voies.repousse); p.inv = 2.5; p.up = 0; st.ev.push({ k: "up", x: p.x, y: p.y }); for (const f of st.foes) if (reachable(f) && dist(f, p) < 150 && FOES[f.k].speed) { const d = dist(f, p) || 1, m = FOES[f.k].boss ? 20 : 80; f.slow = Math.max(f.slow, 2); slide(st, f, ((f.x - p.x) / d) * m, ((f.y - p.y) / d) * m, Math.min(f.r * 0.8, 9.5), FOES[f.k].fly); } return; }
   if (p.hp <= 0) { p.hp = 0; p.down = true; p.downT = 0; p.rev = 0; }
 }
 const foeShot = (st, f, a, speed, more) => st.shots.push({ id: st.id++, by: -1, k: "os", x: f.x, y: f.y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, r: 5, dmg: f.dmg * 0.9, life: 5, bounce: 0, hit: [], boost: false, ...more });
 
 // ---------- compagnon ----------
 function petStep(st, p) {
-  const power = petPower(p), P = PET_POWERS[power], L = p.voies.feuilles, strong = 1 + 0.08 * L;
-  if (!p.mute && L >= 3 && (p.bite -= DT) <= 0) { const l = st.foes.filter((f) => reachable(f) && dist(f, p) < 170).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, L >= 25 ? 3 : 1); for (const f of l) { hitFoe(st, p, f, 5 * strong); st.ev.push({ k: "pet", i: p.i, p: "crocs", x: f.x, y: f.y }); } p.bite = l.length ? 2.4 / (1 + 0.02 * L) : 0.2; }
+  const power = petPower(p), P = PET_POWERS[power], L = spentOn(p.voies, "feuilles"), strong = 1 + 0.08 * L;
+  if (!p.mute && p.voies.coupantes && (p.bite -= DT) <= 0) { const l = st.foes.filter((f) => reachable(f) && dist(f, p) < 170).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, 1 + p.voies.volee); for (const f of l) { hitFoe(st, p, f, (3 + p.voies.coupantes) * strong); st.ev.push({ k: "pet", i: p.i, p: "crocs", x: f.x, y: f.y }); } p.bite = l.length ? 2.4 / (1 + 0.02 * L) : 0.2; }
   if (!P?.cd || (p.petCd -= DT) > 0 || power === "bouclier") return;
   const near = st.foes.filter((f) => reachable(f) && dist(f, p) < (power === "aboie" ? 95 : 140)).sort((a, b) => dist(a, p) - dist(b, p)), f = near[0];
   let x = p.x, y = p.y;
@@ -481,23 +486,27 @@ function petStep(st, p) {
 // ---------- héros ----------
 const DASH = 0.17;
 /** Secondes entre deux ruées. */
-export const dashWait = (p) => (p.rune === "jumelle" ? 2.3 : 1.7) * 0.78 ** (p.powers.elan ?? 0) * (p.charmes?.includes("plume") ? 0.7 : 1) / (1 + 0.015 * (p.voies?.feuilles ?? 0));
+export const dashWait = (p) => (p.rune === "jumelle" ? 2.3 : 1.7) * 0.78 ** (p.powers.elan ?? 0) * (p.charmes?.includes("plume") ? 0.7 : 1) / (1 + 0.015 * spentOn(p.voies ?? {}, "feuilles"));
 /** Où est la i-ième épine sur c. */
 export const thorn = (p, i, c, t) => { const a = t * 2.7 + (i / c) * Math.PI * 2; return [p.x + Math.cos(a) * 44, p.y - 6 + Math.sin(a) * 34]; };
+/** Secondes entre deux attaques. */
+export const swing = (p, S) => (S.cd * tempo(p.arbre)) / (1 + 0.25 * n(p, "vitesse") * b(p, "vitesse")) / (fx(p) === "souple" ? 1.1 : 1) / (S.speed ? LOSS.double ** n(p, "double") : 1);
+/** À la lame, Rebond allonge la portée. */
+const far_ = (p) => 1 + 0.25 * n(p, "rebond") * Math.min(1.5, b(p, "rebond"));
 function attack(st, p, S, foe) {
-  const G = gesture(p.mait), move = G > 0 && ++p.gn % (p.mait >= VITE ? 3 : 4) === 0, big = p.voies.bois >= 40 && ++p.bk % 5 === 0, slow = tempo(p.arbre), third = p.rune === "retour" && ++p.nth % 3 === 0, dmg = S.dmg * slow * (p.rune === "patience" && p.since >= 2 ? 3 : 1) * (p.rune === "marche" ? (S.move ? 1.15 : p.mv ? 0.6 : 1) : 1) * (third && !S.speed ? 2 : 1) * (big ? 3 : 1) * (p.vent ? 1.6 : 1) * (p.sil ? 1 + 0.8 * n(p, "lancee") * b(p, "lancee") : 1); p.vent = p.sil = false; if (move) st.ev.push({ k: "geste", i: p.i, x: p.x, y: p.y, s: S.sub }); p.since = 0; st.ev.push({ k: "tir", s: S.sub, x: p.x, y: p.y, i: p.i }); p.cd = (S.cd * slow) / (1 + 0.25 * n(p, "vitesse") * b(p, "vitesse")) / (fx(p) === "souple" ? 1.1 : 1) / (S.speed ? LOSS.double ** n(p, "double") : 1);
+  const G = gesture(p.mait), move = G > 0 && ++p.gn % (p.mait >= VITE ? 3 : 4) === 0, big = p.voies.hache > 0 && ++p.bk % 5 === 0, slow = tempo(p.arbre), third = p.rune === "retour" && ++p.nth % 3 === 0, dmg = S.dmg * slow * (p.rune === "patience" && p.since >= 2 ? 3 : 1) * (p.rune === "marche" ? (S.move ? 1.15 : p.mv ? 0.6 : 1) : 1) * (third && !S.speed ? 2 : 1) * (big ? 1.5 + 0.3 * p.voies.hache : 1) * (p.vent ? 1 + 0.15 * p.voies.vent : 1) * (p.sil ? 1 + 0.8 * n(p, "lancee") * b(p, "lancee") : 1); p.vent = p.sil = false; if (move) st.ev.push({ k: "geste", i: p.i, x: p.x, y: p.y, s: S.sub }); p.since = 0; st.ev.push({ k: "tir", s: S.sub, x: p.x, y: p.y, i: p.i }); p.cd = swing(p, S);
   if (p.echo) { p.echo = false; p.cd = 0.1; }
   const mates = targets(st).filter((q) => q !== p), shot = (a, v, o) => st.shots.push({ id: st.id++, by: p.i, k: S.sub, x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 5, dmg: dmg * 0.5 * G, life: 0.8, bounce: 0, pass: 0, hit: [], boost: false, ret: false, ...o });
-  if (p.voies.bois >= 15 && (p.ech = (p.ech ?? 0) + 1) % 4 === 0) for (let i = 0; i < 6; i++) shot(i * 1.047 + p.a, 330, { k: "arc", dmg: 9, life: 0.45, leaf: 1 });
+  if (p.voies.echardes && (p.ech = (p.ech ?? 0) + 1) % 4 === 0) for (let i = 0; i < 2 + p.voies.echardes; i++) shot((i * 6.283) / (2 + p.voies.echardes) + p.a, 330, { k: "arc", dmg: 9, life: 0.45, leaf: 1 });
   if (n(p, "foudre") && ++p.atk % (6 - n(p, "foudre")) === 0) { const l = st.foes.filter((f) => reachable(f) && dist(f, p) < 300).sort((a, b) => dist(a, p) - dist(b, p)).slice(0, 1 + n(p, "foudre")); for (const f of l) { hitFoe(st, p, f, 15 * b(p, "foudre")); if (fusion(p, "grele")) f.slow = Math.max(f.slow, 2.5); } if (l.length) st.ev.push({ k: "bolt", x: p.x, y: p.y, l: [[p.x, p.y - 20], ...l.map((f) => [f.x, f.y])] }); }
   if (!S.speed) { // épée : balayage devant soi, casse les tirs ennemis ; dos à dos avec l'ami, +50 %
-    const R = S.range * (1 + 0.25 * n(p, "rebond")), boost = mates.some((q) => dist(p, q) < 60), spin = move && S.sub === "dague", wide = n(p, "dos") || spin ? 3.2 : S.wide;
+    const R = S.range * far_(p), boost = mates.some((q) => dist(p, q) < 60), spin = move && S.sub === "dague", wide = n(p, "dos") || spin ? 3.2 : S.wide;
     if (spin) p.inv = Math.max(p.inv, 0.35);
     if (move && S.sub === "epee") shot(p.a, 340, { dmg: dmg * G, r: 15, pass: 99, life: 0.75 }); if (move && S.sub === "lance") shot(p.a, 560, { dmg: dmg * 1.6 * G, r: 8, pass: 99, life: 0.8 });
-    if (move && S.sub === "hache") for (let i = 1; i < 6; i++) { const x = p.x + Math.cos(p.a) * (40 + i * 34), y = p.y + Math.sin(p.a) * (40 + i * 34); if (x < 0 || y < 0 || x > W || y > H) break; st.ev.push({ k: "terre", x, y }); for (const f of st.foes) if (reachable(f) && f.fen !== p.gn && onGround({ x, y }, f, 30 + f.r)) { f.fen = p.gn; hitFoe(st, p, f, dmg * 0.8 * G); } }
+    if (move && S.sub === "hache") for (let i = 1; i < 6; i++) { const x = p.x + Math.cos(p.a) * (40 + i * 34), y = p.y + Math.sin(p.a) * (40 + i * 34); if (x < 0 || y < 0 || x > W || y > H) break; st.ev.push({ k: "terre", x, y }); for (const f of st.foes) if (reachable(f) && f.fen !== p.gn && onGround({ x, y }, f, 30 + f.r)) { f.fen = p.gn; hitFoe(st, p, f, dmg * 0.8 * G, false, null, { s: "hache", a: p.a }); } }
     const front = (o, r) => dist(p, o) < R + r && Math.cos(Math.atan2(o.y - p.y, o.x - p.x) - p.a) > (wide > 3 ? -2 : Math.cos(wide));
     for (const f of st.foes) if (reachable(f) && front(f, f.r)) {
-      hitFoe(st, p, f, dmg * (spin ? 2 * G : 1) * (1 + 0.5 * n(p, "double") * b(p, "double") + 0.15 * n(p, "perce") * b(p, "perce")) * (boost ? 1.5 : 1), boost, p);
+      hitFoe(st, p, f, dmg * (spin ? 2 * G : 1) * (1 + 0.5 * n(p, "double") * b(p, "double") + 0.15 * n(p, "perce") * b(p, "perce")) * (boost ? 1.5 : 1), boost, p, { s: S.sub, a: Math.atan2(f.y - p.y, f.x - p.x) });
       if (S.push) { const d = dist(f, p) || 1, m = FOES[f.k].boss ? 4 : S.push; slide(st, f, ((f.x - p.x) / d) * m, ((f.y - p.y) / d) * m, f.r * 0.8, FOES[f.k].fly); }
     }
     st.shots = st.shots.filter((s) => s.by >= 0 || !front(s, 4));
@@ -530,13 +539,12 @@ function heroStep(st, p, inp) {
   }
   petStep(st, p);
   p.garde = Math.max(0, p.garde - DT); p.dashCd = Math.max(0, p.dashCd - DT); if (!p.res && (p.resCd -= DT) <= 0) p.res = 1;
-  if (p.voies.racines >= 40 && p.hp < p.max / 3 && st.phase === "fight") p.hp += p.max * 0.015 * DT;
   if (n(p, "epines") && st.phase === "fight") { const c = 2 * n(p, "epines") + (fusion(p, "roncier") ? 2 : 0); for (let i = 0; i < c; i++) { const [x, y] = thorn(p, i, c, st.t); for (const f of st.foes) if (reachable(f) && !(f.orb > st.t) && hyp(f.x - x, f.y - y) < f.r + 8) { f.orb = st.t + 0.5; hitFoe(st, p, f, 7 * b(p, "epines")); } } }
-  const second = p.dashCd > 0 && p.voies.feuilles >= 8 && p.res > 0;
+  const second = p.dashCd > 0 && p.voies.doublon > 0 && p.res > 0;
   if (inp?.d && (p.dashCd <= 0 || second) && p.dashT <= 0 && p.rac <= 0) { // la ruée : courte, rapide, et rien ne touche
-    const l = hyp(inp.x || 0, inp.y || 0), a = l > 0.15 ? Math.atan2(inp.y, inp.x) : p.a; p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = DASH; p.dash = []; p.inv = Math.max(p.inv, DASH + 0.1); if (second) { p.res = 0; p.resCd = dashWait(p) * 2; } else { p.twin = p.rune === "jumelle" && !p.twin; p.dashCd = p.twin ? 0.05 : dashWait(p); } p.vent = p.voies.feuilles >= 15; p.sil = n(p, "lancee") > 0;
+    const l = hyp(inp.x || 0, inp.y || 0), a = l > 0.15 ? Math.atan2(inp.y, inp.x) : p.a; p.dx = Math.cos(a); p.dy = Math.sin(a); p.dashT = DASH; p.dash = []; p.inv = Math.max(p.inv, DASH + 0.1); if (second) { p.res = 0; p.resCd = dashWait(p) * (2.5 - 0.5 * p.voies.doublon); } else { p.twin = p.rune === "jumelle" && !p.twin; p.dashCd = p.twin ? 0.05 : dashWait(p); } p.vent = p.voies.vent > 0; p.sil = n(p, "lancee") > 0;
     if (n(p, "rafale")) { st.ev.push({ k: "souffle_", x: p.x, y: p.y }); near_(st, p, p, 85, 10 * n(p, "rafale") * b(p, "rafale"), (o) => { const F = FOES[o.k], d = dist(o, p) || 1; if (!F.boss && F.speed) slide(st, o, ((o.x - p.x) / d) * 46, ((o.y - p.y) / d) * 46, Math.min(o.r * 0.8, 9.5), F.fly); }); }
-    if (p.voies.feuilles >= 40) for (let i = 0; i < 8; i++) st.shots.push({ id: st.id++, by: p.i, k: "arc", x: p.x, y: p.y, vx: Math.cos(i * 0.785) * 300, vy: Math.sin(i * 0.785) * 300, r: 5, dmg: 12, life: 0.5, bounce: 0, pass: 1, hit: [], boost: false, leaf: 1 }); p.echo = p.rune === "echo"; st.ev.push({ k: "dash", i: p.i, x: p.x, y: p.y });
+    if (p.voies.bourrasque) for (let i = 0, c = 2 + p.voies.bourrasque; i < c; i++) st.shots.push({ id: st.id++, by: p.i, k: "arc", x: p.x, y: p.y, vx: Math.cos(p.a + (i * 6.283) / c) * 300, vy: Math.sin(p.a + (i * 6.283) / c) * 300, r: 5, dmg: 12, life: 0.5, bounce: 0, pass: 1, hit: [], boost: false, leaf: 1 }); p.echo = p.rune === "echo"; st.ev.push({ k: "dash", i: p.i, x: p.x, y: p.y });
     if (p.rune === "ancre") { for (const f of st.foes) { const e = dist(f, p); if (reachable(f) && !FOES[f.k].boss && FOES[f.k].speed && e < 150 && e > 8) { const m = Math.min(e - 6, 55); f.slow = Math.max(f.slow, 0.8); slide(st, f, ((p.x - f.x) / e) * m, ((p.y - f.y) / e) * m, Math.min(f.r * 0.8, 9.5), FOES[f.k].fly); } } st.ev.push({ k: "ancre", x: p.x, y: p.y }); }
   }
   if (p.dashT > 0) {
@@ -551,7 +559,7 @@ function heroStep(st, p, inp) {
   const S = branch(p.stick);
   p.mv = moveHero(st, p, inp);
   p.cd -= DT * (WORLDS[st.world].zone === "light" && inZone(st, p) ? 1.4 : 1) * (p.gel > 0 ? 0.7 : 1);
-  const R = S.range * (S.speed ? 1 : 1 + 0.25 * n(p, "rebond"));
+  const R = S.range * (S.speed ? 1 : far_(p));
   let best = null, score = Infinity;
   if (st.phase === "fight") for (const f of st.foes) {
     if (!reachable(f)) continue;
@@ -575,6 +583,7 @@ const PATTERNS = {
   roi5: ["charge", "sillon", "appel", "anneau", "ronde"], roi1: ["vague", "pluie", "appel", "rebonds", "spirale"], roi3: ["eventail", "saut", "appel", "spirale", "ronde"], roi2: ["charge", "rebonds", "pluie", "sillon", "croix"],
   roi6: ["bond", "pluie", "bond", "appel", "ronde"], roi7: ["couronne", "charge", "sillon", "appel", "rebonds"], roi8: ["rafale", "eventail", "saut", "croix", "rafale"], roi9: ["trou", "spirale", "saut", "rebonds", "couronne"],
 };
+export const ruse = (st) => at(st) > 11;
 function foeStep(st, f) {
   const F = FOES[f.k], D = hard(st);
   f.hit = Math.max(0, f.hit - DT);
@@ -589,7 +598,7 @@ function foeStep(st, f) {
   let vx = (p.x - f.x) / d, vy = (p.y - f.y) / d, v = F.speed * (f.el === "vif" ? 1.4 : 1) * (f.vite > st.t ? 1.4 : 1);
   f.cd -= k * (f.vite > st.t ? 1.4 : 1); f.actT -= k;
   if (f.k === "fantome") { const w = Math.sin(st.t * 2.2 + f.ph) * 0.9; [vx, vy] = [vx - vy * w, vy + vx * w]; }
-  const wise = at(st) > 11; // passé le premier monde, les bêtes communes ont un second coup
+  const wise = ruse(st); // passé le premier monde, les bêtes communes ont un second coup
   if (f.k === "archer") {
     if (f.act === "vise") { v = 0; if (f.actT <= 0) { const a = Math.atan2(f.dy, f.dx); for (const q of wise && ++f.n % 3 === 0 ? [-0.26, 0, 0.26] : [0]) foeShot(st, f, a + q, 175); f.act = ""; f.cd = 1.9; } }
     else if (f.cd <= 0 && sees(st, f, p)) { f.act = "vise"; f.actT = 0.55; f.dx = vx; f.dy = vy; v = 0; }
@@ -656,10 +665,10 @@ function foeStep(st, f) {
     case "bolet": // gonfle son chapeau, et ses spores empoisonnent le sol
       if (f.act === "enfle") { v = 0; if (f.actT <= 0) { st.pools.push({ x: f.x, y: f.y, r: 54, t: 4.5, a: 1 }); if (st.pools.length > 5) st.pools.shift(); st.ev.push({ k: "flaque", x: f.x, y: f.y, a: 1 }); near(54).forEach((q) => hurtHero(st, q, f.dmg, ["psn", 2])); f.act = ""; f.cd = 3.4; } } else if (f.cd <= 0 && d < 140) { f.act = "enfle"; f.actT = 0.8; v = 0; } break;
     case "lezard": { // court sans s'arrêter : le sol brûle derrière lui
-      f.a += clamp(Math.atan2(Math.sin(aim - f.a), Math.cos(aim - f.a)), -2.3 * k, 2.3 * k); if (blocked(st, f.x + Math.cos(f.a) * 16, f.y + Math.sin(f.a) * 16, 8)) f.a += 4.2 * k * (Math.sin(f.ph) > 0 ? 1 : -1) + 0.03; vx = Math.cos(f.a); vy = Math.sin(f.a); if (f.cd <= 0) { f.cd = 0.3; st.marks.push({ x: f.x, y: f.y, r: 17, t: 0.75, dmg: f.dmg * 0.7, feu: 1 }); } break; }
-    case "cendre": { const w = Math.sin(st.t * 3 + f.ph) * 0.8; [vx, vy] = [vx - vy * w, vy + vx * w]; if (d < 24) v = 0; if (f.cd <= 0 && d < 90) { f.cd = 1.25; st.marks.push({ x: f.x, y: f.y + 8, r: 25, t: 0.7, dmg: f.dmg, feu: 1 }); } break; } // vole au-dessus de toi et lâche des braises
+      f.a += clamp(Math.atan2(Math.sin(aim - f.a), Math.cos(aim - f.a)), -2.3 * k, 2.3 * k); if (blocked(st, f.x + Math.cos(f.a) * 16, f.y + Math.sin(f.a) * 16, 8)) f.a += 4.2 * k * (Math.sin(f.ph) > 0 ? 1 : -1) + 0.03; vx = Math.cos(f.a); vy = Math.sin(f.a); if (f.cd <= 0) { f.cd = 0.3; menace(st, { x: f.x, y: f.y, r: 17, t: 0.75, dmg: f.dmg * 0.7, feu: 1 }); } break; }
+    case "cendre": { const w = Math.sin(st.t * 3 + f.ph) * 0.8; [vx, vy] = [vx - vy * w, vy + vx * w]; if (d < 24) v = 0; if (f.cd <= 0 && d < 90) { f.cd = 1.25; menace(st, { x: f.x, y: f.y + 8, r: 25, t: 0.7, dmg: f.dmg, feu: 1 }); } break; } // vole au-dessus de toi et lâche des braises
     case "fondeur": // frappe le sol : une fissure court jusqu'à toi, et plus loin
-      if (f.act === "vise") { v = 0; if (f.actT <= 0) { for (const q of wise ? [-0.22, 0.22] : [0]) for (let i = 1; i < 8; i++) { const x = f.x + Math.cos(aim + q) * i * 40, y = f.y + Math.sin(aim + q) * i * 40; if (x < 8 || y < 8 || x > W - 8 || y > H - 8) break; st.marks.push({ x, y, r: 21, t: 0.5 + i * 0.1, dmg: f.dmg, feu: 1 }); } f.act = ""; f.cd = 2.8; } }
+      if (f.act === "vise") { v = 0; if (f.actT <= 0) { for (const q of wise ? [-0.22, 0.22] : [0]) for (let i = 1; i < 8; i++) { const x = f.x + Math.cos(aim + q) * i * 40, y = f.y + Math.sin(aim + q) * i * 40; if (x < 8 || y < 8 || x > W - 8 || y > H - 8) break; menace(st, { x, y, r: 21, t: 0.5 + i * 0.1, dmg: f.dmg, feu: 1 }); } f.act = ""; f.cd = 2.8; } }
       else if (f.cd <= 0 && d < 280) { f.act = "vise"; f.actT = 0.55; v = 0; } else if (d < 90) { vx = -vx; vy = -vy; } break;
     case "cerfvolant": { // tourne autour de toi et tire sans s'arrêter
       const q = Math.sin(f.ph) > 0 ? 1 : -1, far = clamp((d - 135) / 45, -1, 1); [vx, vy] = [vx * far - vy * q, vy * far + vx * q]; const e = hyp(vx, vy) || 1; vx /= e; vy /= e; if (f.cd <= 0 && d < 240) { f.cd = wise ? 1.5 : 1.9; foeShot(st, f, aim, 150); } break; }
@@ -668,7 +677,7 @@ function foeStep(st, f) {
       else if (f.act === "vent") { v = 0; for (const q of T_) { const e = dist(f, q) || 1; if (e < 230 && q.rac <= 0 && ((q.x - f.x) * f.dx + (q.y - f.y) * f.dy) / e > 0.7) slide(st, q, f.dx * 88 * DT, f.dy * 88 * DT, HERO_R); } if (f.actT < 1.05 - f.n * 0.4) { f.n++; foeShot(st, f, Math.atan2(f.dy, f.dx) + (f.n - 2) * 0.22, 170); } if (f.actT <= 0) { f.act = ""; f.cd = 2.2; } }
       else if (f.cd <= 0 && d < 210) { f.act = "vise"; f.actT = 0.6; f.dx = vx; f.dy = vy; v = 0; } break;
     case "nuee": // trois éclairs de suite, là où tu te trouves
-      if (f.act === "orage") { v = 0; if (f.actT <= 0) { st.marks.push({ x: p.x, y: p.y, r: 23, t: 0.75, dmg: f.dmg, vif: 1 }); if (++f.n > 2) { f.act = ""; f.cd = 2.6; } else f.actT = 0.42; } } else if (f.cd <= 0 && d < 260) { f.act = "orage"; f.actT = 0.5; f.n = 0; v = 0; } else if (d < 110) { vx = -vx; vy = -vy; } break;
+      if (f.act === "orage") { v = 0; if (f.actT <= 0) { menace(st, { x: p.x, y: p.y, r: 23, t: 0.75, dmg: f.dmg, vif: 1 }); if (++f.n > 2) { f.act = ""; f.cd = 2.6; } else f.actT = 0.42; } } else if (f.cd <= 0 && d < 260) { f.act = "orage"; f.actT = 0.5; f.n = 0; v = 0; } else if (d < 110) { vx = -vx; vy = -vy; } break;
     case "comete": // traverse tout jusqu'au mur, et reste sonnée
       if (f.act === "souffle") { v = 0; if (f.actT <= 0) { f.act = ""; f.cd = 0.8; } } else if (f.act === "prepare") { v = 0; if (f.actT <= 0) { f.act = "charge"; f.actT = 2; } }
       else if (f.act === "charge") { vx = f.dx; vy = f.dy; v = 350; const x = f.x + vx * v * k, y = f.y + vy * v * k; if (f.actT <= 0 || x < f.r || y < f.r || x > W - f.r || y > H - f.r) { v = 0; f.act = "souffle"; f.actT = 1.5; st.ev.push({ k: "terre", x: f.x, y: f.y }); if (wise) for (let i = 0; i < 6; i++) foeShot(st, f, i * 1.047 + f.ph, 120); } }
@@ -695,12 +704,12 @@ function foeStep(st, f) {
     else if (f.act === "coup") { v = 0; if (f.actT <= 0) { const a = Math.atan2(f.dy, f.dx); st.ev.push({ k: "slash", x: f.x, y: f.y, a, r: 78, w: 1.3, s: "epee", foe: 1 }); for (const q of T_) if (dist(f, q) < 78 + HERO_R * 0.6 && Math.cos(Math.atan2(q.y - f.y, q.x - f.x) - a) > 0.27) hurtHero(st, q, f.dmg); f.act = ""; f.cd = 0.75; } }
     else if (f.act === "vague") { v = 0; if (f.actT <= 0) { const low = p.y < 200, hole = 50 + rnd(st) * (W - 100); for (let x = 12; x < W; x += 23) if (Math.abs(x - hole) > 38) foeShot(st, f, low ? -Math.PI / 2 : Math.PI / 2, 112, { x, y: low ? H - 12 : 12, life: 6 }); f.actT = 1.5; if (--f.left <= 0) { f.act = ""; f.cd = 1.9; } } }
     else if (f.act === "gonfle") { v = 0; if (f.actT <= 0) {
-      const c = F.ring; const back = f.back; if (f.rage && !back) st.marks.push({ x: p.x, y: p.y, r: 27, t: 0.9, dmg: f.dmg * 0.8 }); for (let i = 0; i < (back ? 7 : c); i++) foeShot(st, f, (i / (back ? 7 : c)) * Math.PI * 2 + f.n * 0.2, back ? 105 : 125, back ? { bounce: 1, life: 4.5 } : {});
+      const c = F.ring; const back = f.back; if (f.rage && !back) menace(st, { x: p.x, y: p.y, r: 27, t: 0.9, dmg: f.dmg * 0.8 }); for (let i = 0; i < (back ? 7 : c); i++) foeShot(st, f, (i / (back ? 7 : c)) * Math.PI * 2 + f.n * 0.2, back ? 105 : 125, back ? { bounce: 1, life: 4.5 } : {});
       f.act = ""; f.cd = 1.5; } }
     else if (f.act === "eventail") { v = 0; if (f.actT <= 0) { for (let i = -2; i < 3; i++) foeShot(st, f, aim + i * 0.24, 150); f.actT = 0.42; if (--f.left <= 0) { f.act = ""; f.cd = 1.4; } } }
     else if (f.act === "spirale") { v = 0; if ((f.left -= k) <= 0) { f.left = 0.13; f.spin = (f.spin ?? 0) + 0.37; for (const q of [0, Math.PI]) foeShot(st, f, f.spin + q, 118); } if (f.actT <= 0) { f.act = ""; f.cd = 1.5; } }
     else if (f.act === "pluie") { v = 0; if (f.actT <= 0) { f.act = ""; f.cd = 1.3; } }
-    else if (f.act === "bond") { v = 0; if (f.actT < 0.5) { under = true; const e = hyp(f.dx - f.x, f.dy - f.y); if (e > 1) { vx = (f.dx - f.x) / e; vy = (f.dy - f.y) / e; v = e / Math.max(f.actT, DT); } } if (f.actT <= 0) { if (f.rage) for (let i = 0; i < 8; i++) foeShot(st, f, i * 0.785 + f.n, 120); if (--f.left > 0) { f.actT = 0.95; f.dx = clamp(p.x, 30, W - 30); f.dy = clamp(p.y, 40, H - 30); st.marks.push({ x: f.dx, y: f.dy, r: 52, t: 0.95, dmg: f.dmg }); } else { f.act = ""; f.cd = 1.2; } } }
+    else if (f.act === "bond") { v = 0; if (f.actT < 0.5) { under = true; const e = hyp(f.dx - f.x, f.dy - f.y); if (e > 1) { vx = (f.dx - f.x) / e; vy = (f.dy - f.y) / e; v = e / Math.max(f.actT, DT); } } if (f.actT <= 0) { if (f.rage) for (let i = 0; i < 8; i++) foeShot(st, f, i * 0.785 + f.n, 120); if (--f.left > 0) { f.actT = 0.95; f.dx = clamp(p.x, 30, W - 30); f.dy = clamp(p.y, 40, H - 30); menace(st, { x: f.dx, y: f.dy, r: 52, t: 0.95, dmg: f.dmg }); } else { f.act = ""; f.cd = 1.2; } } }
     else if (f.act === "rafale" || f.act === "trou") { // le vent te chasse, ou le vide t'aspire
       v = 0; const s = f.act === "trou" ? -62 : 70; for (const q of T_) { const e = dist(f, q) || 1; if (q.rac <= 0) slide(st, q, ((q.x - f.x) / e) * s * DT, ((q.y - f.y) / e) * s * DT, HERO_R); }
       if ((f.left -= k) <= 0) { f.left = f.rage ? 0.42 : 0.55; if (s > 0) for (const q of [-0.35, 0.35]) foeShot(st, f, aim + q + Math.sin(st.t * 3) * 0.3, 150); else { const q = rnd(st) * 6.283; foeShot(st, f, Math.atan2(-Math.sin(q), -Math.cos(q)), 125, { x: clamp(f.x + Math.cos(q) * 210, 12, W - 12), y: clamp(f.y + Math.sin(q) * 210, 12, H - 12), life: 1.6 }); } }
@@ -709,23 +718,24 @@ function foeStep(st, f) {
       if (f.cd <= 0) {
         const L = f.k === "rival" ? PATTERNS[`rival${SUBS[f.sub]?.fam ?? "epee"}`].slice(0, 5 + st.duel) : PATTERNS[f.k === "roi" ? `roi${st.world}` : f.k] ?? PATTERNS.roi5, size = L.length - 2 + (f.rage || 0), tired = f.beat >= size; f.dx = vx; f.dy = vy; v = 0;
         const fresh = f.rage && !f.beat, move = tired ? "souffle" : L[fresh ? size - 1 : (f.beat - (f.rage ? 1 : 0) + size) % size]; f.beat = tired ? 0 : (f.beat || 0) + 1; f.n++; f.back = move === "rebonds"; // fâché, il commence par son nouveau coup
-        const mark = (x, y, t) => x > 8 && y > 8 && x < W - 8 && y < H - 8 && st.marks.push({ x, y, r: 27, t, dmg: f.dmg * 0.9, ...(st.world === 7 && { feu: 1 }) }), rest = (t) => { f.act = "pluie"; f.actT = t; };
+        const mark = (x, y, t) => x > 8 && y > 8 && x < W - 8 && y < H - 8 && menace(st, { x, y, r: 27, t, dmg: f.dmg * 0.9, ...(st.world === 7 && { feu: 1 }) }), rest = (t) => { f.act = "pluie"; f.actT = t; };
         if (tired) { f.act = "souffle"; f.actT = 2.4; st.ev.push({ k: "souffle", x: f.x, y: f.y }); }
         else if (move === "coup") { if (d < 96) { f.act = move; f.actT = f.rage ? 0.42 : 0.52; } else { f.act = "prepare"; f.actT = 0.42; } }
         else if (move === "sillon") { for (const q of f.rage ? [-0.5, 0, 0.5] : [0]) for (let i = 1; i < 12; i++) mark(f.x + Math.cos(aim + q) * i * 42, f.y + Math.sin(aim + q) * i * 42, 0.65 + i * 0.07); rest(1.1); }
         else if (move === "ronde") { for (let i = 0; i < 9; i++) mark(p.x + Math.cos(i * 0.698) * 80, p.y + Math.sin(i * 0.698) * 80 * FLAT, 0.95); mark(p.x, p.y, 1.75); rest(1.5); }
         else if (move === "croix") { for (let i = -7; i < 8; i++) { mark(p.x + i * 46, p.y, 0.95); if (i) mark(p.x, p.y + i * 36, 0.95); if (f.rage > 1 && i) for (const q of [-1, 1]) mark(p.x + i * 34, p.y + q * i * 34, 1.75); } rest(1.4); }
-        else if (move === "bond") { f.act = move; f.actT = 0.95; f.left = 2 + (f.rage || 0); f.dx = clamp(p.x, 30, W - 30); f.dy = clamp(p.y, 40, H - 30); st.marks.push({ x: f.dx, y: f.dy, r: 52, t: 0.95, dmg: f.dmg }); }
+        else if (move === "bond") { f.act = move; f.actT = 0.95; f.left = 2 + (f.rage || 0); f.dx = clamp(p.x, 30, W - 30); f.dy = clamp(p.y, 40, H - 30); menace(st, { x: f.dx, y: f.dy, r: 52, t: 0.95, dmg: f.dmg }); }
         else if (move === "couronne") { const a = rnd(st) * 6.283; for (let r = 1; r < 7; r++) { const c = 5 * r + 1; for (let i = 0; i < c - (r > 1 ? 2 : 0); i++) mark(f.x + Math.cos(a * r + (i / c) * 6.283) * r * 52, f.y + Math.sin(a * r + (i / c) * 6.283) * r * 52 * 0.8, 0.45 + r * 0.24); } rest(1.7); } // des cercles qui s'éloignent, chacun avec une brèche
         else if (move === "rafale" || move === "trou") { f.act = move; f.actT = move === "trou" ? 2.6 : 1.9; f.left = 0.5; }
         else if (move === "vague") { f.act = move; f.actT = 0.7; f.left = f.rage > 1 ? 2 : 1; }
         else if (move === "appel") { for (let i = -1; i < 2; i += 2) if (st.foes.length < 5) spawn(st, F.calls ?? WORLDS[st.world].calls ?? "larve", clamp(f.x + i * 60, 20, W - 20), clamp(f.y + 20, 20, H - 20), D); f.cd = 1.4; }
-        else if (move === "pluie") { f.act = "pluie"; f.actT = 0.9; for (let i = 0; i < 6; i++) { const q = T_[i % T_.length], a = rnd(st) * 6.28, r = i < T_.length ? 0 : 45 + rnd(st) * 90; st.marks.push({ x: clamp(q.x + Math.cos(a) * r, 24, W - 24), y: clamp(q.y + Math.sin(a) * r, 24, H - 24), r: 27, t: 0.95 + (i % 3) * 0.16, dmg: f.dmg * 0.9 }); } }
+        else if (move === "pluie") { f.act = "pluie"; f.actT = 0.9; for (let i = 0; i < 6; i++) { const q = T_[i % T_.length], a = rnd(st) * 6.28, r = i < T_.length ? 0 : 45 + rnd(st) * 90; menace(st, { x: clamp(q.x + Math.cos(a) * r, 24, W - 24), y: clamp(q.y + Math.sin(a) * r, 24, H - 24), r: 27, t: 0.95 + (i % 3) * 0.16, dmg: f.dmg * 0.9 }); } }
         else if (move === "eventail") { f.act = move; f.actT = 0.6; f.left = 3; } else if (move === "spirale") { f.act = move; f.actT = 2; f.left = 0.5; }
         else { if (move === "saut") for (let i = 0; i < 12; i++) { const x = 50 + rnd(st) * (W - 100), y = 70 + rnd(st) * (H - 240); if (!blocked(st, x, y, 24) && hyp(x - p.x, y - p.y) > 110) { st.ev.push({ k: "tele", x: f.x, y: f.y, u: x, v: y }); f.x = x; f.y = y; break; } } f.act = move === "charge" ? "prepare" : "gonfle"; f.actT = f.rage ? 0.62 : 0.75; }
       }
     }
   }
+  if (f.cale > 0) { f.cale -= DT; if (f.act !== "charge" && !under) v = 0; }
   const fly = F.fly || under, body = F.boss || f.k === "boule" || f.k === "scarabee" ? f.r * 0.8 : Math.min(f.r * 0.8, 9.5);
   if (v && !fly && f.k !== "boule" && f.k !== "scarabee" && f.act !== "charge" && !sees(st, f, p)) { // un mur entre les deux : on le contourne
     if (!f.way || (f.wayT -= DT) <= 0 || dist(f, f.way) < 3) { f.way = path(st, f, p); f.wayT = 0.5; }
@@ -752,7 +762,7 @@ export const LOSS = { pass: 0.67, bounce: 0.7, double: 0.85 };
 function shotStep(st, s) {
   s.life -= DT;
   const S = SUBS[s.k]; // rien pour les tirs des monstres
-  if (s.back) { const p = st.players[s.by], d = dist(s, p), v = Math.max(300, hyp(s.vx, s.vy)); if (d < 16 || s.life <= 0) return void (s.life = 0); s.vx = ((p.x - s.x) / d) * v; s.vy = ((p.y - s.y) / d) * v; s.x += s.vx * DT; s.y += s.vy * DT; for (const f of st.foes) if (reachable(f) && !s.hit.includes(f.id) && dist(s, f) < s.r + f.r) { hitFoe(st, p, f, s.dmg, s.boost); s.hit.push(f.id); } return; }
+  if (s.back) { const p = st.players[s.by], d = dist(s, p), v = Math.max(300, hyp(s.vx, s.vy)); if (d < 16 || s.life <= 0) return void (s.life = 0); s.vx = ((p.x - s.x) / d) * v; s.vy = ((p.y - s.y) / d) * v; s.x += s.vx * DT; s.y += s.vy * DT; for (const f of st.foes) if (reachable(f) && !s.hit.includes(f.id) && dist(s, f) < s.r + f.r) { hitFoe(st, p, f, s.dmg, s.boost, null, { s: s.k, a: Math.atan2(s.vy, s.vx) }); s.hit.push(f.id); } return; }
   if (s.life <= 0 && turn(s)) return;
   if (S?.home) { // tourne vers le monstre le plus proche
     const f = st.foes.filter((o) => reachable(o) && dist(o, s) < 190).sort((a, b) => dist(a, s) - dist(b, s))[0];
@@ -778,11 +788,11 @@ function shotStep(st, s) {
   }
   if (!s.boost) for (const q of targets(st)) if (q.i !== s.by && dist(s, q) < s.r + 18) { s.boost = true; s.dmg *= 1.5; st.ev.push({ k: "cross", x: s.x, y: s.y }); } // tir croisé
   for (const f of st.foes) if (reachable(f) && !s.hit.includes(f.id) && dist(s, f) < s.r + f.r) {
-    hitFoe(st, p, f, s.dmg, s.boost, { x: f.x - s.vx, y: f.y - s.vy });
+    hitFoe(st, p, f, s.dmg, s.boost, { x: f.x - s.vx, y: f.y - s.vy }, s.leaf ? undefined : { s: s.k, a: Math.atan2(s.vy, s.vx) });
     const wide = s.boom; if (wide) { st.ev.push({ k: "boom", x: s.x, y: s.y, r: wide }); for (const o of st.foes) if (o !== f && reachable(o) && dist(o, s) < wide + o.r) hitFoe(st, p, o, s.dmg * 0.6 * (s.bG ?? 1), s.boost); }
     if (!S.pierce && s.pass-- <= 0) { s.life = 0; return; }
     if (n(p, "perce") && !s.pz) { s.pz = 1; s.dmg *= b(p, "perce"); }
-    s.dmg *= LOSS.pass; s.hit.push(f.id);
+    s.dmg *= n(p, "perce") ? 1 - (1 - LOSS.pass) / b(p, "perce") : LOSS.pass; s.hit.push(f.id);
   }
 }
 
@@ -813,17 +823,17 @@ export function pick(st, i, k) {
   if (AUTEL[k]) { if (k === "a-soin") p.hp = Math.min(p.max, p.hp + p.max * 0.6); else if (k === "a-force") p.force += 0.12; else if (k === "a-carte") { for (const q in p.powers) if (n(p, q) && !POWERS[q].flat) p.nv[q] = (p.nv[q] ?? 0) + 3; } else st.due++; return true; }
   play(st, p, k); return true;
 }
-function gain(st, p, k) {
+function gain(st, p, k, or = 0) {
   p.pris.push(k); p.nb++; if (porte(p, "r-eponge") && !p.down) p.hp = Math.min(p.max, p.hp + p.max * 0.15 * porte(p, "r-eponge")); if (k === "ronce") { p.compte = comptes(p.pris, p.powers); if (p.rel.length) st.ev.push({ k: "score", i: p.i }); return; }
   const mirror = k !== "reflet" && n(p, "reflet"), twice = mirror || !POWERS[k].flat && porte(p, "r-coquille") && p.nb % 3 === 0; if (mirror) delete p.powers.reflet; if (twice) p.pris.push(k);
-  const before = Object.keys(FUSIONS).filter((q) => fusion(p, q)); for (let i = twice ? 2 : 1; i; i--) { if (n(p, k) < (POWERS[k].max ?? MAX_STACK)) p.powers[k] = n(p, k) + 1; else p.nv[k] = (p.nv[k] ?? 0) + 3; if (k === "vigueur") { const v = Math.round(25 * b(p, k)); p.max += v; p.hp += v; } } // déjà au bout : elle devient plus forte
+  const before = Object.keys(FUSIONS).filter((q) => fusion(p, q)); for (let i = twice ? 2 : 1; i; i--) { if (n(p, k) < (POWERS[k].max ?? MAX_STACK)) p.powers[k] = n(p, k) + 1; else p.nv[k] = (p.nv[k] ?? 0) + 3; if (or) p.pd[k] = (p.pd[k] ?? 0) + 1; if (k === "vigueur") { const v = Math.round(25 * boost(k, (p.cartes[k] ?? 0) + (p.nv[k] ?? 0), or)); p.max += v; p.hp += v; } } // déjà au bout : elle devient plus forte
   for (const q in FUSIONS) if (!before.includes(q) && fusion(p, q)) st.ev.push({ k: "fusion", i: p.i, f: q });
   p.compte = comptes(p.pris, p.powers); if (p.rel.length) st.ev.push({ k: "score", i: p.i });
 }
 /** Changer l'ordre de ses reliques : il compte, elles agissent de gauche à droite. */
 export function ranger(st, i, l) { const p = st.players[i]; if (!p || st.picks || !Array.isArray(l) || l.length !== p.rel.length || new Set(l).size !== l.length || !l.every((k) => p.rel.includes(k))) return false; p.rel = [...l]; return true; }
 /** Jouer une carte du deck : elle n'y revient que lorsqu'il est épuisé. */
-function play(st, p, k) { const i = p.jeu.indexOf(k); if (i >= 0) { p.jeu.splice(i, 1); if (k !== "ronce") p.joue.push(k); } gain(st, p, k); }
+function play(st, p, k) { const i = p.jeu.indexOf(k), or = i >= 0 && gilded(p, k) ? 1 : 0; if (i >= 0) { p.jeu.splice(i, 1); if (k !== "ronce") p.joue.push(k); } gain(st, p, k, or); }
 /** Des cartes tirées du deck, toutes différentes. Deux exemplaires : deux fois plus de chances. */
 function choices(st, p, many) {
   const can = () => p.jeu.filter((k) => !(POWERS[k]?.flat && n(p, k))); let l = can(); if (new Set(l).size < many && p.joue.length) { p.jeu.push(...p.joue); p.joue = []; l = can(); }
@@ -859,7 +869,7 @@ function spill(st, f, last, prize) {
   if (last ? s > 1 && (st.boss || st.level === 2 && s < 3 || rnd(st) < 0.35) : s > 1 && rnd(st) < (f.el ? 0.04 : 0.003)) put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (s - 1) / (FULL - 1)), last ? (st.level === LEVELS ? 2 : st.boss ? 1 : 0) : 0, () => rnd(st)));
 }
 function take(st, l, p) {
-  l.v ||= 0; if (l.k === "xp") { st.xp += l.v * (1 + 0.2 * n(p, "aimant") * b(p, "aimant")); while (st.xp >= need(st.lvl) - 1e-6) { st.xp -= need(st.lvl++); st.due++; } } else if (l.k === "seve") st.seve += l.v = Math.round(l.v * (has(p, "abeille") ? 1.25 : 1) * p.faim); else if (l.k === "coeur") p.hp = Math.min(p.max, p.hp + p.max * l.v); else st.found.push(l.b);
+  l.v ||= 0; if (l.k === "xp") { st.xp += l.v * (1 + 0.2 * n(p, "aimant") * b(p, "aimant")); while (st.xp >= need(st.lvl) - 1e-6) { st.xp -= need(st.lvl++); st.due++; } } else if (l.k === "seve") st.seve += l.v = Math.round(l.v * (has(p, "abeille") ? 1.25 : 1) * p.faim); else if (l.k === "coeur") p.hp = Math.min(p.max, p.hp + p.max * l.v * (1 + 0.2 * p.voies.baies)); else st.found.push(l.b);
   st.ev.push({ k: "loot", l: l.k, x: l.x, y: l.y, i: p.i, v: l.v, ...(l.b && { b: l.b }) }); l.gone = true;
 }
 function lootStep(st, all = false) {
@@ -892,6 +902,8 @@ function treasure(st) {
   else if (k === "ermite") st.due++; else if (k === "etabli") return; // l'arme gagne une rareté : c'est le fagot du joueur qui change (game.js)
   else for (const p of targets(st)) { p.max = Math.round(p.max * 1.15); p.hp = p.max; p.psn = p.gel = 0; }
 }
+/** Marque le sol : ça tombera là dans m.t secondes. */
+const menace = (st, m) => st.marks.push({ T: m.t, ...m });
 /** Les coups qui tombent du ciel, là où le sol est marqué. */
 function markStep(st) { for (const m of st.marks) if ((m.t -= DT) <= 0) { st.ev.push({ k: m.feu ? "braise" : m.vif ? "foudre" : "terre", x: m.x, y: m.y }); for (const p of targets(st)) if (onGround(m, p, m.r + 6)) hurtHero(st, p, m.dmg); } st.marks = st.marks.filter((m) => m.t > 0); }
 /** Personne d'autre que les parfaits : si l'un des héros n'a pris aucun coup dans cette salle, un pacte est parfois proposé. Une fois par niveau (dans l'Abîme, tous les dix paliers au plus). */
@@ -933,17 +945,17 @@ export function step(st, inputs = []) {
   st.pools = st.pools.filter((z) => (z.t -= DT) > 0);
   for (const f of st.foes) if (f.hp <= 0) {
     if (f.k === "momie" && !f.n) { Object.assign(f, { n: 1, hp: f.max * 0.4, act: "tas", actT: 2, burn: 0 }); st.ev.push({ k: "tas", x: f.x, y: f.y }); continue; }
-    if (f.k === "jumeau") { const o = st.foes.find((q) => q.id === f.tw); if (o && o.hp > 0 && o.act !== "tas") { Object.assign(f, { hp: f.max * 0.45, act: "tas", actT: 4, burn: 0, psnT: 0 }); st.ev.push({ k: "tas", x: f.x, y: f.y }); continue; } if (o && o.act === "tas") { f.lot = (f.lot ?? 0) + (o.lot ?? 0); o.lot = 0; o.hp = 0; o.act = "fini"; st.ev.push({ k: "die", f: "jumeau", x: o.x, y: o.y, r: o.r, i: f.by }); } }
+    if (f.k === "jumeau") { const o = st.foes.find((q) => q.id === f.tw); if (o && o.hp > 0 && o.act !== "tas") { Object.assign(f, { hp: f.max * 0.45, act: "tas", actT: 4, burn: 0, psnT: 0 }); st.ev.push({ k: "tas", x: f.x, y: f.y }); continue; } if (o && o.act === "tas") { f.lot = (f.lot ?? 0) + (o.lot ?? 0); o.lot = 0; o.hp = 0; o.act = "fini"; st.ev.push({ k: "die", f: "jumeau", id: o.id, a: o.ha, x: o.x, y: o.y, r: o.r, i: f.by }); } }
     if (f.act === "fini") continue;
     if (f.k === "rival") { st.ev.push({ k: "adieu", ok: 1, x: f.x, y: f.y }); put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (at(st) - 1) / (FULL - 1)), 2, () => rnd(st))); }
-    else st.ev.push({ k: "die", i: f.by, f: FOES[f.k].boss ? f.k + (f.k === "brute" ? "" : st.world) : f.k, x: f.x, y: f.y, r: f.r });
+    else st.ev.push({ k: "die", i: f.by, f: FOES[f.k].boss ? f.k + (f.k === "brute" ? "" : st.world) : f.k, x: f.x, y: f.y, r: f.r, id: f.id, a: f.ha, s: f.hs });
     const end = st.waves < 1 && (FOES[f.k].boss || st.foes.every((o) => o === f || o.hp <= 0 && !o.lot)); if (f.lot) spill(st, f, end && (st.room >= st.rooms || st.abime && !!st.boss), end && st.kind === "elite");
     if (f.k === "mere") for (const q of [-1, 1]) { const o = spawn(st, "graine", f.x + q, f.y, hard(st)); o.born = 0.3; } // se divise
     if (f.k === "cavalier") { spawn(st, "lancier", f.x, f.y, hard(st)).born = 0.35; } // sa monture tombe, il continue à pied
     if (f.el === "epineux") for (let i = 0; i < 8; i++) foeShot(st, f, (i / 8) * Math.PI * 2, 125);
     const p = st.players[f.by];
     if (p) { p.kills++; p.chasse++; p.serie++; if (p.rune === "germe") burn(st, p, "ronce", f.x, f.y, 26, 3); if (p.rune === "moisson" && ++p.reap % 10 === 0 && !p.down) { p.hp = Math.min(p.max, p.hp + p.max * 0.1); st.ev.push({ k: "moisson", x: p.x, y: p.y }); } if (n(p, "vol") && !p.down) p.hp = Math.min(p.max, p.hp + 3 * n(p, "vol") * b(p, "vol") * (fusion(p, "sangsue") && f.psnT > 0 ? 3 : 1)); }
-    const q = st.players[f.by ?? 0]; if (n(q, "banquise")) { st.ev.push({ k: "gel", x: f.x, y: f.y }); near_(st, q, f, 78, 6 * n(q, "banquise") * b(q, "banquise"), (o) => { o.slow = Math.max(o.slow, 2.5); }); } if (n(q, "spores")) { st.ev.push({ k: "spores", x: f.x, y: f.y }); near_(st, q, f, 78, 3, (o) => { o.psn = Math.max(o.psnT > 0 ? o.psn : 0, 2 * n(q, "spores")); o.psnT = 4; o.psnD = 1.5 * b(q, "spores") * might(q) * force(st, q); }); }
+    const q = st.players[f.by ?? 0]; if (q.voies.eclats) { st.ev.push({ k: "eclats", x: f.x, y: f.y }); near_(st, q, f, 60, 5 * q.voies.eclats); } if (n(q, "banquise")) { st.ev.push({ k: "gel", x: f.x, y: f.y }); near_(st, q, f, 78, 6 * n(q, "banquise") * b(q, "banquise"), (o) => { o.slow = Math.max(o.slow, 2.5); }); } if (n(q, "spores")) { st.ev.push({ k: "spores", x: f.x, y: f.y }); near_(st, q, f, 78, 3, (o) => { o.psn = Math.max(o.psnT > 0 ? o.psn : 0, 2 * n(q, "spores")); o.psnT = 4; o.psnD = 1.5 * b(q, "spores") * might(q) * force(st, q); }); }
     if (n(q, "floraison")) { st.ev.push({ k: "fleur", x: f.x, y: f.y }); for (const o of st.foes) if (o !== f && o.hp > 0 && reachable(o) && dist(o, f) < 58 + o.r) { hitFoe(st, q, o, 11 * n(q, "floraison") * b(q, "floraison")); if (fusion(q, "brasier")) { o.burn = 3; o.burnD = Math.max(o.burnD, 5); } } }
   }
   if (st.foes.some((f) => f.hp <= 0 && FOES[f.k].boss)) st.foes.forEach((f) => (f.hp = 0)); // le chef tombe, sa troupe aussi

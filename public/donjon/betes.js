@@ -1,6 +1,6 @@
 // Les créatures, dessinées au trait : une par entrée de KIND, les chefs dans BOSS. Pieds en (0, 8), la hauteur vers -y.
 // (d.dir) : sens de marche ; f.act et f.actT : ce que la bête prépare, et le temps qu'il lui reste.
-import { drawHero, ell, shape, stroke } from "./hero.js";
+import { drawHero, ell, pathOf, shape, stroke } from "./hero.js";
 import { SCENES } from "./mondes.js";
 const TAU = Math.PI * 2, { sin, cos, max, min, abs } = Math;
 
@@ -9,7 +9,7 @@ const mixed = new Map();
 /** Une couleur tirée vers une autre. */
 function mix(c, to, k) { const key = c + to + k; let r = mixed.get(key); if (!r) { const [a, b] = [c, to].map((h) => parseInt(h.slice(1, 7), 16)); r = `#${[16, 8, 0].map((s) => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k).toString(16).padStart(2, "0")).join("")}`; mixed.set(key, r); } return r; }
 const lite = (c, k = 0.3) => mix(c, "#fff8ea", k), dark = (c, k = 0.3) => mix(c, "#150f22", k), wind = (t, k = 0) => sin(t * 1.7 + k) * 0.6 + sin(t * 3.1 + k * 2) * 0.4;
-const paths = new Map(), P = (d) => { if (typeof d !== "string") return d; let p = paths.get(d); if (!p) { if (paths.size > 3000) paths.clear(); paths.set(d, (p = new Path2D(d))); } return p; };
+const P = pathOf;
 const fade = (g, a, fn) => { g.save(); g.globalAlpha *= a; fn(); g.restore(); };
 const at = (g, x, y, a, s, fn) => { g.save(); g.translate(x, y); if (a) g.rotate(a); if (s !== 1) g.scale(s, abs(s)); fn(); g.restore(); };
 /** Une forme gravée : un aplat, une ombre franche taillée en bas à gauche, un trait d'encre plus gras d'un côté ; `more` dessine ses détails, coupés au bord. */

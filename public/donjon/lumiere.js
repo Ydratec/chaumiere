@@ -21,15 +21,18 @@ function render(s, W, x, y, R, q, rich, draw) {
   o.drawImage(A, 0, 0, px, px, 0, 0, n, n); o.globalCompositeOperation = "source-in"; o.fillStyle = shade; o.fillRect(0, 0, n, n);
 }
 
-/** Dessine `draw(ctx)` (dans le repère du jeu) éclairé par le monde W. (x, y) : le point posé au sol ; R : demi-largeur réservée ; q : pixels par unité ; rich : ombre portée et liseré ; key : à qui est cette image ; now : l'heure ; every : secondes entre deux dessins. */
-export function lit(g, W, x, y, R, q, rich, draw, key, now, every) {
+/** Dessine `draw(ctx)` (dans le repère du jeu) éclairé par le monde W. (x, y) : le point posé au sol ; R : demi-largeur réservée ; q : pixels par unité ; rich : ombre portée et liseré ; key : à qui est cette image ; now : l'heure ; every : secondes entre deux dessins ; flash : éclat du coup reçu. */
+export function lit(g, W, x, y, R, q, rich, draw, key, now, every, flash = 0) {
   const px = Math.ceil(R * 2 * q), foot = R * 1.4, shade = W.sky[5];
   let s = cast.get(key); if (!s) { s = spare.pop(); if (!s) { const A = pad(), O = pad(); s = { A, O, a: A.getContext("2d"), o: O.getContext("2d") }; } s.at = -9; cast.set(key, s); }
   s.seen = now;
   if (now - s.at >= every - 0.003 || now < s.at || s.px !== px || s.W !== W || s.rich !== rich) { s.px = px; s.W = W; s.rich = rich; s.at = now; render(s, W, x, y, R, q, rich, draw); }
   g.save(); g.fillStyle = shade; g.globalAlpha *= 0.4; g.fill(ell(x, y, Math.min(14, R * 0.17), 3.6)); g.restore();
   if (rich) { g.save(); g.globalAlpha *= 0.42; g.transform(1, 0, 0.8, -0.42, x - (x + 0.8 * y), y + 0.42 * y); g.drawImage(s.O, 0, 0, s.on, s.on, x - R, y - foot, px / q, px / q); g.restore(); } // couchée comme celles des pierres
-  g.drawImage(s.A, 0, 0, px, px, x - R, y - foot, px / q, px / q);
+  g.drawImage(s.A, 0, 0, px, px, x - R, y - foot, px / q, px / q); s.R = R; s.q = q;
+  if (flash > 0.02) { g.save(); g.globalCompositeOperation = "lighter"; g.globalAlpha = flash; g.drawImage(s.A, 0, 0, px, px, x - R, y - foot, px / q, px / q); g.restore(); } // il blanchit sous le coup
 }
+/** Copie de la dernière image de quelqu'un, pour le montrer tomber en morceaux : carré de R de demi-largeur, les pieds à R * 1.4 du haut. */
+export function still(key) { const s = cast.get(key); if (!s?.R) return null; const c = document.createElement("canvas"); c.width = c.height = s.px; c.getContext("2d").drawImage(s.A, 0, 0, s.px, s.px, 0, 0, s.px, s.px); return { img: c, R: s.R }; }
 /** Rend les images de ceux qu'on ne voit plus. */
 export function tidy(now) { for (const [k, s] of cast) if (s.seen < now - 1 || s.seen > now) { cast.delete(k); if (spare.length < 12) spare.push(s); } }

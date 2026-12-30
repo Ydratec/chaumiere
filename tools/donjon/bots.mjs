@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { climb, create, rang, onGround, path, pick, price, purse, sees, geyserOn, reachable, stage, step, STORY, H, HERO_R, LEVELS, W, WORLDS } from "../../public/donjon/sim.js";
 import { branch, SUBS } from "../../public/donjon/branches.js";
+import { opened, SKILLS, VOIES, voiesOf } from "../../public/donjon/voies.js";
 
 /** Joueur moyen : garde ses distances (l'épée va au contact), esquive les tirs et décide 8 fois par seconde. */
 export function bot(st, i) {
@@ -36,7 +37,7 @@ export function bot(st, i) {
   return l > 0.01 ? { x: x / l, y: y / l, d } : { x: 0, y: 0 };
 }
 /** Un arbre sans choix marqué : autant de points partout. */
-export const spread = (n) => ({ racines: Math.ceil(n / 3), bois: Math.round(n / 3), feuilles: Math.floor(n / 3) });
+export const spread = (n) => { const v = voiesOf(); for (let i = 0; i < n; i++) { const p = Object.keys(VOIES)[i % 3], k = Object.keys(SKILLS).find((o) => SKILLS[o].voie === p && v[o] < SKILLS[o].max && opened(v, o)); v[k]++; } return v; };
 /** Le niveau d'un héros qui a bu toute la sève d'un passage jusqu'à l'étape n. */
 export const grown = (n) => { let v = 0; for (let i = 1; i < n; i++) v += 12 + 2 * rang(i); return climb(v, 0)[1]; };
 export function play(level, sticks, seed, limit = 600, world = 0, arbre = 0, more = {}) {

@@ -16,9 +16,12 @@ const edges = new Map(), rgb = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i
 export function setMood(ink) { if (ink !== LINE) { LINE = ink; edges.clear(); } }
 /** Le bord d'une forme : sa propre couleur, plus sombre. Pas de contour noir. */
 function edge(c) { if (!/^#[0-9a-f]{6}$/i.test(c)) return LINE; let e = edges.get(c); if (!e) { const a = rgb(c), l = rgb(LINE); edges.set(c, (e = `rgb(${a.map((v, i) => Math.round(v * 0.26 + l[i] * 0.5)).join(" ")})`)); } return e; }
+const paths = new Map();
+/** Le tracé d'un dessin écrit en texte : lu une fois, puis gardé. */
+export function pathOf(d) { if (typeof d !== "string") return d; let p = paths.get(d); if (!p) { if (paths.size > 3000) paths.clear(); paths.set(d, (p = new Path2D(d))); } return p; }
 /** Forme pleine, au bord adouci. */
-export function shape(g, d, fill, w = 1.5) { const p = typeof d === "string" ? new Path2D(d) : d; g.fillStyle = fill; g.fill(p); if (w) { g.strokeStyle = edge(fill); g.lineJoin = g.lineCap = "round"; g.lineWidth = w * 0.8; g.stroke(p); if (w > 0.95) { g.save(); g.translate(-0.4, 0.4); g.lineWidth = w * 0.55; g.stroke(p); g.restore(); } } } // le second passage grossit le trait d'un côté, comme une plume
-export function stroke(g, d, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.stroke(new Path2D(d)); }
+export function shape(g, d, fill, w = 1.5) { const p = pathOf(d); g.fillStyle = fill; g.fill(p); if (w) { g.strokeStyle = edge(fill); g.lineJoin = g.lineCap = "round"; g.lineWidth = w * 0.8; g.stroke(p); if (w > 0.95) { g.save(); g.translate(-0.4, 0.4); g.lineWidth = w * 0.55; g.stroke(p); g.restore(); } } } // le second passage grossit le trait d'un côté, comme une plume
+export function stroke(g, d, c, w) { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = "round"; g.stroke(pathOf(d)); }
 export const ell = (x, y, rx, ry, r = 0) => { const p = new Path2D(); p.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), r, 0, 7); return p; };
 
 const cuts = new WeakMap(), prints = new Map(); // prints : la branche déjà dessinée, à la taille du combat

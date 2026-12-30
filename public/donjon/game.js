@@ -1,14 +1,15 @@
 // Affichage, commandes et réseau. Les règles : sim.js. Le paysage et les particules : decor.js. Les mondes et créatures : mondes.js. Le héros : hero.js.
-import { typeOf, AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, climb, crans, create, dashWait, DT, FLAT, FOES, thorn, geyserOn, grow, H, NEXT, LEVELS, moveHero, pick, plan, ranger, need, stage, step, STORY, PACTES, might, sturdy, RIVAL, treeCost, W, WORLDS } from "./sim.js";
+import { typeOf, AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, climb, crans, create, dashWait, DT, gilded, FLAT, FOES, thorn, geyserOn, grow, H, NEXT, LEVELS, moveHero, pick, plan, ranger, need, stage, step, STORY, PACTES, might, swing, tempo, RIVAL, treeCost, W, WORLDS } from "./sim.js";
 import { boost, booster, doree, doreesOf, CADEAUX, DECK, deckOf, elementOf, ELEMENTS, FUSIONS, isCard, kindOf, LEAST, levelsOf, most, OUVRE, POWERS, RONCE, tally, TYPES, upgrade } from "./cartes.js";
 import { awake, BONUS, branch, drop, FAMILIES, find, forge, graft, raised, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
-import { GESTE, GESTES, gesture as punch, late, LATE, lesson, mastery, spentOn, STYLE, STYLES, VOIES, voiesOf, VITE } from "./voies.js";
+import { GESTE, GESTES, gesture as punch, lesson, mastery, opened, SKILLS, spentOn, STYLE, STYLES, VOIES, voiesOf, VITE } from "./voies.js";
 import { drawAnimal } from "./animaux.js";
 import { breaker, open } from "./casse.js";
 import { blip, meter, noise, play, setScene, tick, volume, wake } from "./son.js";
 import { createDecor, SHAPE } from "./decor.js";
-import { drawHero, drawStick, ell, leafCount, ROBES, setMood, shape, STAGES, stageOf, stickPicture, stroke, treePicture } from "./hero.js";
+import { drawHero, drawStick, ell, leafCount, ROBES, setMood, shape, STAGES, stageOf, stickPicture, stroke } from "./hero.js";
 import { icon, seal } from "./icones.js";
+import { AT, grove, PLAN } from "./competences.js";
 import { land, live, MAPH, spotOf, way } from "./carte.js";
 import { detail, fois, force as strength, isRelique, RELIQUES } from "./reliques.js";
 import { burst, card, finish, hidden, pack, ring as wheel, tilt } from "./jeu-de-cartes.js";
@@ -16,6 +17,7 @@ import { field, lair, rack, scene, stop } from "./tableaux.js";
 import { sign } from "./lettres.js";
 import { lit, tidy } from "./lumiere.js";
 import { drawFoe } from "./betes.js";
+import { DANGER, drawCuts, drawPins, fall, falls, freeze, scrollFx, settle, strike, warn, zone } from "./combat.js";
 import { BEASTS, drawAltar, drawBlock, drawCrack, drawFind, drawFire, drawHole, drawGate, drawLitter, drawPot, SCENES } from "./mondes.js";
 
 const $ = (id) => document.getElementById(id), R = Math.random;
@@ -49,12 +51,14 @@ let far = whole(load("etape", load("ouverts", {})[0]), 1, 1e6), seve = whole(loa
 let graines = whole(load("graines"), 0, 9999), voies = voiesOf(load("voies", {})); const spare = () => Math.max(0, tree + graines - spentOn(voies)); if (spentOn(voies) > tree + graines) voies = voiesOf();
 const learned = { ...load("maitrise", {}) }, duels = { g: 0, p: 0, ...load("rival", {}) }, skill = (sub) => mastery(whole(learned[sub], 0, 1e7));
 /** La couleur du feuillage dit la voie qu'on suit, dès qu'elle l'emporte. */
-const HUE = { racines: ["#3b8763", "#74bd8a"], bois: ["#c4502f", "#ea8d47"], feuilles: ["#2b9c94", "#8adbc0"] }, leafOf = (v) => { const [a, b] = Object.entries(v ?? {}).sort((x, y) => y[1] - x[1]); return a && a[1] >= 8 && a[1] > b[1] ? HUE[a[0]] : undefined; };
-// Les cartes. `cards` : { carte: [niveau, exemplaires en trop] } ; `deck` : celles qu'on emporte ; `offers` : les tirages gagnés, pas encore choisis ([carte, carte, carte, exemplaires] ; 0 exemplaire : un cadeau du début, les trois se gardent).
-const cards = Object.fromEntries(Object.entries(load("cartes", {})).filter(([k, v]) => isCard(k) && Array.isArray(v)).map(([k, v]) => [k, [whole(v[0], 0, 999), whole(v[1], 0, 9999)]]));
+const HUE = { racines: ["#3b8763", "#74bd8a"], bois: ["#c4502f", "#ea8d47"], feuilles: ["#2b9c94", "#8adbc0"] }, leafOf = (v) => { const [a, b] = Object.keys(VOIES).map((k) => [k, spentOn(v ?? {}, k)]).sort((x, y) => y[1] - x[1]); return a && a[1] >= 8 && a[1] > b[1] ? HUE[a[0]] : undefined; };
+// Les cartes. `cards` : { carte: [niveau, copies à dépenser pour l'améliorer, exemplaires trouvés] } : améliorer dépense les copies, jamais les exemplaires, qui disent combien on peut en mettre dans le deck ; `deck` : celles qu'on emporte ; `offers` : les tirages gagnés, pas encore choisis ([carte, carte, carte, exemplaires] ; 0 exemplaire : un cadeau du début, les trois se gardent).
+const cards = Object.fromEntries(Object.entries(load("cartes", {})).filter(([k, v]) => isCard(k) && Array.isArray(v)).map(([k, v]) => [k, [whole(v[0], 0, 999), whole(v[1], 0, 9999), whole(v[2] ?? 1 + whole(v[1], 0, 9999) + (v[0] > 0 ? 2 : 0), 1, 9999)]]));
 let offers = load("tirages", []).filter((o) => Array.isArray(o) && o.length >= 4 && o.slice(0, 3).every(isCard)), gold = doreesOf(load("dorees", [])); const open_ = (k) => far >= OUVRE[k];
-for (const l in CADEAUX) if (l < far) for (const k of CADEAUX[l]) if (!offers.some((o) => !o[3] && o.includes(k))) cards[k] ??= [0, 0]; // une vieille partie, ou un cadeau perdu
-let deck = deckOf(load("deck", [])).filter((k) => cards[k]); const fill = () => { for (const k of Object.keys(cards)) if (deck.length < DECK && !deck.includes(k)) deck.push(k); }; if (deck.length < LEAST) fill();
+for (const l in CADEAUX) if (l < far) for (const k of CADEAUX[l]) if (!offers.some((o) => !o[3] && o.includes(k))) cards[k] ??= [0, 0, 1]; // une vieille partie, ou un cadeau perdu
+/** Combien on peut en mettre dans le deck : ceux qu'on a vraiment, trois au plus. */
+const stock = (k) => Math.min(most(k), cards[k]?.[2] ?? 0), golds = (k) => gold.filter((o) => o === k).length;
+let deck = deckOf(load("deck", [])).filter((k, i, l) => l.slice(0, i).filter((o) => o === k).length < stock(k)); const fill = () => { for (const k of Object.keys(cards)) if (deck.length < DECK && !deck.includes(k)) deck.push(k); }; if (deck.length < LEAST) fill();
 const keepCards = () => { save("cartes", cards); save("dorees", gold); save("deck", deck); save("tirages", offers); }, levels = () => levelsOf(Object.fromEntries(Object.entries(cards).map(([k, [l]]) => [k, l]))), ripe = (k) => !POWERS[k].flat && cards[k]?.[1] >= upgrade(cards[k][0]);
 /** Les paquets gagnés. first : l'étape qu'on vient de passer pour la première fois ; certaines offrent leurs cartes (CADEAUX), et rien d'autre avant que le deck s'ouvre. */
 const promise = (many, first = 0) => { if (CADEAUX[first]) offers.push([...CADEAUX[first], 0]); if (CADEAUX[first] || !open_("deck")) return keepCards(); const worth = 1 + Math.floor((far - 1) / 40); while (many-- > 0 && offers.length < 9) { const l = booster(far, Object.keys(cards)), or = doree(l, gold); offers.push([...l.filter((k) => k !== or), ...(or ? [or] : []), worth, or]); } keepCards(); };
@@ -177,7 +181,7 @@ function drawMap(now) {
 function menu(news_ = true) {
   if (st) { veil = 1; decor.parts.length = 0; motion.clear(); }
   st = null; shown = ""; paused = false; texts = []; slashes = []; bolts = []; go(far); dress(world); // l'accueil propose toujours le niveau suivant ; les autres se choisissent sur la carte
-  ears(); const B = plan(world, level, tour).boss, way_ = [
+  $("rang").replaceChildren(rank_("Héros niveau")); ears(); const B = plan(world, level, tour).boss, way_ = [
     { e: card({ fam: "frappe", name: WORLDS[world].name, text: B ? WORLDS[world][B] : `Niveau ${level}`, art: () => stop(world, B, level) }), go: () => solo(), label: far > 1 ? "Niveau suivant" : "Jouer" },
     ...(far < 2 ? [] : [
     { e: card({ fam: "nature", name: "Carte", text: tour ? `Voyage ${tour + 1}` : `${far - 1} sur ${TOUR}`, art: () => [vignette()] }), go: () => showMap(), label: "Choisir un niveau" }]),
@@ -191,7 +195,7 @@ function menu(news_ = true) {
 }
 /** Ce qui vient de s'ouvrir : une carte l'annonce, une seule fois, et y mène. */
 const NEUF = {
-  heros: ["frappe", "Ton héros", "Change d'arme, casse les branches trouvées, et place tes points dans ton arbre.", () => scene("rage"), () => showHero()],
+  heros: ["frappe", "Ton héros", "Change d'arme, casse les branches trouvées, et apprends des compétences dans ton arbre.", () => scene("rage"), () => showHero()],
   deck: ["nature", "Ton deck", "Tu as douze cartes. Choisis celles que tu emportes : en jeu, seules celles-là sortiront.", () => scene("eventail"), () => showDeck()],
   elements: ["nature", "Les éléments", "Chaque monstre a un type, et craint un élément. Mets la bonne carte dans ton deck : tes coups feront bien plus mal.", () => scene("prisme"), () => showDeck()],
   reliques: ["relique", "Les reliques", "Après la première salle, tu en choisis une. Elle compte les cartes que tu prends et multiplie tes dégâts.", () => [field(5, 90, 0.08)], null, "r-miroir"],
@@ -207,6 +211,7 @@ function herald(then = () => {}) {
 }
 /** La prochaine chose à découvrir, pour l'écran de victoire. */
 const BIENTOT = { heros: ["o-tas", "Ton héros"], chemins: ["inconnu", "Marchand et rencontres"], deck: ["o-deck", "Composer ton deck"], elements: ["prisme", "Les éléments"], reliques: ["r-miroir", "Les reliques"], charmes: ["coeur", "Les charmes"], forge: ["feu", "La forge"], runes: ["echo", "Les runes"], abime: ["o-menu", "L'Abîme"] };
+$("xpbarre").closest(".barre").prepend(icon("o-deck").firstElementChild); $("sevebarre").closest(".barre").prepend(sign("seve")); // une barre pour les cartes, une pour le héros
 let mode = 0; // la carte de devant sur l'accueil
 /** Un seul nombre pour comparer deux branches : dégâts par seconde, et 15 % par niveau de pouvoir. */
 const force = (id) => { const b = branch(id); return Math.round((b.dmg / b.cd) * (1 + 0.15 * Object.values(awake(id, tree)).reduce((a, n) => a + n, 0))); };
@@ -232,8 +237,15 @@ const order = Object.keys(SUBS), ranked = (l) => l.sort((a, b) => branch(b).rare
 /** Peut-on forger quelque chose ? */
 const ready = () => bundle.some((o) => graft(bundle, o, Object.values(held)));
 /** L'écran du héros : lui en grand, son compagnon, ses trois armes, et les branches de l'arme choisie. */
+/** Le niveau du héros et ce qui manque pour le suivant. */
+const rank_ = (name) => { const i = el("i"), have = Math.max(0, seve); i.style.width = `${(have / treeCost(tree)) * 100}%`; return el("div", "niveau", el("p", "", el("b", "", `${name} ${tree + 1}`), el("span", "", `${have} / ${treeCost(tree)}`)), el("span", "jauge", i)); };
+/** Ses chiffres tels qu'il entrera en jeu : arme, arbre et charmes compris. */
+function figures() {
+  const p = create({ world: 0, level: 1, players: [mine_()], seed: 1 }).players[0], S = branch(stick), nb = (v, d = 1) => v.toFixed(d).replace(".", ","), hit = S.dmg * tempo(p.arbre) * might(p) * (1 + 0.02 * p.mait) * (p.charmes.includes("masque") ? 1.3 : 1);
+  return [["Vie", p.max], ["Dégâts", Math.round(hit)], ["Attaques", `${nb(1 / swing(p, S))}/s`], ["Ruée", `${nb(dashWait(p))} s`]].map(([k, v]) => el("div", "", el("b", "", v), k));
+}
 function showHero() {
-  panel("tas"); describe($("tasdesc"), stick); $("tascarte").replaceChildren(tilt(armCard(stick), () => showArms(fam)));
+  panel("tas"); $("moi").replaceChildren(rank_("Niveau")); $("stats").replaceChildren(...figures()); describe($("tasdesc"), stick); $("tascarte").replaceChildren(tilt(armCard(stick), () => showArms(fam)));
   $("greffer").hidden = !open_("forge"); $("graver").hidden = !open_("runes"); $("greffer").onclick = () => showForge(stick); badge($("greffer"), ready() ? "!" : 0);
   badge($("changer"), news.length + raws.length); badge($("graver"), freshRunes().length); badge($("arbre"), spare());
 }
@@ -292,21 +304,26 @@ function carve(raw, back) {
   z.onpointerdown = (e) => { if (finger !== null || !bare || dive < 0.9) return; finger = e.pointerId; z.setPointerCapture(e.pointerId); if (!bare.grab(...at(e))) finger = null; };
   z.onpointermove = (e) => { if (bare && e.pointerId === finger) bare.pull(...at(e)); }; z.onpointerup = z.onpointercancel = end; }
 $("atelier").onclick = () => carve(raws.at(-1), (id) => (id && raws.length ? $("atelier").onclick() : showArms(id ? branch(id).fam : shelf)));
-/** Le niveau du héros : son arbre tel qu'il est, ce qu'il apporte, et toutes les étapes de sa pousse. */
+/** L'arbre des compétences : on touche un médaillon, sa fiche s'ouvre dessous, et « Apprendre » y met un point. */
+let chosen = "seve", hold = 0; const nodes = Object.fromEntries(Object.entries(AT).map(([k, [x, y]]) => { const e = el("button", `noeud ${SKILLS[k].voie}`, icon(`c-${k}`), el("i")); e.style.left = `${(x / PLAN[0]) * 100}%`; e.style.top = `${(y / PLAN[1]) * 100}%`; e.onclick = () => { chosen = k; showTree(); }; $("foret").append(e); return [k, e]; }));
 function showTree() {
-  panel("seve"); const free = spare(), V = VOIES[path_], have = voies[path_];
-  $("titre").replaceChildren("Niveau ", el("small", "", tree + 1)); $("sevenom").textContent = STAGES[stageOf(tree)][1]; $("sevedessin").replaceChildren(treePicture(Math.min(59, tree), innerHeight < 700 ? 96 : 122, leafOf(voies))); $("sevejauge").style.width = `${Math.max(0, seve / treeCost(tree)) * 100}%`;
-  const p = { arbre: tree, voies }; $("sevegain").textContent = `Dégâts +${Math.round((might(p) - 1) * 100)} %, vie ${sturdy(p)}`; $("points").textContent = free ? `${free} point${free > 1 ? "s" : ""} à placer` : `Encore ${treeCost(tree) - Math.max(0, seve)} de sève pour un point`; $("points").className = free ? "" : "calme";
-  $("voies").replaceChildren(...Object.entries(VOIES).map(([k, v]) => { const e = card({ fam: { racines: "nature", bois: "frappe", feuilles: "vie" }[k], name: v.name, rank: voies[k], logo: icon(`v-${k}`), key: `voie${k}`, art: () => [field({ racines: 3, bois: 0, feuilles: 1 }[k], 40)], cls: k === path_ ? "choisie" : "" }); e.setAttribute("aria-pressed", k === path_); e.onclick = () => { path_ = k; showTree(); }; return e; }));
-  $("voiefiche").replaceChildren(el("b", "", V.desc), V.each); $("planter").disabled = !free; const more = 40 + LATE * (late(have) + 1);
-  $("paliers").replaceChildren(...V.steps.map(([at, name, what]) => el("p", have >= at ? "acquis" : "", el("i", "", at), el("span", "", el("b", "", name), what))), el("p", late(have) ? "acquis" : "", el("i", "", more), el("span", "", el("b", "", late(have) ? `Vieux bois ×${late(have)}` : "Vieux bois"), "Un bonus au choix de plus au départ, tous les vingt points.")));
-  $("reprendre2").hidden = !spentOn(voies);
+  if ($("seve").hidden) { panel("seve"); const next = Object.keys(SKILLS).find((k) => opened(voies, k) && voies[k] < SKILLS[k].max); if (voies[chosen] >= SKILLS[chosen].max || !opened(voies, chosen)) chosen = next; nodes[chosen].scrollIntoView({ block: "center" }); }
+  const free = spare(), S = SKILLS[chosen], r = voies[chosen], open = opened(voies, chosen), done = r >= S.max, endless = S.max > 99, tells = (n) => S.say(n).replaceAll(" %", "\u00a0%").replaceAll(" :", "\u00a0:");
+  $("titre").replaceChildren("Niveau ", el("small", "", tree + 1)); $("points").replaceChildren(el("b", "", free), free > 1 ? "points" : "point"); $("points").className = free ? "" : "calme"; $("sevejauge").style.width = `${Math.max(0, seve / treeCost(tree)) * 100}%`;
+  const key = JSON.stringify(voies), w = $("foret").clientWidth; if ($("foret").dataset.k !== key + w) { $("foret").dataset.k = key + w; grove($("bois2"), voies, w, $("foretcadre").clientWidth); }
+  for (const [k, e] of Object.entries(nodes)) { const s = SKILLS[k], n = voies[k], can = opened(voies, k), full = n >= s.max; e.className = `noeud ${s.voie} ${n ? "su" : can ? "libre" : "ferme"} ${full ? "plein" : ""} ${can && !full && free ? "pret" : ""}`; e.lastChild.textContent = s.max > 99 ? n || "∞" : `${n}/${s.max}`; e.setAttribute("aria-pressed", k === chosen); e.setAttribute("aria-label", `${s.name}, ${n ? `rang ${n}` : can ? "à apprendre" : "fermée"}`); }
+  for (const [k, V] of Object.entries(VOIES)) { const n = spentOn(voies, k); $(`t-${k}`).replaceChildren(el("b", "", V.name), { racines: `+${5 * n} de vie`, bois: `+${5 * n} %`, feuilles: `+${String(1.5 * n).replace(".", ",")} %` }[k]); }
+  const need_ = S.from.map((k) => SKILLS[k].name).join(" ou ");
+  $("competence").replaceChildren(el("b", "", S.name, el("em", "", endless ? `rang ${r}` : `${r} / ${S.max}`)), el("p", "", tells(Math.max(1, r))), !open ? el("p", "suite", `Finis d'abord ${need_}`) : done ? el("p", "suite", "Apprise jusqu'au bout") : r ? el("p", "suite", `Ensuite : ${tells(r + 1).replace(/^./, (c) => c.toLowerCase())}`) : "");
+  $("planter").disabled = !free || !open || done; $("planter").hidden = done; $("planter").textContent = r ? "Améliorer" : "Apprendre"; $("reprendre2").hidden = !spentOn(voies);
 }
-let path_ = "racines", hold = 0;
-/** Un point dans la voie choisie ; en restant appuyé, ils partent tous à la suite. */
-function plant() { if (!spare()) return clearInterval(hold); const old = voies[path_]; voies = { ...voies, [path_]: old + 1 }; save("voies", voies); const s = VOIES[path_].steps.find(([l]) => l === old + 1); if (s) { play("niveau"); note(`${s[1]} : ${s[2].replace(/^./, (c) => c.toLowerCase())}`, 3600); } else play("seve"); navigator.vibrate?.(8); showTree(); }
-$("planter").addEventListener("pointerdown", () => { clearInterval(hold); hold = setTimeout(() => (hold = setInterval(plant, 70)), 380); }); for (const k of ["pointerup", "pointercancel", "blur"]) addEventListener(k, () => clearInterval(hold)); $("planter").onclick = plant;
-$("reprendre2").onclick = () => { voies = voiesOf(); save("voies", voies); showTree(); };
+/** Un point dans la compétence choisie ; en restant appuyé, ils partent tous à la suite. */
+function plant() {
+  if (!spare() || !opened(voies, chosen) || voies[chosen] >= SKILLS[chosen].max) return clearInterval(hold);
+  const old = voies[chosen], e = nodes[chosen]; voies = { ...voies, [chosen]: old + 1 }; save("voies", voies); play(old ? "seve" : "niveau"); navigator.vibrate?.(8); showTree(); if (!CALM) e.animate([{ scale: 1 }, { scale: 1.28 }, { scale: 1 }], { duration: 320, easing: "ease-out" });
+}
+$("planter").addEventListener("pointerdown", () => { clearInterval(hold); hold = setTimeout(() => (hold = setInterval(plant, 110)), 420); }); for (const k of ["pointerup", "pointercancel", "blur"]) addEventListener(k, () => { clearInterval(hold); clearTimeout(hold); }); $("planter").onclick = plant;
+$("reprendre2").onclick = () => { voies = voiesOf(); save("voies", voies); chosen = "seve"; showTree(); };
 $("arbre").onclick = showTree;
 /** Les charmes : ceux qu'on porte, ce qu'il reste de crans, et comment gagner les autres. */
 const HOW = { etape: (v) => `Termine le niveau ${((v - 1) % LEVELS) + 1} : ${WORLDS[STORY[Math.floor((v - 1) / LEVELS)]].name}`, niveau: (v) => `Atteins le niveau ${v} avec ton héros`, morts: (v) => `Vaincs ${v} monstres (${killed()} pour l'instant)`, abime: (v) => `Atteins le palier ${v} de l'Abîme`, intact: () => "Finis un niveau sans être touché" };
@@ -322,25 +339,27 @@ const versus = (k) => { const e = elementOf(k), of = (q) => Object.values(TYPES)
 function showDeck() {
   panel("deck"); const own = Object.keys(POWERS).filter((k) => cards[k]), c = tally(deck); $("titre").append(" ", el("small", "", `${deck.length}/${DECK}`));
   $("decktirage").replaceChildren(...(offers.length ? [act(offers.length > 1 ? `Ouvrir un paquet (${offers.length})` : "Ouvrir un paquet", "fort", () => showPack(showDeck))] : []));
-  $("deckcases").replaceChildren(...own.filter((k) => c[k]).flatMap((k) => Array.from({ length: c[k] }, () => { const e = face(k, { name: "", rank: "", label: POWERS[k].name }); e.onclick = () => showCard(k); return e; })), ...Array.from({ length: DECK - deck.length }, () => el("i")));
+  $("deckcases").replaceChildren(...own.filter((k) => c[k]).flatMap((k) => Array.from({ length: c[k] }, (_, i) => { const e = face(k, { or: i < golds(k), name: "", rank: "", label: POWERS[k].name }); e.onclick = () => showCard(k); return e; })), ...Array.from({ length: DECK - deck.length }, () => el("i")));
   const l = Object.keys(FUSIONS).filter((q) => fits(FUSIONS[q], deck)); $("deckcombos").replaceChildren(...(open_("elements") ? [fear(world)] : []), ...l.map((q) => line(q, `${FUSIONS[q].name} (${FUSIONS[q].of.map((o) => POWERS[o].name).join(" et ")})`, FUSIONS[q].desc))); $("deckcombos").hidden = !l.length && !open_("elements");
-  $("deckliste").replaceChildren(...own.map((k) => { const e = face(k, { pips: c[k] ?? 0, cls: c[k] ? "" : "dehors", tag: ripe(k) ? "Améliorer" : "" }); e.onclick = () => showCard(k); return e; }), ...Object.keys(POWERS).filter((k) => !cards[k]).map((k) => { const e = hidden(), at = POWERS[k].from ?? 0; e.onclick = () => note(at > far ? `Dans les paquets à partir du niveau ${((at - 1) % LEVELS) + 1} : ${WORLDS[STORY[Math.floor((at - 1) / LEVELS)]].name}` : "Tu peux la trouver dans un paquet, en gagnant un niveau.", 2800); return e; }));
+  $("deckliste").replaceChildren(...own.map((k) => { const e = face(k, { pips: c[k] ?? 0, of: stock(k), cls: c[k] ? "" : "dehors", tag: ripe(k) ? "Améliorer" : "" }); e.onclick = () => showCard(k); return e; }), ...Object.keys(POWERS).filter((k) => !cards[k]).map((k) => { const e = hidden(), at = POWERS[k].from ?? 0; e.onclick = () => note(at > far ? `Dans les paquets à partir du niveau ${((at - 1) % LEVELS) + 1} : ${WORLDS[STORY[Math.floor((at - 1) / LEVELS)]].name}` : "Tu peux la trouver dans un paquet, en gagnant un niveau.", 2800); return e; }));
 }
+/** Ce que le niveau et la dorure ajoutent à l'effet, en %. */
+const gain_ = (k, l, or = 0) => Math.round((boost(k, l, or) - 1) * 100);
 /** Une carte en grand : ce qu'elle fait, avec qui elle va, l'ajouter, la retirer, l'améliorer. */
 function showCard(k, up = false) {
-  const P = POWERS[k], [l, spare_] = cards[k], n = deck.filter((o) => o === k).length, cost = upgrade(l), big = face(k, { big: true, text: rows(P.desc).map((t, i) => (i ? el("em", "", `Avec une lame : ${t}`) : t)) }), full = n < most(k) && deck.length >= DECK, few = n && deck.length <= LEAST;
-  const again = (up_) => { keepCards(); showCard(k, up_); }, bar = el("i"); bar.style.width = `${Math.min(1, spare_ / cost) * 100}%`; const less = act("−", "rond", () => { deck.splice(deck.indexOf(k), 1); again(); }, !n || few), more = act("+", "rond", () => { deck.push(k); again(); }, n >= most(k) || full); less.setAttribute("aria-label", "Retirer du deck"); more.setAttribute("aria-label", "Ajouter au deck");
+  const P = POWERS[k], [l, spare_] = cards[k], n = deck.filter((o) => o === k).length, cost = upgrade(l), big = face(k, { big: true, text: rows(P.desc).map((t, i) => (i ? el("em", "", `Avec une lame : ${t}`) : t)) }), have_ = stock(k), or = Math.min(n, golds(k)), full = n < have_ && deck.length >= DECK, few = n && deck.length <= LEAST;
+  const again = (up_) => { keepCards(); showCard(k, up_); }, bar = el("i"); bar.style.width = `${Math.min(1, spare_ / cost) * 100}%`; const less = act("−", "rond", () => { deck.splice(deck.indexOf(k), 1); again(); }, !n || few), more = act("+", "rond", () => { deck.push(k); again(); }, n >= have_ || full); less.setAttribute("aria-label", "Retirer du deck"); more.setAttribute("aria-label", "Ajouter au deck");
   zoom(big, [
-    gold.includes(k) ? el("p", "centre", el("b", "", "Version dorée : moitié plus forte")) : null, versus(k), ...Object.entries(FUSIONS).filter(([, F]) => F.of.includes(k)).map(([q, F]) => { const o = F.of.find((x) => x !== k), e = line(q, `Avec ${cards[o] ? POWERS[o].name : "une carte à découvrir"} : ${F.name}`, F.desc); if (!deck.includes(o)) e.classList.add("dort"); return e; }),
-    el("div", "compte", less, el("p", "", el("b", "", `${n} dans ton deck`), few ? `${LEAST} cartes au moins` : full ? "Ton deck est plein" : `${most(k)} au plus`), more),
-    P.flat ? null : el("div", "monte", el("div", "", el("b", "", l || gold.includes(k) ? `Effet +${Math.round((boost(k, l, gold.includes(k)) - 1) * 100)} %` : "Premier niveau"), el("span", "jauge", bar), `${spare_} copie${spare_ > 1 ? "s" : ""} sur ${cost}`), act("Améliorer", ripe(k) ? "fort" : "", () => { cards[k] = [l + 1, spare_ - cost]; play("niveau"); again(true); }, !ripe(k)))], showDeck);
+    golds(k) ? el("p", "centre", el("b", "", `${golds(k)} dorée${golds(k) > 1 ? "s" : ""} : effet +${gain_(k, l, 1)} %`), or < golds(k) && n < have_ ? " Elle entre la première dans le deck." : "") : null, versus(k), ...Object.entries(FUSIONS).filter(([, F]) => F.of.includes(k)).map(([q, F]) => { const o = F.of.find((x) => x !== k), e = line(q, `Avec ${cards[o] ? POWERS[o].name : "une carte à découvrir"} : ${F.name}`, F.desc); if (!deck.includes(o)) e.classList.add("dort"); return e; }),
+    el("div", "compte", less, el("p", "", el("b", "", `${n} dans ton deck`), few ? `${LEAST} cartes au moins` : full ? "Ton deck est plein" : have_ < most(k) ? `Tu en as ${have_}` : `${most(k)} au plus`), more),
+    P.flat ? null : el("div", "monte", el("div", "", el("b", "", l ? `Effet +${gain_(k, l)} %` : "Premier niveau"), el("span", "jauge", bar), `${spare_} copie${spare_ > 1 ? "s" : ""} sur ${cost}`), act("Améliorer", ripe(k) ? "fort" : "", () => { cards[k] = [l + 1, spare_ - cost, cards[k][2]]; play("niveau"); again(true); }, !ripe(k)))], showDeck);
   if (up && !CALM) burst(big);
 }
 /** Le paquet gagné, comme dans l'app : on le déchire, on découvre les cartes une par une, puis on en garde une seule. */
 function showPack(after) {
   panel("tirage"); const o = offers[0]; if (!o) return after(); const n = o[3], or = o[4] ?? "", l = o.slice(0, 3), gift = !n, table = $("table"), end = $("tiragefin"), say_ = (a, b = "") => { $("tiragetitre").textContent = a; $("tiragemot").textContent = b; };
-  const done = (k) => { offers.shift(); keepCards(); offers.length ? showPack(after) : after(k); }, all = () => { for (const k of l) cards[k] ??= [0, 0]; fill(); done(); };
-  const take_ = (k) => { const have = cards[k]; cards[k] = have ? [have[0], have[1] + n] : [0, n - 1]; if (k === or) gold.push(k); done(k); };
+  const done = (k) => { offers.shift(); keepCards(); offers.length ? showPack(after) : after(k); }, all = () => { for (const k of l) cards[k] ??= [0, 0, 1]; fill(); done(); };
+  const take_ = (k) => { const have = cards[k]; cards[k] = have ? [have[0], have[1] + n, have[2] + n] : [0, n - 1, n]; if (k === or) gold.push(k); done(k); };
   const one = (k, i) => { const e = face(k, { big: true, or: k === or, text: told_(k), tag: k === or ? "Dorée" : gift ? "" : cards[k] ? `+${n} copie${n > 1 ? "s" : ""}` : "Nouvelle" }); e.style.setProperty("--i", i); return e; };
   const choose = () => {
     if ($("tirage").hidden) return; say_(gift ? "Elles sont à toi" : "Garde une carte", gift && !deck.length ? "En jeu, ramasse les lueurs vertes. Quand la barre verte est pleine, tu prends une carte" : "");
@@ -348,7 +367,7 @@ function showPack(after) {
   };
   const reveal = () => { // la pile : celle du dessus part d'un toucher ou d'un glissé
     if ($("tirage").hidden) return; let i = 0; const f = l.map(one); table.className = "pile"; table.replaceChildren(...f);
-    const top = () => { say_(l[i] === or ? "Une carte dorée !" : `${i + 1} sur 3`, l[i] === or ? "Moitié plus forte, pour toujours" : "Touche-la pour voir la suivante"); f.forEach((e, q) => { e.style.zIndex = 9 - q; e.style.setProperty("--d", Math.max(0, q - i)); e.inert = q !== i; e.classList.toggle("dessous", q > i); }); if (l[i] === or) { play("niveau"); navigator.vibrate?.([40, 60, 90]); if (!CALM) burst(f[i]); } else play("touche"); };
+    const top = () => { say_(l[i] === or ? "Une carte dorée !" : `${i + 1} sur 3`, l[i] === or ? `Un exemplaire à l'effet +${gain_(or, cards[or]?.[0] ?? 0, 1)} %` : "Touche-la pour voir la suivante"); f.forEach((e, q) => { e.style.zIndex = 9 - q; e.style.setProperty("--d", Math.max(0, q - i)); e.inert = q !== i; e.classList.toggle("dessous", q > i); }); if (l[i] === or) { play("niveau"); navigator.vibrate?.([40, 60, 90]); if (!CALM) burst(f[i]); } else play("touche"); };
     const next = (way_ = -1) => { const e = f[i]; if (e.classList.contains("partie")) return; e.style.setProperty("--w", way_); e.classList.add("partie"); if (++i < f.length) top(); else setTimeout(choose, CALM ? 0 : 320); };
     f.forEach((e) => { tilt(e, () => next()); const { onpointerup: up, onpointerdown: down } = e; let x = 0; e.onpointerdown = (q) => { x = q.clientX; down(q); }; e.onpointerup = (q) => { const d = q.clientX - x; up(q); if (Math.abs(d) > 50) next(Math.sign(d)); }; }); top();
   };
@@ -477,7 +496,7 @@ function showPowers(p) {
   const f = Object.entries(FUSIONS).filter(([, F]) => F.of.every((o) => p.powers[o]));
   const B = branch(p.stick), can = [[GESTE, GESTES[B.sub]], [STYLE, STYLES[B.fam]]].filter(([at]) => p.mait >= at).map(([, [n, d]]) => { const e = line("graine-or", n, d.replace(/^./, (c) => c.toUpperCase()) + "."); e.firstChild.replaceWith(el("span", "logo", stickPicture(p.stick, 54))); return e; });
   $("mespouvoirs").replaceChildren(...can, ...(p.rune ? [line(p.rune, `Rune : ${RUNES[p.rune].name}`, RUNES[p.rune].desc.split(" À l'épée : ")[branch(p.stick).speed ? 0 : RUNES[p.rune].desc.includes(" À l'épée : ") ? 1 : 0].replace(/^./, (c) => c.toUpperCase()))] : []), ...f.map(([k, F]) => line(k, F.name, F.desc)), );
-  showRelics(p); $("mescartes").replaceChildren(...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => { const e = face(k, { l: lvl(k), pips: v }); e.onclick = () => zoom(face(k, { big: true, l: lvl(k), pips: v, text: told_(k) }), []); return e; }));
+  showRelics(p); $("mescartes").replaceChildren(...Object.entries(p.powers).filter(([, v]) => v).map(([k, v]) => { const or = p.pd?.[k] ?? 0, up = POWERS[k].flat ? 0 : gain_(k, lvl(k), Math.min(1, or / v)), o = { l: lvl(k), pips: v, or: or > 0 }, e = face(k, o); e.onclick = () => zoom(face(k, { big: true, ...o, text: [told_(k), up ? el("em", "", `Effet +${up} %`) : ""] }), []); return e; }));
 }
 /** Une relique, en carte. */
 const relic = (k, o = {}) => card({ fam: "relique", name: RELIQUES[k].name, logo: icon(k), art: () => [field(5, 90, 0.08)], ...o });
@@ -531,8 +550,8 @@ function windows() {
     if (shop && $("cartes").firstChild?.dataset.k) return [...$("cartes").children].forEach((e) => { const sold = !of.includes(e.dataset.k); e.disabled = sold || price(st, e.dataset.k) > purse(st, p); if (sold) e.querySelector(".cout").textContent = "Pris"; }); // on achète : rien d'autre ne bouge
     const l = of.map((k, i) => {
       const bonus = POWERS[k] ?? RONCE[k], P = bonus ?? AUTEL[k] ?? SHOP[k] ?? BETS[k] ?? PACTES[k] ?? PATHS[k] ?? RELIQUES[k], had_ = p.powers[k] ?? 0, F = !had_ && !c.tri && Object.values(FUSIONS).find((q) => q.of.includes(k) && q.of.every((o) => o === k || p.powers[o])), full = POWERS[k] && !c.tri && had_ >= most(k), lv = POWERS[k] ? (st.defi ? 0 : cards[k]?.[0] ?? 0) + (p.nv?.[k] ?? 0) : 0;
-      const [a, b] = rows(P.desc), text = [cap(b && near ? b : a)]; if (P.prix) text.push(el("em", "prix", `Mais : ${P.prix.replace(/^./, (q) => q.toLowerCase())}`)); if (F) text.push(el("em", "", `${F.name} : ${F.desc.replace(/^./, (q) => q.toLowerCase())}`)); if (full) text.push(el("em", "", "Déjà au complet : +3 niveaux"));
-      const cost = SHOP[k] && price(st, k), tag = F ? "Fusion" : had_ && !c.tri && !full ? `×${had_ + 1}` : bonus && !c.tri && open_("elements") && elementOf(k) === TYPES[WORLDS[st.world].type].craint ? "Efficace" : "", e = isRelique(k) ? relic(k, { text, tag: c.lache ? (i === of.length - 1 ? "Nouvelle" : detail(st, p)[i].mot) : detail(st, { ...p, rel: [...p.rel, k] }).at(-1).mot.replace(/^(\+0 %|×1)$/, "") }) : bonus ? face(k, { big: true, l: lv, text, tag }) : card({ fam: { marchand: "objet", relique: "relique", inconnu: "ombre", elite: "frappe", pari: "chance" }[k] ?? { a: "nature", m: "chance", b: "frappe", p: "ombre" }[k[0]], name: P.name, text, logo: icon(k), art: () => [field(st.world, 70 + i, 0.15)] });
+      const [a, b] = rows(P.desc), text = [cap(b && near ? b : a)]; if (P.prix) text.push(el("em", "prix", `Mais : ${P.prix.replace(/^./, (q) => q.toLowerCase())}`)); if (F) text.push(el("em", "", `${F.name} : ${F.desc.replace(/^./, (q) => q.toLowerCase())}`)); if (full) text.push(el("em", "", "Déjà au complet : +3 niveaux")); const or = !!POWERS[k] && !c.tri && gilded(p, k), up = POWERS[k] && !POWERS[k].flat && !c.tri ? gain_(k, lv, or ? 1 : 0) : 0; if (up) text.push(el("em", "", `${or ? "Dorée : effet" : "Effet"} +${up} %`));
+      const cost = SHOP[k] && price(st, k), tag = F ? "Fusion" : had_ && !c.tri && !full ? `×${had_ + 1}` : bonus && !c.tri && open_("elements") && elementOf(k) === TYPES[WORLDS[st.world].type].craint ? "Efficace" : "", e = isRelique(k) ? relic(k, { text, tag: c.lache ? (i === of.length - 1 ? "Nouvelle" : detail(st, p)[i].mot) : detail(st, { ...p, rel: [...p.rel, k] }).at(-1).mot.replace(/^(\+0 %|×1)$/, "") }) : bonus ? face(k, { big: true, or, l: lv, text, tag }) : card({ fam: { marchand: "objet", relique: "relique", inconnu: "ombre", elite: "frappe", pari: "chance" }[k] ?? { a: "nature", m: "chance", b: "frappe", p: "ombre" }[k[0]], name: P.name, text, logo: icon(k), art: () => [field(st.world, 70 + i, 0.15)] });
       if (cost) { e.querySelector(".tableau").append(el("i", "cout", sign("seve"), cost)); e.disabled = cost > purse(st, p); e.dataset.k = k; } e.style.setProperty("--i", i); return e;
     });
     $("cartes").className = `main ${l.length === 2 || l.length === 4 ? "deux" : "trois"}`; $("cartes").replaceChildren(...l); return deal(l, (i) => send(of[i]), () => !shop);
@@ -626,9 +645,10 @@ let bye = null; // le rival qui s'en va
 function better() { const id = held[fam], up = raised(id), i = bundle.indexOf(id); if (i < 0 || branch(id).rare > 2) return ""; bundle[i] = up; bundle = [...new Set(bundle)]; if (runes[id]) { runes[up] = runes[id]; delete runes[id]; save("runes", runes); } take(up); return RARITY[branch(up).rare].toLowerCase(); }
 const HEAR = { tambour: "terre", braise: "boom", foudre: "foudre", fente: "pierre", ouvre: "boom", tresor: "niveau", adieu: "porte", souffle: "tele", don: "niveau", dash: "dash", jarre: "jarre", decharge: "foudre", rage: "rage", door: "porte", boom: "boom", bolt: "foudre", bloc: "bloc", brise: "jarre", terre: "terre", tele: "tele", rayon: "rayon", fleur: "fleur", fusion: "niveau", up: "coeur", ouch: "ouch", paye: "paye", sceau: "boom", renvoi: "bloc", moisson: "coeur", ancre: "terre" };
 function effect(e) {
-  play(e.k === "tir" ? e.s : e.k === "hit" ? (e.b ? "crit" : "hit") : e.k === "die" ? (e.r > 18 ? "bigdie" : "die") : e.k === "loot" ? e.l : e.k === "pari" ? (e.ok ? "bois" : "ouch") : HEAR[e.k]);
+  play(e.k === "tir" ? e.s : e.k === "hit" ? (e.b ? "crit" : e.s ? `h-${e.s}` : "hit") : e.k === "die" ? (e.r > 18 ? "bigdie" : "die") : e.k === "loot" ? e.l : e.k === "pari" ? (e.ok ? "bois" : "ouch") : HEAR[e.k]);
   const C = SCENES[st.world], y = e.y - 12;
-  if (e.k === "hit") { say(e.x + (R() - 0.5) * 14, e.y - 12, e.w > 0 ? `${e.n} !` : e.n, e.w > 0 ? "#d8431f" : e.w < 0 ? "#8a8592" : e.b ? "#b8860b" : "", e.w > 0 ? (e.b ? 24 : 20) : e.w < 0 ? 13 : e.b ? 21 : 16, 0.65); spray(e.b ? 12 : 6, { x: e.x, y: e.y, v: 110, life: 0.35, size: 5, color: e.b ? "#ffd76a" : "#ffffff", shape: SHAPE.spark, drag: 4 }); spray(4, { x: e.x, y: e.y, v: 60, life: 0.5, size: 3, color: C.burst, shape: SHAPE.petal, drag: 2, g: 90 }); }
+  if (e.k === "hit") { say(e.x + (R() - 0.5) * 14, e.y - 12, e.w > 0 ? `${e.n} !` : e.n, e.w > 0 ? "#d8431f" : e.w < 0 ? "#8a8592" : e.b ? "#b8860b" : "", e.w > 0 ? (e.b ? 24 : 20) : e.w < 0 ? 13 : e.b ? 21 : 16, 0.65); const m = motion.get(e.id), big = (m?.r ?? 0) > 18; if (CALM) { if (m) m.flash = 0.5; } else strike(e, m, big);
+    if (!e.s) spray(5, { x: e.x, y: e.y, v: 100, life: 0.35, size: 5, color: e.b ? "#ffd76a" : "#ffffff", shape: SHAPE.spark, drag: 4 }); else { const heavy = e.s === "hache", S = SUBS[e.s]; spray(heavy ? 12 : e.b ? 9 : 5, { x: e.x, y: e.y + 6, a: e.a, open: e.s === "lance" || e.s === "arbalete" ? 0.5 : 1.7, v: heavy ? 190 : 150, life: 0.38, size: 5, color: e.b ? ["#ffd76a", "#ffffff"] : ["#ffffff", S.glow], shape: SHAPE.spark, drag: 3.5 }); if (heavy) { spray(6, { x: e.x, y: e.y + 26, a: e.a, open: 2, v: 90, wy: -50, life: 0.6, size: 6, color: C.stone, shape: SHAPE.petal, g: 260, spin: 6 }); ring(e.x, e.y + 10, 30, "#ffffff", 0.25); if (!CALM) shake = Math.max(shake, 0.07); } } }
   else if (e.k === "ouch") { say(e.x, e.y - 26, `-${e.n}`, C.accent, 20); spray(12, { x: e.x, y: e.y + 10, v: 90, life: 0.6, size: 4.5, color: [C.accent, C.sky[1]], shape: SHAPE.petal, drag: 3, spin: 4 }); if (e.i === me) { hurt = Math.max(hurt, 0.6); if (!CALM) shake = 0.22; } }
   else if (e.k === "dash") { spray(16, { x: e.x, y, wide: 14, v: 40, life: 0.5, size: 6, color: ["#ffffff", ROBES[e.i].lining, C.dust], shape: SHAPE.petal, drag: 3, spin: 4 }); if (e.i === me) navigator.vibrate?.(8); }
   else if (e.k === "geste") { const S = SUBS[e.s]; ring(e.x, y - 4, 30, S.glow, 0.35); spray(9, { x: e.x, y: y - 6, v: 120, life: 0.4, size: 5, color: ["#ffffff", S.glow], shape: SHAPE.spark, drag: 3 }); }
@@ -648,8 +668,8 @@ function effect(e) {
   else if (e.k === "don") { if (e.i === me) note(`Tu reçois : ${e.l.map((k) => (POWERS[k] ?? RONCE[k]).name).join(" et ")}.`, 3600); }
   else if (e.k === "fusion") { if (e.i === me) note(`Deux cartes s'unissent : ${FUSIONS[e.f].name}. ${FUSIONS[e.f].desc}`, 4200); }
   else if (e.k === "die") { // il se défait en sable et en étoffe, et une lueur s'élève
-    bilan.tues[e.f] = (bilan.tues[e.f] ?? 0) + 1; if (e.i === me) learn_(e.r > 18 ? 12 : 1); const big = e.r > 18; spray(big ? 90 : 22, { x: e.x, y, wide: e.r * 1.6, v: big ? 150 : 60, wx: 22, wy: -14, life: big ? 1.8 : 1.1, size: big ? 6 : 4, color: C.burst, shape: SHAPE.petal, drag: 1.6, spin: 3, sway: 12 });
-    spray(big ? 40 : 9, { x: e.x, y, wide: e.r * 2, v: 26, life: 0.9, size: big ? 22 : 13, color: C.dust, alpha: 0.5, drag: 1 });
+    bilan.tues[e.f] = (bilan.tues[e.f] ?? 0) + 1; if (e.i === me) learn_(e.r > 18 ? 12 : 1); const big = e.r > 18, kind = e.f.replace(/\d+$/, ""); fall(e, FOES[kind]?.type ?? WORLDS[st.world].type, decor.emit); spray(big ? 50 : 6, { x: e.x, y, wide: e.r * 1.6, v: big ? 150 : 60, wx: 22, wy: -14, life: big ? 1.8 : 1.1, size: big ? 6 : 4, color: C.burst, shape: SHAPE.petal, drag: 1.6, spin: 3, sway: 12 });
+    spray(big ? 40 : 5, { x: e.x, y, wide: e.r * 2, v: 26, life: 0.9, size: big ? 22 : 13, color: C.dust, alpha: 0.5, drag: 1 });
     for (let i = 0; i < (big ? 14 : 2); i++) decor.emit({ x: e.x + (R() - 0.5) * e.r * 2, y, vy: -34 - R() * 30, life: 1.7, size: big ? 9 : 6, color: "#fff3cf", glow: 0.6, sway: 14, rot: R() * 6 });
     if (big && !CALM) shake = 0.5; ring(e.x, y, big ? 70 : 26, "#ffffff");
   }
@@ -671,6 +691,9 @@ function effect(e) {
   else if (e.k === "soin") { say(e.x, e.y - 34, "+", "#2f7d5b", 20, 0.7); for (let i = 0; i < 7; i++) decor.emit({ x: e.fx + (e.x - e.fx) * i / 6, y: e.fy - 14 + (e.y - e.fy) * i / 6, vy: -16, life: 0.4 + i * 0.07, size: 5, color: "#8fdc9a", glow: 0.4 }); }
   else if (e.k === "eclat") { ring(e.x, y, 34, "#ffe9a8", 0.35); spray(12, { x: e.x, y, v: 130, life: 0.4, size: 7, color: ["#ffffff", "#ffd45e"], shape: SHAPE.spark, drag: 3 }); }
   else if (e.k === "gel") { ring(e.x, y, 78, "#d8f0ff", 0.4); spray(18, { x: e.x, y, v: 170, life: 0.5, size: 6, color: ["#ffffff", "#9fd4f2"], shape: SHAPE.spark, drag: 3 }); }
+  else if (e.k === "evite") say(e.x, e.y - 40, "esquivé", "#2b9c94", 18, 0.7);
+  else if (e.k === "ronces") { ring(e.x, y, 80, "#7fae4e", 0.35); spray(16, { x: e.x, y, v: 190, life: 0.35, size: 6, color: ["#5b8a3c", "#c6e6a0"], shape: SHAPE.spark, drag: 3 }); }
+  else if (e.k === "eclats") { ring(e.x, y, 60, "#ea8d47", 0.3); spray(12, { x: e.x, y, v: 170, life: 0.4, size: 5, color: ["#ecc995", "#ea8d47"], shape: SHAPE.spark, drag: 3 }); }
   else if (e.k === "spores") { ring(e.x, y, 78, "#c9e88a", 0.4); spray(20, { x: e.x, y, v: 110, life: 0.8, size: 5, color: ["#9ed65a", "#e8f29a"], shape: SHAPE.bubble, drag: 3 }); }
   else if (e.k === "souffle_") { ring(e.x, y, 85, "#ffffff", 0.35); spray(22, { x: e.x, y, v: 260, life: 0.4, size: 14, color: ["#ffffff", "#c9f0e6"], shape: SHAPE.streak, drag: 3 }); }
   else if (e.k === "braise") { ring(e.x, e.y, 24, "#ff8a3a", 0.35); spray(12, { x: e.x, y: e.y, wide: 20, v: 40, wy: -80, life: 0.55, size: 7, color: ["#ff6a2a", "#ffb04e", "#fff0b0"], glow: 0.6 }); }
@@ -731,7 +754,7 @@ const soft = (r, dt) => 1 - Math.exp(-r * dt);
 function moveFoe(f, dt) {
   let m = motion.get(f.id); if (!m) motion.set(f.id, (m = { x: f.x, y: f.y, vx: 0, vy: 0, dir: 1, age: 0, trail: Array.from({ length: 13 }, (_, i) => ({ x: f.x - i * 5, y: f.y - i * 3 })) }));
   m.seen = clock; if (dt <= 0) return m;
-  m.vx += ((f.x - m.x) / dt - m.vx) * soft(8, dt); m.vy += ((f.y - m.y) / dt - m.vy) * soft(8, dt); m.x = f.x; m.y = f.y;
+  m.vx += ((f.x - m.x) / dt - m.vx) * soft(8, dt); m.vy += ((f.y - m.y) / dt - m.vy) * soft(8, dt); m.x = f.x; m.y = f.y; m.r = f.r; settle(m, dt); if (m.act !== f.act) { m.act = f.act; m.act0 = f.actT; }
   if (Math.abs(m.vx) > 6) m.dir = m.vx < 0 ? -1 : 1;
   if (f.born <= 0) m.age += dt;
   m.trail[0] = { x: f.x, y: f.y };
@@ -769,7 +792,16 @@ function movePlayer(p, dt, C) {
 }
 
 // ---------- dessin ----------
-function text(s, x, y, z, c, line) { g.font = `800 ${z * 1.12}px Alegreya, serif`; g.textAlign = "center"; g.lineWidth = 3.4; g.strokeStyle = line; g.lineJoin = "round"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
+const words = new Map(); // chaque mot affiché en combat, dessiné une fois puis recopié
+function text(s, x, y, z, c, line, z0 = z) { // z0 : sa taille de base ; z : celle du moment
+  const q = Math.min(4, Math.ceil(view[2] * dpr * 2) / 2) * 1.15, key = `${s}|${z0}|${c}|${line}|${q}`; let w = words.get(key);
+  if (!w) {
+    const e = document.createElement("canvas"), o = e.getContext("2d"), font = `800 ${z0 * 1.12}px Alegreya, serif`; o.font = font; w = { e, w: o.measureText(s).width + 8, h: z0 * 1.7 + 6 }; e.width = Math.ceil(w.w * q); e.height = Math.ceil(w.h * q);
+    o.scale(q, q); written(o, s, w.w / 2, z0 * 1.2 + 3, z0, c, line); if (words.size > 150) words.clear(); words.set(key, w);
+  }
+  const k = z / z0; g.drawImage(w.e, x - (w.w / 2) * k, y - (z0 * 1.2 + 3) * k, w.w * k, w.h * k);
+}
+function written(g, s, x, y, z, c, line) { g.font = `800 ${z * 1.12}px Alegreya, serif`; g.textAlign = "center"; g.lineWidth = 3.4; g.strokeStyle = line; g.lineJoin = "round"; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
 /** Le geste du bras, selon le temps depuis la dernière attaque ou avant la prochaine. */
 function gesture(p) {
   if (p.since < 0.24) return { arm: "hit", k: p.since / 0.24 };
@@ -805,9 +837,10 @@ function drawPlayer(p, v, m, C) {
 function bar(x, y, w, k, c, C) { g.fillStyle = C.sky[1]; g.globalAlpha = 0.85; g.beginPath(); g.roundRect(x - w / 2 - 1, y - 1, w + 2, 6, 3); g.fill(); g.globalAlpha = 1; g.fillStyle = c; g.beginPath(); g.roundRect(x - w / 2, y, w * Math.max(0.03, Math.min(1, k)), 4, 2); g.fill(); }
 
 function drawShot(s, C, dt) {
-  const a = Math.atan2(s.vy, s.vx), foe = s.by < 0, c = foe ? C.accent : s.boost ? "#d99a1c" : SUBS[s.k].tint, y = s.y - 13;
+  const a = Math.atan2(s.vy, s.vx), foe = s.by < 0, c = foe ? DANGER : s.boost ? "#d99a1c" : SUBS[s.k].tint, y = s.y - 13;
   g.save(); g.fillStyle = C.sky[5]; g.globalAlpha = 0.35; g.fill(ell(s.x - 3, s.y + 5, s.r + 1, (s.r + 1) * 0.45)); g.globalAlpha = 1; g.translate(s.x, y); g.rotate(a);
   const glow = (r) => { g.globalAlpha = 0.35; g.fillStyle = c; g.fill(ell(0, 0, r, r)); g.globalAlpha = 1; };
+  if (foe) { g.fillStyle = "#fff3e0"; g.globalAlpha = 0.9; g.fill(ell(0, 0, s.r + 6.5, s.r + 6.5)); g.fillStyle = DANGER; g.fill(ell(0, 0, s.r + 4.5, s.r + 4.5)); g.globalAlpha = 1; } // tout ce qui blesse porte la même couleur
   if (s.leaf) { g.rotate(Math.sin(clock * 20 + s.id) * 0.5); shape(g, "M-9 0Q-2 -6 10 0Q-2 6 -9 0Z", "#8fbf5c", 1.1); stroke(g, "M-8 0H7", "#e4f2c0", 1); }
   else if (s.k === "epee") { glow(16); shape(g, "M12 0Q8 -17 -8 -21Q3 -9 3 0Q3 9 -8 21Q8 17 12 0Z", "#ffffff", 0); stroke(g, "M12 0Q8 -17 -8 -21Q3 -9 3 0Q3 9 -8 21Q8 17 12 0Z", c, 1.6); }
   else if (s.k === "lance") { shape(g, "M-30 -1.600H10V1.600H-30Z", "#8a6248", 0.9); shape(g, "M8 -5L26 0L8 5L12 0Z", "#ffffff", 0); stroke(g, "M8 -5L26 0L8 5L12 0ZM-34 -4L-10 -3M-38 4L-12 3", c, 1.4); }
@@ -818,7 +851,7 @@ function drawShot(s, C, dt) {
   else if (s.k === "acide") { glow(11); shape(g, "M10 0Q4 -10 -6 -7L-14 -3L-9 0L-15 4L-6 7Q4 10 10 0Z", "#b9cf4a", 1.2); g.fillStyle = "#f3ffa8"; g.fill(ell(3, -3, 2.6, 1.8)); }
   else if (s.k === "encre") { shape(g, "M10 0Q4 -10 -6 -7L-14 -3L-9 0L-15 4L-6 7Q4 10 10 0Z", "#2b4152", 1.2); g.fillStyle = "#7f9fb2"; g.fill(ell(3, -3, 2.4, 1.6)); }
   else if (s.k === "givre") { g.globalAlpha = 0.4; g.fillStyle = "#8fd0ff"; g.fill(ell(0, 0, 12, 12)); g.globalAlpha = 1; shape(g, "M13 0L0 -5L-11 0L0 5Z", "#e6f5ff", 1.2); stroke(g, "M-8 0H9", "#6fa9e0", 1.2); }
-  else { g.globalAlpha = 0.3; g.fillStyle = c; g.fill(ell(0, 0, 11, 11)); g.globalAlpha = 1; shape(g, "M9 0Q0 -7 -9 0Q0 7 9 0Z", c, 1.2); g.fillStyle = "#ffffff"; g.fill(ell(2, 0, 2.6, 1.8)); }
+  else shape(g, "M7 0Q0 -7 -7 0Q0 7 7 0Z", "#fff3e0", 1.1);
   g.restore();
   if (R() < dt * 40) decor.emit({ x: s.x - Math.cos(a) * 9, y: y - Math.sin(a) * 9, vx: -s.vx * 0.05 + (R() - 0.5) * 16, vy: -s.vy * 0.05 + (R() - 0.5) * 16, life: 0.45, size: s.r > 6 ? 6 : 4, color: R() < 0.5 ? "#ffffff" : c, alpha: 0.8, shape: foe ? SHAPE.soft : SHAPE.spark });
 }
@@ -855,8 +888,8 @@ function draw(v, dt) {
     for (const key of motion.keys()) if (typeof key === "number") motion.delete(key);
     if (v.room === room + 1 && v.room > 1 && v.world === place_) { // on passe la porte : tout ce qui est affiché garde sa place, le repère monte d'une salle
       const down = (l) => l.map((o) => ({ ...o, y: o.y + NEXT })); prev = { walls: down(now_.walls), zones: down(now_.zones) }; scroll += NEXT; tail = 1; gate = 0;
-      for (const p of decor.parts) p.y += NEXT; for (const o of texts) o.y += NEXT; for (const m of motion.values()) { m.y += NEXT; m.py += NEXT; m.ty += NEXT; }
-    } else { veil = 1; scroll = tail = gate = 0; if (v.room > 1) { dress(v.world); decor.parts.length = 0; if (Number.isInteger(v.room) && v.world !== place_) announce(WORLDS[v.world].name, `Palier ${v.room}`); } }
+      for (const p of decor.parts) p.y += NEXT; scrollFx(NEXT); for (const o of texts) o.y += NEXT; for (const m of motion.values()) { m.y += NEXT; m.py += NEXT; m.ty += NEXT; }
+    } else { scrollFx(null); veil = 1; scroll = tail = gate = 0; if (v.room > 1) { dress(v.world); decor.parts.length = 0; if (Number.isInteger(v.room) && v.world !== place_) announce(WORLDS[v.world].name, `Palier ${v.room}`); } }
     room = v.room; place_ = v.world; bye = null; if (v.boss) announce(WORLDS[v.world][v.boss]); else if (v.kind) announce(...{ repos: ["Sanctuaire", "Approche-toi de l'arbre"], marchand: ["Le marchand", "Approche-toi de lui"], pari: ["La table des paris", "Approche-toi si tu oses"], elite: ["Combat rude", "Une belle branche au bout"], cache: ["Salle cachée", ""], rival: [RIVAL, duels.g + duels.p ? `Duel numéro ${duels.g + duels.p + 1}` : "Un autre voyageur te défie"] }[v.kind]); if (v.room > 1) report();
     { const q = (n) => { const a = Math.sin(n * 12.9898 + v.room * 78.233 + v.level * 3.7) * 43758.5; return a - Math.floor(a); }; litter = Array.from({ length: 13 }, (_, i) => ({ x: 14 + q(i + 1) * 292, y: 20 + q(i + 50) * 530, n: i * 7 + v.room })).filter((o) => !blocked(v, o.x, o.y, 18)); }
   }
@@ -885,7 +918,7 @@ function draw(v, dt) {
     if (v.trou) all.push([-200, () => drawHole(g, C, v.trou, clock)]);
     if (v.autel) all.push([v.autel.y + 6, () => (v.kind === "cache" ? drawFind : drawAltar)(g, C, v.autel, clock)]);
     for (const o of v.fires) all.push([o.y + 4, () => drawFire(g, o, clock)]); for (const o of v.pots) all.push([o.y + 6, () => drawPot(g, C, o, clock)]);
-    for (const m of v.marks) { const q = 1 - Math.min(1, m.t / 0.95); g.fillStyle = C.accent; g.globalAlpha = 0.18; g.fill(ell(m.x, m.y + 4, m.r, m.r * FLAT)); g.globalAlpha = 0.4; g.fill(ell(m.x, m.y + 4, m.r * q, m.r * FLAT * q)); g.globalAlpha = 0.9; g.strokeStyle = C.accent; g.lineWidth = 1.8; g.stroke(ell(m.x, m.y + 4, m.r, m.r * FLAT)); g.globalAlpha = 1; }
+    for (const m of v.marks) zone(g, m.x, m.y - 1, m.r, 1 - m.t / (m.T || 0.95));
     for (const l of v.loot) all.push([l.go ? 900 : l.y, () => drawLoot(l, C)]);
     for (const w of walls) all.push([w.y + w.h, () => { drawBlock(g, w, C, k, clock); if (w.fente) drawCrack(g, w, clock); }]);
     if (!met.fente && v.phase === "fight" && !noting && (met.pas ?? 0) > 2 && v.walls.some((w) => w.fente)) { met.fente = 1; save("vus", met); noting = 4; note("Une pierre fendue : frappe dessus, ou fonce dedans", 3800); }
@@ -894,19 +927,13 @@ function draw(v, dt) {
     for (const z of v.pools) { g.globalAlpha = Math.min(0.62, z.t); g.fillStyle = z.a ? "#9db233" : "#2b4152"; g.beginPath(); for (let i = 0; i <= 48; i++) { const a = i * 0.1309, r = z.r * (1 + 0.12 * Math.sin(a * 3 + z.x) + 0.05 * Math.sin(a * 5 + clock * 2)); g.lineTo(z.x + Math.cos(a) * r, z.y + 6 + Math.sin(a) * r * FLAT); } g.fill(); g.fillStyle = z.a ? "#eaffa0" : "#6f93a8"; g.fill(ell(z.x - z.r * 0.3, z.y - 2, z.r * 0.3, z.r * 0.1)); g.globalAlpha = 1; }
     const fresh_ = v.foes.find((f) => f.born > 0 && BEASTS[f.k] && !met[f.k]); if (fresh_ && !noting && (met.pas ?? 0) > 2) { met[fresh_.k] = 1; save("vus", met); noting = 3.6; note(`${BEASTS[fresh_.k][0]} : ${BEASTS[fresh_.k][1]}`, 3400); } noting = Math.max(0, noting - dt);
     const typed = open_("elements"); for (const f of v.foes) {
-      if (f.act === "racine" || f.act === "enfle") { const o = f.act === "enfle", x = o ? f.x : f.dx, y = o ? f.y : f.dy, r = o ? 60 : 24, q = 1 - Math.max(0, f.actT) / (o ? 0.8 : 0.85); g.fillStyle = C.accent; g.globalAlpha = 0.16; g.fill(ell(x, y + 5, r, r * FLAT)); g.globalAlpha = 0.34; g.fill(ell(x, y + 5, r * q, r * FLAT * q)); g.globalAlpha = 0.8; g.strokeStyle = C.accent; g.lineWidth = 1.6; g.stroke(ell(x, y + 5, r, r * FLAT)); g.globalAlpha = 1; } // ici, ça va faire mal
       if (f.k === "tourbillon" && f.born <= 0) { g.strokeStyle = "#ffffff"; g.lineWidth = 1.6; for (let i = 0; i < 3; i++) { const q = 1 - ((t * 0.55 + i / 3) % 1); g.globalAlpha = 0.55 * (1 - q); g.stroke(ell(f.x, f.y + 4, 125 * q, 125 * FLAT * q)); } g.globalAlpha = 1; }
       if (f.k === "souffleur" && (f.act === "vise" || f.act === "vent")) { const a = Math.atan2(f.dy, f.dx); g.globalAlpha = f.act === "vent" ? 0.3 : 0.18; g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(f.x, f.y); g.arc(f.x, f.y, 230, a - 0.79, a + 0.79); g.fill(); g.globalAlpha = 1; } // jusqu'où il souffle
-      if (f.act === "coup") { const q = 1 - Math.max(0, f.actT) / 0.52, a = Math.atan2(f.dy, f.dx); g.save(); g.translate(f.x, f.y + 4); g.scale(1, FLAT + 0.2); for (const [r, o] of [[78, 0.18], [78 * q, 0.34]]) { g.globalAlpha = o; g.fillStyle = C.accent; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r, a - 1.3, a + 1.3); g.fill(); } g.restore(); }
       const m = moveFoe(f, dt); foeAir(f, m, C, dt);
-      if (f.k === "idole" && f.act === "vise") { let l = 20; while (l < 620 && !blocked(v, f.x + f.dx * l, f.y + f.dy * l, 3)) l += 6; const q = 1 - Math.max(0, f.actT) / 0.95; g.strokeStyle = C.accent; g.lineCap = "round"; for (const [w, a] of [[17, 0.2], [2 + q * 4, 0.35 + q * 0.5]]) { g.lineWidth = w; g.globalAlpha = a; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + f.dx * l, f.y + f.dy * l); g.stroke(); } g.globalAlpha = 1; } // le rayon va passer là
-      if (f.act === "prepare" || (["archer", "poulpe", "cracheuse", "givreur", "jumeau"].includes(f.k) && f.act === "vise")) { // trajectoire annoncée
-        const far = f.act === "vise", l = f.k === "comete" ? 520 : f.k === "poulpe" || f.k === "cracheuse" ? f.n : far ? 200 : FOES[f.k].boss ? 255 : f.k === "cavalier" ? 300 : f.k === "squelette" || f.k === "fantome" ? 81 : 113, w = far ? 5 : f.r * 1.9, q = g.createLinearGradient(f.x, f.y, f.x + f.dx * l, f.y + f.dy * l); q.addColorStop(0, `${C.accent}88`); q.addColorStop(1, `${C.accent}00`);
-        g.strokeStyle = q; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x + f.dx * l, f.y + f.dy * l); g.stroke();
-      }
+      warn(g, v, f, m, (a, max) => { let l = 20; while (l < max && !blocked(v, f.x + Math.cos(a) * l, f.y + Math.sin(a) * l, 3)) l += 6; return l; });
       if (f.el && f.born <= 0) { const c = { vif: "#7fd0f0", dur: "#e8b84e", epineux: "#9ed65a", givre: "#cfe6ff" }[f.el]; g.strokeStyle = c; g.lineWidth = 2.2; g.globalAlpha = 0.6 + 0.3 * Math.sin(t * 5); g.stroke(ell(f.x, f.y + 5, f.r * 1.7, f.r * 1.7 * FLAT)); g.globalAlpha = 0.16; g.fillStyle = c; g.fill(ell(f.x, f.y + 5, f.r * 1.7, f.r * 1.7 * FLAT)); g.globalAlpha = 1; if (R() < dt * 12) decor.emit({ x: f.x + (R() - 0.5) * f.r * 2, y: f.y - R() * 24, vy: -30, life: 0.9, size: 5, color: c, glow: 0.7 }); } // un champion
       if (f.psnT > 0 && R() < dt * 10) decor.emit({ x: f.x + (R() - 0.5) * f.r * 1.6, y: f.y - 6 - R() * 20, vy: -26, life: 0.7, size: 3.6, color: "#9ed65a", shape: SHAPE.bubble });
-      all.push([f.y + (f.born > 0 ? -400 : 7), () => { if (f.born > 0 || f.act === "dessous") drawFoe(g, f, m, k, t); else lit(g, C, f.x, f.y + 7, bossName(k, f.k) ? (f.k === "roi" ? { 5: 230, 8: 135, 9: 125 }[k] ?? 110 : 110) : 46, sharp(), glScale > 0.5, (g) => drawFoe(g, f, m, k, t), f.id, clock, (glScale > 0.6 ? 0.066 : 0.08) * (0.9 + (f.id % 5) * 0.05)); if (!bossName(k, f.k) && f.act !== "dessous" && f.act !== "tas" && f.born <= 0 && (f.hp < f.max || f.el)) bar(f.x, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48), 24, f.hp / f.max, C.accent, C), typed && seal(g, typeOf(k, f.k)?.craint, f.x - 20, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48) + 2, 15); }]);
+      all.push([f.y + (f.born > 0 ? -400 : 7), () => { if (f.born > 0 || f.act === "dessous") drawFoe(g, f, m, k, t); else { const q = m.sq ?? 0; g.save(); g.translate(f.x + (m.kx ?? 0), f.y + 7 + (m.ky ?? 0)); g.transform(1 + 0.16 * q, 0, -0.022 * (m.kx ?? 0), 1 - 0.14 * q, 0, 0); g.translate(-f.x, -f.y - 7); lit(g, C, f.x, f.y + 7, bossName(k, f.k) ? (f.k === "roi" ? { 5: 230, 8: 135, 9: 125 }[k] ?? 110 : 110) : 46, sharp(), glScale > 0.5, (g) => drawFoe(g, f, m, k, t), f.id, clock, (glScale > 0.6 ? 0.066 : 0.08) * (0.9 + (f.id % 5) * 0.05), m.flash); g.translate(f.x, f.y); drawPins(g, m, SUBS.arc.tint); g.restore(); } if (!bossName(k, f.k) && f.act !== "dessous" && f.act !== "tas" && f.born <= 0 && (f.hp < f.max || f.el)) bar(f.x, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48), 24, f.hp / f.max, C.accent, C), typed && seal(g, typeOf(k, f.k)?.craint, f.x - 20, f.y - ({ archer: 46, moucheron: 38, graine: 30, squelette: 38, fantome: 38, oursin: 38, gonfleur: 38, taupe: 34 }[f.k] ?? 48) + 2, 15); }]);
     }
     for (const p of v.players) if (!p.gone) { const m = movePlayer(p, dt, C); if (p.dashT > 0) spray(2, { x: p.x, y: p.y - 14, wide: 16, v: 14, life: 0.45, size: 9, color: [ROBES[p.i % 2].cape, ROBES[p.i % 2].fold], shape: SHAPE.petal, spin: 3 });
       if (p.powers.epines && !p.down) { const c = 2 * p.powers.epines + (p.powers.elan ? 2 : 0); for (let i = 0; i < c; i++) { const [x, y] = thorn(p, i, c, v.t); all.push([y + 8, () => { g.save(); g.translate(x, y - 6); g.rotate(v.t * 6 + i); shape(g, "M0 -9L2.600 -2.600L9 0L2.600 2.600L0 9L-2.600 2.600L-9 0L-2.600 -2.600Z", "#a9d26a", 1.2); g.restore(); }]); } }
@@ -916,10 +943,12 @@ function draw(v, dt) {
     const m = movePlayer(p, dt, C); m.px += (199 - m.px) * soft(6, dt); m.py += (70 - m.py) * soft(6, dt); m.flip = true; m.far = 0;
     all.push([70, () => drawPlayer(p, { players: [p], t: clock, phase: "menu" }, m, C)], [75, () => drawPet(p, m, clock, C)]);
   }
+  if (v) all.push(...falls(g, dt, decor.emit, CALM));
   if (dive > 0.95) all.length = 0; if (bare) { bare.step(dt); all.push([1e4, () => bare?.draw(g, Math.min(1, dive * 4), !met.casse)]); }
   all.sort((a, b) => a[0] - b[0]).forEach((o) => o[1]());
   if (v?.kind === "cache") { const s = 400 + Math.sin(clock * 1.7) * 6, { x, y } = v.players[me], l = g.createRadialGradient(x, y - 40, 40, x, y - 40, s); l.addColorStop(0, "#0c081400"); l.addColorStop(0.45, "#0c08147a"); l.addColorStop(1, "#0c0814ee"); g.fillStyle = l; g.fillRect(-400, -500, 1120, 1600); } // sous terre, on ne voit clair qu'autour de soi
   v?.shots.forEach((s) => drawShot(s, C, dt));
+  if (v) { drawCuts(g, dt); }
   slashes = slashes.filter((e) => (e.t += dt) < 0.2);
   for (const e of slashes) { // traînée de l'épée
     const q = e.t / 0.2, S = SUBS[e.s], w = e.w * 0.92; g.save(); g.translate(e.x, e.y - 12); g.scale(1, 0.86); g.globalAlpha = 1 - q; g.beginPath();
@@ -933,7 +962,7 @@ function draw(v, dt) {
     g.globalAlpha = 1 - e.t / 0.22; g.strokeStyle = c; g.lineWidth = w; g.lineJoin = "round"; g.beginPath(); e.l.forEach(([x, y], i) => { if (!i) return g.moveTo(x, y - 12); const [a, b] = e.l[i - 1]; for (let q = 1; q < 4; q++) g.lineTo(a + ((x - a) * q) / 4 + Math.sin(q * 9 + i + a) * 7, b - 12 + ((y - b) * q) / 4 + Math.cos(q * 7 + a) * 7); g.lineTo(x, y - 12); }); g.stroke();
   } g.globalAlpha = 1;
   texts = texts.filter((e) => (e.t += dt) < e.d);
-  for (const e of texts) { const q = e.t / e.d; g.globalAlpha = 1 - q ** 3; text(e.s, e.x, e.y - 18 * (1 - (1 - q) ** 3), e.z * (q < 0.15 ? 0.7 + q * 2.6 : 1.09 - q * 0.09), e.c || C.ink, C.sky[1]); } g.globalAlpha = 1;
+  for (const e of texts) { const q = e.t / e.d; g.globalAlpha = 1 - q ** 3; text(e.s, e.x, e.y - 18 * (1 - (1 - q) ** 3), e.z * (q < 0.15 ? 0.7 + q * 2.6 : 1.09 - q * 0.09), e.c || C.ink, C.sky[1], e.z); } g.globalAlpha = 1;
   if (joy.id !== null && (v?.phase === "fight" || v?.phase === "exit")) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.globalAlpha = 0.4; g.strokeStyle = "#ffffff"; g.lineWidth = 2; g.stroke(ell(joy.x0, joy.y0, 48, 48)); g.globalAlpha = 0.65; g.fillStyle = "#ffffff"; g.fill(ell(joy.x0 + joy.x * 48, joy.y0 + joy.y * 48, 19, 19)); g.globalAlpha = 1; }
   decor.draw({ view, cam: scroll, Y: v ? ((v.abime ? 60 : v.rooms) - v.room + 1) * NEXT : 0, up: Math.max(0, (gate - 0.23) / 0.77), dn: tail, old: past ? 1 : 0, world: C, walls, zones, t: clock, on: gey ? 1 : 0, hurt, veil, seed: v ? (v.level * 0.17) % 1 : 0.2 });
   if (v && (met.pas ?? 0) < 3 && v.phase === "fight") { // premiers pas
@@ -950,8 +979,8 @@ function head(v) {
     $("pas").replaceChildren(...(boss ? [] : [...Object.keys(FUSIONS).filter((k) => FUSIONS[k].of.every((o) => p.powers[o])).map(icon), ...Object.entries(p.powers).filter(([, n]) => n).reverse().map(([k, n]) => { const e = icon(k); if (n > 1) e.dataset.n = n; return e; })]));
   }
   const F = $("force"); if (p.rel.length && !F.dataset.fixe) { const t = fois(strength(v, p)); if (F.textContent !== t) F.textContent = t; }
-  const two = p.voies.feuilles >= 8 && p.res > 0, wait = Math.round(20 * (1 - Math.min(1, p.dashCd / dashWait(p)))) * 5, now = `${v.defi}.${v.lvl}.${v.xp}.${seve}.${tree}.${boss?.hp}.${wait}.${two}`; if (now === barKey) return; barKey = now; // on ne touche à la page que si un chiffre a changé
-  $("niv").textContent = (v.defi ? DEFI_TREE : tree) + 1; $("sevebarre").parentNode.hidden = !!v.defi; $("sevebarre").style.width = `${Math.max(0, seve / treeCost(tree)) * 100}%`; $("xpbarre").parentNode.hidden = !deck.length && !v.defi; $("xpbarre").style.width = `${Math.min(100, (v.xp / need(v.lvl)) * 100)}%`; $("ruee").style.setProperty("--r", `${wait}%`); $("ruee").className = `${wait < 100 ? "vide" : ""} ${two ? "deux" : ""}`;
+  const two = p.voies.doublon > 0 && p.res > 0, wait = Math.round(20 * (1 - Math.min(1, p.dashCd / dashWait(p)))) * 5, now = `${v.defi}.${v.lvl}.${v.xp}.${seve}.${tree}.${boss?.hp}.${wait}.${two}`; if (now === barKey) return; barKey = now; // on ne touche à la page que si un chiffre a changé
+  $("niv").textContent = (v.defi ? DEFI_TREE : tree) + 1; $("sevebarre").closest(".barre").hidden = !!v.defi; $("sevebarre").style.width = `${Math.max(0, seve / treeCost(tree)) * 100}%`; $("xpbarre").closest(".barre").hidden = !deck.length && !v.defi; $("xpbarre").style.width = `${Math.min(100, (v.xp / need(v.lvl)) * 100)}%`; $("ruee").style.setProperty("--r", `${wait}%`); $("ruee").className = `${wait < 100 ? "vide" : ""} ${two ? "deux" : ""}`;
   if (boss) $("vie").firstElementChild.style.width = `${Math.max(0, (boss.hp / boss.max) * 100)}%`;
 }
 
@@ -964,7 +993,7 @@ function frame(now) {
   setScene(st ? st.world : world, (!!st?.boss || st?.kind === "rival") && st.phase === "fight"); tick();
   if (!st && !$("plan").hidden) return drawMap(now); // la carte couvre tout : inutile de peindre derrière
   if (!st) return draw(null, dt);
-  if (!paused || net) acc += dt;
+  if (!paused || net) acc += net ? dt : freeze(dt); // à deux, rien ne se fige : le serveur, lui, n'attend pas
   const inp = paused ? { x: 0, y: 0 } : input(); inp.d = rush && !paused;
   while (acc >= DT) {
     acc -= DT;

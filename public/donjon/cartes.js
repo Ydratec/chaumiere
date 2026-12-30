@@ -77,7 +77,7 @@ export const OUVRE = { cartes: 2, heros: 3, carnet: 8, deck: 11, elements: 14, r
 export const CADEAUX = { 1: ["double", "feu", "vitesse"], 3: ["critique", "vol", "glace"], 6: ["armure", "epines", "vigueur"], 10: ["rebond", "foudre", "floraison"], 13: ["vent", "lumiere", "venin"] };
 export const FIRST = Object.keys(CADEAUX).filter((l) => l < OUVRE.deck).flatMap((l) => CADEAUX[l]);
 export const isCard = (k) => typeof k === "string" && Object.hasOwn(POWERS, k);
-/** Combien d'exemplaires d'une carte le deck accepte. */
+/** Combien d'exemplaires d'une carte le deck accepte, si on les possède (game.js y veille). */
 export const most = (k) => POWERS[k].max ?? MAX_STACK;
 export const tally = (deck) => { const o = {}; for (const k of deck) o[k] = (o[k] ?? 0) + 1; return o; };
 /** Un deck reçu du navigateur ou du réseau : lui-même s'il est permis (vide au tout début), sinon celui du départ. */
@@ -87,10 +87,11 @@ export const levelsOf = (o) => Object.fromEntries(Object.keys(POWERS).flatMap((k
 export const upgrade = (l) => 2 + l;
 /** Ce qu'apporte le niveau d'une carte. Celles qui agissent sur la vitesse ou la défense plafonnent à +50 %, sinon plus rien ne te toucherait. */
 const SOFT = ["vitesse", "armure", "second", "garde"];
-export const boost = (k, l, or = false) => (SOFT.includes(k) ? 1 + (0.5 * (l + (or ? 5 : 0))) / (l + (or ? 10 : 5)) : (1 + 0.1 * l) * (or ? 1.5 : 1));
-/** Les cartes dorées : la même, moitié plus forte pour toujours. Une sur cent dans les paquets. */
-export const OR = 0.01, doreesOf = (l) => (Array.isArray(l) ? [...new Set(l)].filter((k) => isCard(k) && !POWERS[k].flat) : []);
-export const doree = (l, owned, rnd = Math.random) => l.find((k) => rnd() < OR && !POWERS[k].flat && !owned.includes(k)) ?? "";
+/** or : la part de dorées parmi les exemplaires pris, de 0 à 1. */
+export const boost = (k, l, or = 0) => (SOFT.includes(k) ? 1 + (0.5 * (l + 5 * or)) / (l + 5 + 5 * or) : (1 + 0.1 * l) * (1 + 0.5 * or));
+/** Les cartes dorées : de vrais exemplaires, moitié plus forts. Une sur cent dans les paquets. La liste compte chaque exemplaire possédé. */
+export const OR = 0.01, doreesOf = (l) => (Array.isArray(l) ? l.filter((k, i) => isCard(k) && !POWERS[k].flat && l.slice(0, i).filter((o) => o === k).length < most(k)) : []);
+export const doree = (l, owned, rnd = Math.random) => l.find((k) => rnd() < OR && !POWERS[k].flat && owned.filter((o) => o === k).length < most(k)) ?? "";
 /** Trois cartes à gagner, parmi celles que l'étape `far` permet ; au moins une nouvelle tant qu'il en reste. */
 export function booster(far, owned, rnd = Math.random) {
   const out = [], pull = (l) => l.length && out.push(l[Math.floor(rnd() * l.length)]), can = Object.keys(POWERS).filter((k) => (POWERS[k].from ?? 0) <= far && !(POWERS[k].flat && owned.includes(k)));
