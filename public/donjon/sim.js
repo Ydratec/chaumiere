@@ -28,18 +28,18 @@ export const RIEN = { rien: { name: "Passer ton chemin", desc: "" } };
 export const PATHS = { elite: { name: "Combat rude", desc: "des champions, et une relique à la clé", off: true }, marchand: { name: "Marchand", desc: "il se paie en sève" }, pari: { name: "Pari", desc: "de la vie contre un gros bonus", off: true }, relique: { name: "Relique", desc: "à choisir parmi trois" }, inconnu: { name: "Inconnu", desc: "tu verras bien" } };
 /** Les runes, à graver sur une arme : une seule par arme. at : le niveau de l'histoire dont le chef la donne. */
 export const RUNES = {
-  sillage: { name: "Sillage", desc: "Ta ruée laisse du feu derrière toi.", at: 15 },
-  echo: { name: "Écho", desc: "Après une ruée, ta première attaque part deux fois.", at: 20 },
-  marche: { name: "Marche", desc: "Tu attaques aussi en marchant, mais 40 % moins fort. À l'épée : +15 % de dégâts.", at: 35 },
-  germe: { name: "Germe", desc: "Les monstres vaincus laissent des ronces qui blessent les autres.", at: 40 },
-  patience: { name: "Patience", desc: "Après 2 secondes sans attaquer, ton coup fait trois fois plus mal.", at: 55 },
-  renvoi: { name: "Renvoi", desc: "Ta ruée renvoie les tirs que tu traverses.", at: 60 },
-  sceau: { name: "Sceau", desc: "Le cinquième coup sur un même monstre éclate autour de lui.", at: 75 },
-  ancre: { name: "Ancre", desc: "Ta ruée attire les monstres vers l'endroit que tu quittes.", at: 80 },
-  retour: { name: "Retour", desc: "Un tir sur trois traverse tout, puis revient vers toi. À l'épée : un coup sur trois compte double.", at: 95 },
-  moisson: { name: "Moisson", desc: "Tous les dix monstres vaincus, tu regagnes 10 % de ta vie.", at: 100 },
-  meute: { name: "Meute", desc: "+8 % de dégâts par monstre dans la salle.", at: 115 },
-  jumelle: { name: "Jumelle", desc: "Deux ruées de suite, puis une recharge un peu plus longue.", at: 120 },
+  sillage: { name: "Sillage", desc: "Ta ruée laisse du feu derrière toi.", at: 20 },
+  echo: { name: "Écho", desc: "Après une ruée, ta première attaque part deux fois.", at: 35 },
+  marche: { name: "Marche", desc: "Tu attaques aussi en marchant, mais 40 % moins fort. À l'épée : +15 % de dégâts.", at: 55 },
+  germe: { name: "Germe", desc: "Les monstres vaincus laissent des ronces qui blessent les autres.", at: 75 },
+  patience: { name: "Patience", desc: "Après 2 secondes sans attaquer, ton coup fait trois fois plus mal.", at: 95 },
+  renvoi: { name: "Renvoi", desc: "Ta ruée renvoie les tirs que tu traverses.", at: 100 },
+  sceau: { name: "Sceau", desc: "Le cinquième coup sur un même monstre éclate autour de lui.", at: 120 },
+  ancre: { name: "Ancre", desc: "Ta ruée attire les monstres vers l'endroit que tu quittes.", at: 135 },
+  retour: { name: "Retour", desc: "Un tir sur trois traverse tout, puis revient vers toi. À l'épée : un coup sur trois compte double.", at: 140 },
+  moisson: { name: "Moisson", desc: "Tous les dix monstres vaincus, tu regagnes 10 % de ta vie.", at: 160 },
+  meute: { name: "Meute", desc: "+8 % de dégâts par monstre dans la salle.", at: 180 },
+  jumelle: { name: "Jumelle", desc: "Deux ruées de suite, puis une recharge un peu plus longue.", at: 200 },
 };
 export const isRune = (k) => typeof k === "string" && Object.hasOwn(RUNES, k);
 /** Le pacte : une salle finie sans être touché, et quelqu'un attend. Un grand don contre une perte, jusqu'à la fin de la partie. On peut refuser. */
@@ -57,18 +57,18 @@ export const CHARMES = {
   coeur: { name: "Cœur d'ambre", desc: "+25 points de vie.", cost: 1, gain: ["etape", 1] },
   plume: { name: "Plume de héron", desc: "La ruée se recharge 30 % plus vite.", cost: 1, gain: ["niveau", 3] },
   racine: { name: "Racine profonde", desc: "Rend 8 points de vie à chaque salle.", cost: 1, gain: ["morts", 100] },
-  carapace: { name: "Carapace", desc: "Le premier coup de chaque salle ne te fait rien.", cost: 2, gain: ["etape", 11] },
-  oeil: { name: "Œil de verre", desc: "Un coup sur six fait le double.", cost: 2, gain: ["intact", 1], give: "critique" },
-  givre: { name: "Larme de givre", desc: "Tes attaques ralentissent.", cost: 1, gain: ["morts", 300], give: "glace" },
-  abeille: { name: "Abeille d'or", desc: "+25 % de sève.", cost: 1, gain: ["niveau", 10] },
-  braise: { name: "Braise de la Reine", desc: "Tes attaques brûlent.", cost: 2, gain: ["etape", 21], give: "feu" },
+  carapace: { name: "Carapace", desc: "Le premier coup de chaque salle ne te fait rien.", cost: 2, gain: ["etape", 49] },
+  oeil: { name: "Œil de verre", desc: "Un coup sur six fait le double.", cost: 2, gain: ["intact", 3], give: "critique" },
+  givre: { name: "Larme de givre", desc: "Tes attaques ralentissent.", cost: 1, gain: ["morts", 600], give: "glace" },
+  abeille: { name: "Abeille d'or", desc: "+25 % de sève.", cost: 1, gain: ["niveau", 20] },
+  braise: { name: "Braise de la Reine", desc: "Tes attaques brûlent.", cost: 2, gain: ["etape", 67], give: "feu" },
   aiguille: { name: "Aiguille", desc: "Ta ruée blesse les monstres traversés.", cost: 2, gain: ["abime", 10], give: "elan" },
-  orage: { name: "Dent d'orage", desc: "Tes attaques appellent la foudre.", cost: 2, gain: ["etape", 31], give: "foudre" },
-  boussole: { name: "Boussole", desc: "Une branche de plus à la fin du niveau.", cost: 1, gain: ["niveau", 20] },
-  miroir: { name: "Miroir terni", desc: "+25 % de dégâts tant que ta vie est pleine.", cost: 2, gain: ["abime", 20] },
-  couronne: { name: "Couronne creuse", desc: "Quatre cartes au choix au lieu de trois.", cost: 3, gain: ["etape", 41] },
-  masque: { name: "Masque fendu", desc: "+30 % de dégâts, mais 30 % de vie en moins.", cost: 3, gain: ["morts", 1000] },
-  graine: { name: "Graine patiente", desc: "Une fois par partie, tu te relèves.", cost: 3, gain: ["etape", 61], give: "second" },
+  orage: { name: "Dent d'orage", desc: "Tes attaques appellent la foudre.", cost: 2, gain: ["etape", 88], give: "foudre" },
+  boussole: { name: "Boussole", desc: "Une branche de plus à la fin du niveau.", cost: 1, gain: ["niveau", 40] },
+  miroir: { name: "Miroir terni", desc: "+25 % de dégâts tant que ta vie est pleine.", cost: 2, gain: ["abime", 25] },
+  couronne: { name: "Couronne creuse", desc: "Quatre cartes au choix au lieu de trois.", cost: 3, gain: ["etape", 128] },
+  masque: { name: "Masque fendu", desc: "+30 % de dégâts, mais 30 % de vie en moins.", cost: 3, gain: ["morts", 4000] },
+  graine: { name: "Graine patiente", desc: "Une fois par partie, tu te relèves.", cost: 3, gain: ["etape", 170], give: "second" },
 };
 export const crans = (tree) => 3 + [9, 19, 34].filter((l) => tree >= l).length;
 const wear = (l, tree) => { let c = crans(tree); return Array.isArray(l) ? [...new Set(l)].filter((k) => typeof k === "string" && Object.hasOwn(CHARMES, k) && (c -= CHARMES[k].cost) >= 0) : []; };
@@ -247,7 +247,7 @@ export function create({ world = 0, level = 1, tour = 0, players = [{ stick: "ar
   const st = { rng: seed | 0, base: abime || defi ? seed | 0 : Math.imul(stage(world, level, tour), 0x2545f491), t: 0, debut: 0, world, level, tour, abime: abime || defi, defi, first: Math.max(0, STORY.indexOf(world)), offres: [], stock: [], partis: [], next: "", fini: 0, fires: [], room: 0, rooms: abime || defi ? 999 : plan(world, level, tour).rooms, kind: "", autel: null, marks: [], pots: [], pacte: 0, trou: null, secrets: 0, duel: Math.max(0, ...players.map((p) => (Number.isSafeInteger(p.duel) ? Math.min(p.duel, 999) : 0))), boss: "", xp: 0, lvl: 1, due: 0, owed: 0, seve: 0, found: [], loot: [], phase: "fight", id: 1, waves: 0, pickT: 0,
     walls: [], zones: [], pools: [], foes: [], shots: [], ev: [], picks: null,
     players: players.map((p, i) => ({ i, name: p.name ?? "", stick: branch(p.stick) ? p.stick : "arc", pet: isPet(p.pet) ? p.pet : null, color: Number.isInteger(p.color) && p.color >= 0 && p.color < 8 ? p.color : 0, arbre: Number.isInteger(p.arbre) ? clamp(p.arbre, 0, 9999) : 0, voies: grown(p, defi), mait: !defi && Number.isInteger(p.mait) ? clamp(p.mait, 0, 999) : 0, gn: 0, bk: 0, res: 1, resCd: 0, bite: 1, vent: false, again: true, petCd: 2, mute: defi, rune: isRune(p.rune) ? p.rune : "", spent: 0, nth: 0, echo: false, reap: 0, twin: false, charmes: wear(p.charmes, Number.isInteger(p.arbre) ? p.arbre : 0), dashT: 0, dashCd: 0, dx: 0, dy: 0, dash: [], atk: 0, force: 1, garde: 0, shell: true, touched: 0, t0: 0, frag: 1, faim: 1, x: W / 2, y: H - 60, a: -Math.PI / 2, hp: 100, max: 100, powers: {},
-      cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, jeu: defi ? epreuve(seed).deck : deckOf(p.deck), joue: [], cartes: defi ? {} : levelsOf(p.cartes), or: defi ? [] : doreesOf(p.or), pd: {}, nv: {}, tri: 0, rel: [], pris: [], compte: null, sac: some({ rng: (seed + 7919 * (i + 1)) | 0 }, Object.keys(RELIQUES), 99), don: 0, nb: 0, serie: 0, bat: 0, lum: 0, orage: 0, chasse: 0, sil: false, off: false, offT: 0, gone: false, kills: 0 })) };
+      cd: 0.4, since: 9, inv: 0, hurt: 0, psn: 0, gel: 0, rac: 0, mv: false, aim: false, down: false, downT: 0, rev: 0, up: 9, jeu: defi ? epreuve(seed).deck : deckOf(p.deck), joue: [], cartes: defi ? {} : levelsOf(p.cartes), or: defi ? [] : doreesOf(p.or), pd: {}, nv: {}, tri: 0, rel: [], pris: [], compte: null, sac: some({ rng: (seed + 7919 * (i + 1)) | 0 }, Object.keys(RELIQUES).filter((k) => (RELIQUES[k].from ?? 0) <= Math.max(stage(world, level, tour), Number.isInteger(p.far) ? p.far : 0)), 99), don: 0, nb: 0, serie: 0, bat: 0, lum: 0, det: 0, still: 0, lv: branch(p.stick)?.lv ?? 0, orage: 0, chasse: 0, sil: false, off: false, offT: 0, gone: false, kills: 0 })) };
   st.players.forEach((p) => { p.compte = comptes(p.pris, {}); p.powers = awake(p.stick, p.arbre); for (const c of p.charmes) { const g = CHARMES[c].give; if (g) p.powers[g] = Math.min(POWERS[g].max ?? MAX_STACK, n(p, g) + 1); }
     p.hp = p.max = Math.round((sturdy(p) + (fx(p) === "solide" ? 20 : 0) + (has(p, "coeur") ? 25 : 0)) * (has(p, "masque") ? 0.7 : 1)); });
   st.due = Math.max(...st.players.map((p) => p.voies.depart));
@@ -420,8 +420,11 @@ function hitFoe(st, p, f, dmg, cross, from, arm) {
   if (n(p, "verre")) dmg *= 1 + 0.4 * n(p, "verre") * b(p, "verre");
   if (n(p, "chasse")) dmg *= 1 + 0.04 * n(p, "chasse") * b(p, "chasse") * Math.min(10, p.chasse);
   if (n(p, "malice")) dmg *= 1 + 0.12 * n(p, "malice") * b(p, "malice") * ((f.burn > 0 ? 1 : 0) + (f.psnT > 0 ? 1 : 0) + (f.slow > 0 ? 1 : 0));
+  if (n(p, "face") && st.foes.length === 1) dmg *= 1 + 0.25 * n(p, "face") * b(p, "face");
+  if (n(p, "carrure")) dmg *= 1 + 0.05 * n(p, "carrure") * b(p, "carrure") * Math.min(8, Math.floor(p.max / 50));
+  if (n(p, "enracine") && p.still >= 1) dmg *= 1 + 0.25 * n(p, "enracine") * b(p, "enracine");
   if (n(p, "acharne")) { dmg *= 1 + 0.05 * n(p, "acharne") * b(p, "acharne") * Math.min(12, f.ach ?? 0); f.ach = (f.ach ?? 0) + 1; }
-  let axe = false; if (n(p, "critique") && rnd(st) < 0.16 * n(p, "critique")) { dmg *= 1 + b(p, "critique"); cross = true; axe = fusion(p, "couperet") && !FOES[f.k].boss; }
+  let axe = false; if (n(p, "critique") && rnd(st) < 0.16 * n(p, "critique")) { dmg *= 1 + b(p, "critique"); cross = true; if (n(p, "soif") && !p.down) p.hp = Math.min(p.max, p.hp + p.max * 0.005 * n(p, "soif") * b(p, "soif") * (fusion(p, "carnage") ? 2 : 1)); axe = fusion(p, "couperet") && !FOES[f.k].boss; }
   if (n(p, "venin")) { f.psn = Math.min(5 * n(p, "venin"), (f.psnT > 0 ? f.psn : 0) + 1); f.psnT = 4; f.psnD = 1.5 * b(p, "venin") * might(p) * force(st, p); }
   if (from && f.n < SHIELD[f.k] && Math.cos(Math.atan2(from.y - f.y, from.x - f.x) - f.a) > 0.45) { dmg *= 0.12; f.n++; st.ev.push({ k: f.n >= SHIELD[f.k] ? "brise" : "bloc", x: f.x + Math.cos(f.a) * 14, y: f.y + Math.sin(f.a) * 10 }); }
   if (wood === "dense" && FOES[f.k].boss) dmg *= 1.25;
@@ -438,7 +441,8 @@ function hitFoe(st, p, f, dmg, cross, from, arm) {
   const F = FOES[f.k]; if (arm?.s === "hache" && !F.boss) f.cale = 0.22; // la hache l'arrête net
   if (n(p, "vent") && !F.boss && F.speed && f.act !== "charge") { const d = dist(f, p) || 1, v = (5 + 3 * n(p, "vent")) * b(p, "vent"); slide(st, f, ((f.x - p.x) / d) * v, ((f.y - p.y) / d) * v, Math.min(f.r * 0.8, 9.5), F.fly); }
   if (n(p, "lumiere") && ++p.lum % 4 === 0) { f.slow = Math.max(f.slow, 1.5); st.ev.push({ k: "eclat", x: f.x, y: f.y }); if (!F.boss) { f.cd = Math.max(f.cd, 0.5 + 0.3 * n(p, "lumiere") * b(p, "lumiere")); if (f.act === "prepare" || f.act === "vise" || f.act === "enfle") f.act = ""; } }
-  if (n(p, "fournaise") && rnd(st) < 0.2) { st.ev.push({ k: "braise", x: f.x, y: f.y }); near_(st, p, f, 62, 9 * n(p, "fournaise") * b(p, "fournaise"), (o) => { o.burn = 3; o.burnD = Math.max(o.burnD, 4 * n(p, "fournaise") * might(p)); }); }
+  if (n(p, "detonation") && ++p.det % 10 === 0) { st.ev.push({ k: "sceau", x: f.x, y: f.y }); near_(st, p, f, 70, 16 * n(p, "detonation") * b(p, "detonation"), (o) => { if (fusion(p, "poudre")) { o.burn = 3; o.burnD = Math.max(o.burnD, 4 * n(p, "feu") * b(p, "feu") * might(p)); } }); }
+  if (n(p, "fournaise") && rnd(st) < 0.2) { st.ev.push({ k: "braise", x: f.x, y: f.y }); near_(st, p, f, 62, 9 * n(p, "fournaise") * b(p, "fournaise"), (o) => { o.burn = 3; o.burnD = Math.max(o.burnD, 4 * n(p, "fournaise") * b(p, "fournaise") * might(p)); }); }
   if (p.rune === "sceau" && (f.mk = (f.mk ?? 0) + 1) > 4) { f.mk = 0; st.ev.push({ k: "sceau", x: f.x, y: f.y }); for (const o of st.foes) if (reachable(o) && dist(o, f) < 56 + o.r) { const d = 18 * might(p); o.hp -= d; o.hit = 0.12; o.by = p.i; st.ev.push({ k: "hit", x: o.x, y: o.y - o.r, n: Math.round(d), b: 1, id: o.id }); } } // sans passer par hitFoe : un éclat n'en déclenche pas un autre
 }
 /** Blesse ceux qui entourent un point, sans passer par hitFoe : un éclat n'en déclenche pas un autre. */
@@ -452,7 +456,7 @@ function hurtHero(st, p, dmg, effect) {
   }
   if (p.voies.esquive && rnd(st) < 0.03 * p.voies.esquive) { p.inv = 0.5; st.ev.push({ k: "evite", x: p.x, y: p.y }); return; }
   if (n(p, "garde") && p.garde <= 0 || has(p, "carapace") && p.shell) { if (n(p, "garde") && p.garde <= 0) p.garde = 14 / b(p, "garde"); else p.shell = false; p.inv = 0.7; st.ev.push({ k: "pet", i: p.i, p: "bouclier", x: p.x, y: p.y }); return; }
-  if (fx(p) === "paisible") dmg *= 0.88; dmg *= Math.max(0.3, 1 - 0.12 * n(p, "armure") * b(p, "armure")) * (1 + 0.3 * n(p, "verre")) * p.frag * (1 - 0.03 * p.voies.ecorce) * (p.mait >= STYLE && branch(p.stick).fam === "epee" ? 0.85 : 1) * Math.max(0.6, 1 - 0.05 * p.compte.vie * porte(p, "r-peau")); p.touched++; p.serie = 0;
+  if (fx(p) === "paisible") dmg *= 0.88; dmg *= Math.max(0.3, 1 - 0.12 * n(p, "armure") * b(p, "armure")) * (1 + 0.3 * n(p, "verre")) * (p.hp < p.max / 3 ? Math.max(0.4, 1 - 0.25 * n(p, "sursis") * b(p, "sursis")) : 1) * p.frag * (1 - 0.03 * p.voies.ecorce) * (p.mait >= STYLE && branch(p.stick).fam === "epee" ? 0.85 : 1) * Math.max(0.6, 1 - 0.05 * p.compte.vie * porte(p, "r-peau")); p.touched++; p.serie = 0;
   if (effect) { p[effect[0]] = Math.max(p[effect[0]], effect[1] * (1 - 0.12 * p.voies.calme)); st.ev.push({ k: "mal", i: p.i, e: effect[0], x: p.x, y: p.y }); }
   p.hp -= dmg; p.inv = 0.7; p.hurt = 0.3;
   st.ev.push({ k: "ouch", i: p.i, x: p.x, y: p.y - 30, n: Math.round(dmg) });
@@ -527,7 +531,7 @@ function attack(st, p, S, foe) {
 }
 function heroStep(st, p, inp) {
   for (const k of ["inv", "hurt"]) p[k] = Math.max(0, p[k] - DT);
-  p.since += DT; p.up += DT;
+  p.since += DT; p.up += DT; p.still = p.mv ? 0 : p.still + DT;
   if (n(p, "tonnerre") && !p.down && st.phase === "fight" && (p.orage += DT) >= 4) { const f = st.foes.filter(reachable).sort((a, b) => b.hp - a.hp)[0]; if (f) { p.orage = 0; st.ev.push({ k: "foudre", x: f.x, y: f.y }); hitFoe(st, p, f, 24 * n(p, "tonnerre") * b(p, "tonnerre")); } }
   if (p.off) { p.offT += DT; p.mv = false; if (p.offT > 20) p.gone = true; return; }
   if (p.down) {
@@ -862,7 +866,7 @@ function put(st, k, x, y, v, id = "") { if (k === "xp" && !joueurs(st)) return; 
 function spill(st, f, last, prize) {
   const s = at(st), big = FOES[f.k].boss, c = Math.ceil(f.lot * 1.6); for (let i = 0; i < c; i++) put(st, "xp", f.x, f.y, f.lot / c);
   st.owed += (big ? (st.level === LEVELS && !st.abime ? 2 : 0.5) * (12 + 2 * s) : f.lot * sapRate(st)); const piece = Math.max(2, Math.round((12 + 2 * s) / 8)); while (st.owed >= piece) { st.owed -= piece; put(st, "seve", f.x, f.y, piece); }
-  if (rnd(st) < 0.05) put(st, "coeur", f.x, f.y, 0.15);
+  if (rnd(st) < 0.05 * (1 + Math.max(0, ...st.players.map((p) => n(p, "cueillette") * b(p, "cueillette"))))) put(st, "coeur", f.x, f.y, 0.15);
   if (st.defi) return; // au défi, on ne garde rien
   if (prize && rnd(st) < 0.35) put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (s - 1) / (FULL - 1)), 1, () => rnd(st)));
   if (last && st.players.some((p) => has(p, "boussole"))) put(st, "bois", f.x, f.y, 1, drop(Math.min(1, (s - 1) / (FULL - 1)), 0, () => rnd(st)));
@@ -955,7 +959,9 @@ export function step(st, inputs = []) {
     if (f.el === "epineux") for (let i = 0; i < 8; i++) foeShot(st, f, (i / 8) * Math.PI * 2, 125);
     const p = st.players[f.by];
     if (p) { p.kills++; p.chasse++; p.serie++; if (p.rune === "germe") burn(st, p, "ronce", f.x, f.y, 26, 3); if (p.rune === "moisson" && ++p.reap % 10 === 0 && !p.down) { p.hp = Math.min(p.max, p.hp + p.max * 0.1); st.ev.push({ k: "moisson", x: p.x, y: p.y }); } if (n(p, "vol") && !p.down) p.hp = Math.min(p.max, p.hp + 3 * n(p, "vol") * b(p, "vol") * (fusion(p, "sangsue") && f.psnT > 0 ? 3 : 1)); }
-    const q = st.players[f.by ?? 0]; if (q.voies.eclats) { st.ev.push({ k: "eclats", x: f.x, y: f.y }); near_(st, q, f, 60, 5 * q.voies.eclats); } if (n(q, "banquise")) { st.ev.push({ k: "gel", x: f.x, y: f.y }); near_(st, q, f, 78, 6 * n(q, "banquise") * b(q, "banquise"), (o) => { o.slow = Math.max(o.slow, 2.5); }); } if (n(q, "spores")) { st.ev.push({ k: "spores", x: f.x, y: f.y }); near_(st, q, f, 78, 3, (o) => { o.psn = Math.max(o.psnT > 0 ? o.psn : 0, 2 * n(q, "spores")); o.psnT = 4; o.psnD = 1.5 * b(q, "spores") * might(q) * force(st, q); }); }
+    const q = st.players[f.by ?? 0]; if (q.voies.eclats) { st.ev.push({ k: "eclats", x: f.x, y: f.y }); near_(st, q, f, 60, 5 * q.voies.eclats); } if (n(q, "banquise")) { st.ev.push({ k: "gel", x: f.x, y: f.y }); near_(st, q, f, 78, 6 * n(q, "banquise") * b(q, "banquise"), (o) => { o.slow = Math.max(o.slow, 2.5); }); } if (n(q, "contagion") && (f.burn > 0 || f.psnT > 0 || f.slow > 0)) { st.ev.push({ k: "spores", x: f.x, y: f.y }); for (const o of st.foes) if (o !== f && o.hp > 0 && reachable(o) && dist(o, f) < (fusion(q, "epidemie") ? 180 : 90) + o.r) {
+      if (f.burn > 0) { o.burnD = Math.max(o.burn > 0 ? o.burnD : 0, f.burnD); o.burn = 3; } if (f.psnT > 0) { o.psnD = Math.max(o.psnT > 0 ? o.psnD : 0, f.psnD); o.psn = Math.max(o.psnT > 0 ? o.psn : 0, f.psn); o.psnT = 4; } if (f.slow > 0) o.slow = Math.max(o.slow, 1.5); o.by = q.i; } }
+    if (n(q, "spores")) { st.ev.push({ k: "spores", x: f.x, y: f.y }); near_(st, q, f, fusion(q, "epidemie") ? 156 : 78, 3, (o) => { o.psn = Math.max(o.psnT > 0 ? o.psn : 0, 2 * n(q, "spores")); o.psnT = 4; o.psnD = 1.5 * b(q, "spores") * might(q) * force(st, q); }); }
     if (n(q, "floraison")) { st.ev.push({ k: "fleur", x: f.x, y: f.y }); for (const o of st.foes) if (o !== f && o.hp > 0 && reachable(o) && dist(o, f) < 58 + o.r) { hitFoe(st, q, o, 11 * n(q, "floraison") * b(q, "floraison")); if (fusion(q, "brasier")) { o.burn = 3; o.burnD = Math.max(o.burnD, 5); } } }
   }
   if (st.foes.some((f) => f.hp <= 0 && FOES[f.k].boss)) st.foes.forEach((f) => (f.hp = 0)); // le chef tombe, sa troupe aussi

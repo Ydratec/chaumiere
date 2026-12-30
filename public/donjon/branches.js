@@ -149,12 +149,12 @@ const known = new Map();
 /** @returns {any} la branche de cet identifiant, ou null s'il n'est pas valable. « arc », « epee », « baton » : modèles neutres. */
 export function branch(id) {
   if (known.has(id)) return known.get(id);
-  const cut = typeof id === "string" && /^(.+)\.([0-4])$/.exec(id);
-  if (cut) { // « .r » : la rareté lue sous l'écorce. La graine décide des pouvoirs, la rareté de leur nombre.
+  const cut = typeof id === "string" && /^(.+)\.([0-4])(?:~([1-9]\d{0,5}))?$/.exec(id);
+  if (cut) { // « .r » : la rareté lue sous l'écorce ; « ~p » : les points reçus en greffe. La graine décide des pouvoirs, la rareté de leur nombre.
     const b = cut[1].includes(".") ? null : branch(cut[1]); if (!b) return null;
-    const rare = Number(cut[2]), [up, gifts] = GRADE[rare], rng = dice((b.seed ?? 1) * 31 + 5), own = Object.keys(b.powers), powers = {};
+    const base = Number(cut[2]), pts = Number(cut[3] ?? 0), lv = growth(pts)[0], rare = Math.min(4, base + Math.floor(lv / CRAN)), [up, gifts] = GRADE[rare], rng = dice((b.seed ?? 1) * 31 + 5), own = Object.keys(b.powers), powers = {};
     for (const n of gifts) { let k = own.shift(); while (!k || powers[k]) k = GIFTS[Math.floor(rng() * GIFTS.length)]; powers[k] = n; }
-    const o = { ...b, id, rare, powers, up, dmg: b.dmg * up }; known.set(id, o); return o;
+    const o = { ...b, id, rare, base, pts, lv, powers, up, dmg: b.dmg * up * (1 + FORCE * lv) }; known.set(id, o); return o;
   }
   if (typeof id === "string" && id.startsWith("b-")) { const b = made(id); if (known.size > 2000) known.clear(); if (b) known.set(id, b); return b; }
   const m = typeof id === "string" && /^([a-z]+)(?:-([0-9a-z]{1,6})(?:-([1-3]))?)?$/.exec(id), k = m && (Object.hasOwn(DEFAULT, m[1]) && !m[2] ? DEFAULT[m[1]] : m[1]);
@@ -188,14 +188,18 @@ export function drop(luck = 0, min = 0, rnd = Math.random) {
 export const WAKE = [2, 7, 13], WAKE_WOOD = 4;
 /** Les pouvoirs qu'elle donne vraiment à ce niveau. */
 export function awake(id, level) { const out = {}; Object.entries(branch(id)?.powers ?? {}).flatMap(([k, n]) => Array(n).fill(k)).forEach((k, i) => { if (level >= (WAKE[i] ?? WAKE.at(-1))) out[k] = (out[k] ?? 0) + 1; }); return out; }
-/** Greffe : deux autres branches de la même rareté font monter celle-ci d'un cran. Renvoie celles qui seraient données, ou null. */
-export function graft(bundle, id, held = []) {
-  const b = branch(id); if (!b || b.rare > 3) return null;
-  const l = bundle.filter((o) => o !== id && !held.includes(o) && branch(o).rare === b.rare).slice(0, 2); return l.length > 1 ? l : null;
+/** La greffe : une arme donne sa force à une autre du même type. Chaque arme vaut des points selon sa rareté, plus ceux qu'elle a déjà reçus ; assez de points, et l'autre gagne un niveau, sans maximum. Tous les CRAN niveaux, elle change aussi de rareté. */
+export const CRAN = 5, FORCE = 0.03, dose = (l) => 1 + l;
+export const worth = (id) => { const b = branch(id); return 2 ** (b.base ?? b.rare) + (b.pts ?? 0); };
+/** Le niveau atteint avec `pts` points, et ce qui est entamé. */
+export function growth(pts) { let l = 0; while (pts >= dose(l)) pts -= dose(l++); return [l, pts]; }
+/** Ce qu'on peut greffer sur `id` : même type, et pas dans la main du héros. */
+export const cuttings = (bundle, id, held = []) => bundle.filter((o) => o !== id && !held.includes(o) && branch(o).sub === branch(id)?.sub);
+/** `main` reçoit les armes `gifts`, qui disparaissent. Renvoie { id, bundle }, ou null si ce n'est pas permis. */
+export function greffe(bundle, main, gifts, held = []) {
+  const ok = cuttings(bundle, main, held); if (!bundle.includes(main) || !gifts.length || new Set(gifts).size < gifts.length || !gifts.every((o) => ok.includes(o))) return null;
+  const b = branch(main), id = graded(b, 0, gifts.reduce((a, o) => a + worth(o), 0)); return { id, bundle: [...new Set(bundle.filter((o) => !gifts.includes(o)).map((o) => (o === main ? id : o)))] };
 }
-/** La forge : `main` monte d'une rareté, les deux branches `gifts` brûlent. Renvoie { id, bundle }, ou null si ce n'est pas permis. */
-export function forge(bundle, main, gifts, held = []) {
-  const b = branch(main); if (!b || b.rare > 3 || !bundle.includes(main) || gifts.length !== 2 || new Set([main, ...gifts]).size < 3 || gifts.some((o) => !bundle.includes(o) || held.includes(o) || branch(o).rare !== b.rare)) return null;
-  const id = raised(main); return { id, bundle: [...new Set(bundle.map((o) => (o === main ? id : o)).filter((o) => !gifts.includes(o)))] };
-}
-export const raised = (id) => `${id.replace(/\.\d$/, "")}.${branch(id).rare + 1}`;
+const graded = (b, up, more) => { const pts = Math.min(999999, (b.pts ?? 0) + more); return `${b.id.replace(/\.[0-4](~\d+)?$/, "")}.${Math.min(4, (b.base ?? b.rare) + up)}${pts ? `~${pts}` : ""}`; };
+/** La même, un cran de rareté au-dessus. */
+export const raised = (id) => graded(branch(id), 1, 0);

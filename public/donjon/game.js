@@ -2,7 +2,7 @@
 import { changed } from "./sauvegarde.js"; // en premier : met la bonne partie en place avant qu'on la lise
 import { typeOf, AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, climb, crans, create, dashWait, DT, gilded, FLAT, FOES, thorn, geyserOn, grow, H, NEXT, LEVELS, moveHero, pick, plan, ranger, need, stage, step, STORY, PACTES, might, swing, tempo, RIVAL, treeCost, W, WORLDS } from "./sim.js";
 import { boost, booster, doree, doreesOf, CADEAUX, DECK, deckOf, elementOf, ELEMENTS, FUSIONS, isCard, kindOf, LEAST, levelsOf, most, OUVRE, POWERS, RONCE, tally, TYPES, upgrade } from "./cartes.js";
-import { awake, BONUS, branch, drop, FAMILIES, find, forge, graft, raised, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
+import { awake, BONUS, branch, drop, FAMILIES, find, CRAN, cuttings, dose, greffe, growth, raised, worth, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
 import { GESTE, GESTES, gesture as punch, lesson, mastery, opened, SKILLS, spentOn, STYLE, STYLES, VOIES, voiesOf, VITE } from "./voies.js";
 import { drawAnimal } from "./animaux.js";
 import { breaker, open } from "./casse.js";
@@ -61,10 +61,10 @@ for (const l in CADEAUX) if (l < far) for (const k of CADEAUX[l]) if (!offers.so
 const stock = (k) => Math.min(most(k), cards[k]?.[2] ?? 0), golds = (k) => gold.filter((o) => o === k).length;
 let deck = deckOf(load("deck", [])).filter((k, i, l) => l.slice(0, i).filter((o) => o === k).length < stock(k)); const fill = () => { for (const k of Object.keys(cards)) if (deck.length < DECK && !deck.includes(k)) deck.push(k); }; if (deck.length < LEAST) fill();
 const keepCards = () => { save("cartes", cards); save("dorees", gold); save("deck", deck); save("tirages", offers); }, levels = () => levelsOf(Object.fromEntries(Object.entries(cards).map(([k, [l]]) => [k, l]))), ripe = (k) => !POWERS[k].flat && cards[k]?.[1] >= upgrade(cards[k][0]);
-/** Les paquets gagnés. first : l'étape qu'on vient de passer pour la première fois ; certaines offrent leurs cartes (CADEAUX), et rien d'autre avant que le deck s'ouvre. */
-const promise = (many, first = 0) => { if (CADEAUX[first]) offers.push([...CADEAUX[first], 0]); if (CADEAUX[first] || !open_("deck")) return keepCards(); const worth = 1 + Math.floor((far - 1) / 40); while (many-- > 0 && offers.length < 9) { const l = booster(far, Object.keys(cards)), or = doree(l, gold); offers.push([...l.filter((k) => k !== or), ...(or ? [or] : []), worth, or]); } keepCards(); };
+/** Les paquets gagnés : un niveau n'en donne qu'à sa première victoire, l'Abîme à chaque nouveau record de dix paliers. first : l'étape qu'on vient de passer pour la première fois ; certaines offrent leurs cartes (CADEAUX), et rien d'autre avant que le deck s'ouvre. */
+const promise = (many, first = 0) => { if (CADEAUX[first]) offers.push([...CADEAUX[first], 0]); if (CADEAUX[first] || !open_("deck")) return keepCards(); const worth = 1 + Math.floor((far - 1) / 40); while (many-- > 0) { const l = booster(far, Object.keys(cards)), or = doree(l, gold); offers.push([...l.filter((k) => k !== or), ...(or ? [or] : []), worth, or]); } keepCards(); };
 /** Tout ce que mon héros apporte dans une partie. */
-const mine_ = () => ({ stick, pet, color, arbre: tree, charmes: worn, rune: runeOf(stick), voies, graines, mait: skill(branch(stick).sub)[0], duel: duels.g, deck, cartes: levels(), or: gold });
+const mine_ = () => ({ stick, pet, color, arbre: tree, charmes: worn, rune: runeOf(stick), voies, graines, mait: skill(branch(stick).sub)[0], duel: duels.g, deck, cartes: levels(), or: gold, far });
 const go = (s) => { tour = Math.floor((s - 1) / TOUR); world = STORY[Math.floor((s - 1) / LEVELS) % STORY.length]; level = ((s - 1) % LEVELS) + 1; };
 go(far);
 const TALES = {
@@ -125,7 +125,7 @@ function input() {
 
 // ---------- menus ----------
 /** Chaque page : son titre, et où mène la flèche. */
-const PAGES = { tas: ["", null], seve: ["Arbre", () => showHero()], armes: ["Armes", () => showHero()], forge: ["Forge", () => showHero()], runes: ["Runes", () => showHero()], deck: ["Deck", null], charmes: ["Charmes", null], carnet: ["Carnet", null], defi: ["Défi", () => menu()], plan: ["", () => menu()] }, TAB = { seve: "tas", runes: "tas", armes: "tas", forge: "tas", plan: "menu", defi: "menu" };
+const PAGES = { tas: ["", null], seve: ["Arbre", () => showHero()], armes: ["Armes", () => showHero()], greffe: ["Greffe", () => showHero()], runes: ["Runes", () => showHero()], deck: ["Deck", null], charmes: ["Charmes", null], carnet: ["Carnet", null], defi: ["Défi", () => menu()], plan: ["", () => menu()] }, TAB = { seve: "tas", runes: "tas", armes: "tas", greffe: "tas", plan: "menu", defi: "menu" };
 const panel = (id) => { if (id !== "taille") bare = finger = null; for (const s of document.querySelectorAll(".voile")) s.hidden = s.id !== id; $("menu").hidden = !!st || !!id; $("pause").hidden = $("ruee").hidden = !!id || !st; $("tete").hidden = !st;
   const page = TAB[id] ?? id ?? "menu", tab = !st && document.querySelector(`#onglets [data-page=${page}]`), [title, back] = PAGES[id] ?? []; $("entete").hidden = !title; $("titre").textContent = title ?? ""; $("retour").hidden = !back; $("retour").onclick = back ?? null;
   $("onglets").hidden = !tab; $("onglets").className = open_("heros") ? "" : "vide"; for (const [k, i] of [["heros", 1], ["deck", 2], ["charmes", 3], ["carnet", 4]]) $("onglets").children[i].hidden = !open_(k); for (const b of $("onglets").children) if (b === tab) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
@@ -201,7 +201,7 @@ const NEUF = {
   elements: ["nature", "Les éléments", "Chaque monstre a un type, et craint un élément. Mets la bonne carte dans ton deck : tes coups feront bien plus mal.", () => scene("prisme"), () => showDeck()],
   reliques: ["relique", "Les reliques", "Après la première salle, tu en choisis une. Elle compte les cartes que tu prends et multiplie tes dégâts.", () => [field(5, 90, 0.08)], null, "r-miroir"],
   charmes: ["objet", "Les charmes", "Porte-les avant de partir : ils t'aident du début à la fin.", () => [field(4, 50, 0.05)], () => showCharms(), "coeur"],
-  forge: ["frappe", "La forge", "Trois armes de même rareté en font une meilleure.", () => scene("feu"), () => showForge(stick)],
+  greffe: ["nature", "La greffe", "Greffe une arme sur une autre du même type : elle gagne des niveaux.", () => rack(stick, branch(stick).rare, stickPicture(stick, 150)), () => showGreffe(stick)],
   runes: ["rune", "Les runes", "Les chefs vaincus en laissent. Grave-en une sur ton arme.", () => [field(2, 60, 0.1)], () => showRunes(), "echo"],
   abime: ["ombre", "L'Abîme", "Une descente sans fond. Jusqu'où iras-tu ?", () => scene("abime"), null],
 };
@@ -210,8 +210,10 @@ function herald(then = () => {}) {
   const k = Object.keys(NEUF).find((o) => open_(o) && !vues.includes(o)); if (!k) return then(); vues.push(k); save("annonces", vues); play("bonus");
   const [fam_, name, text, art, go_, logo] = NEUF[k], next = () => herald(then), close = zoom(card({ fam: fam_, name, text, art, logo: logo ? icon(logo) : null, tag: "Nouveau" }), [go_ && act("Aller voir", "fort", () => { $("fiche").hidden = true; if (st) menu(false); go_(); }), act("Continuer", go_ ? "" : "fort", () => close())], next);
 }
+/** Les cartes et les reliques que l'histoire ajoute : celles de l'étape `at`, ou toutes celles qui viennent, la plus proche d'abord. [clé, étape, quoi, elle] */
+const suite = (at) => [[POWERS, "Nouvelle carte"], [RELIQUES, "Nouvelle relique"]].flatMap(([all, what]) => Object.entries(all).map(([k, X]) => [k, X.from ?? 0, what, X])).filter(([k, n]) => (at ? n === at && !cards[k] : n > far)).sort((a, b) => a[1] - b[1]);
 /** La prochaine chose à découvrir, pour l'écran de victoire. */
-const BIENTOT = { heros: ["o-tas", "Ton héros"], chemins: ["inconnu", "Marchand et rencontres"], deck: ["o-deck", "Composer ton deck"], elements: ["prisme", "Les éléments"], reliques: ["r-miroir", "Les reliques"], charmes: ["coeur", "Les charmes"], forge: ["feu", "La forge"], runes: ["echo", "Les runes"], abime: ["o-menu", "L'Abîme"] };
+const BIENTOT = { heros: ["o-tas", "Ton héros"], chemins: ["inconnu", "Marchand et rencontres"], deck: ["o-deck", "Composer ton deck"], elements: ["prisme", "Les éléments"], reliques: ["r-miroir", "Les reliques"], charmes: ["coeur", "Les charmes"], greffe: ["floraison", "La greffe"], runes: ["echo", "Les runes"], abime: ["o-menu", "L'Abîme"] };
 $("xpbarre").closest(".barre").prepend(icon("o-deck").firstElementChild); $("sevebarre").closest(".barre").prepend(sign("seve")); // une barre pour les cartes, une pour le héros
 let mode = 0; // la carte de devant sur l'accueil
 /** Un seul nombre pour comparer deux branches : dégâts par seconde, et 15 % par niveau de pouvoir. */
@@ -221,7 +223,7 @@ function sleeps(e, x, at, now = 0, next = 1) { if (now) x.append(` (×${next} au
 /** Nom, caractère et bonus d'une branche. */
 function describe(e, id) {
   const b = branch(id), t = document.createElement("b"), d = document.createElement("span"); t.textContent = b.name; { const r = document.createElement("em"); r.textContent = RARITY[b.rare]; t.append(r); t.className = `r${b.rare}`; }
-  d.textContent = `${b.dream}${b.temper ? ` ${b.temper}` : ""}, force ${force(id)}`; const l = document.createElement("span"); l.className = "dons";
+  d.textContent = `${b.dream}${b.temper ? ` ${b.temper}` : ""}, ${b.lv ? `niveau ${b.lv}, ` : ""}force ${force(id)}`; const l = document.createElement("span"); l.className = "dons";
   if (b.fx) { const i = document.createElement("span"), x = document.createElement("em"), c = document.createElement("i"); c.className = "bois1"; c.style.borderColor = WOODS[b.tree].bark; x.textContent = WOODS[b.tree].desc; i.append(c, x); if (tree < WAKE_WOOD) sleeps(i, x, WAKE_WOOD); l.append(i); }
   if (b.care) { const i = document.createElement("span"), x = document.createElement("em"); x.textContent = `dégâts +${Math.round(BONUS[b.care] * 100)} %`; i.append("★".repeat(b.care), x); l.append(i); }
   const cut = b.notches?.map((n, k) => n && `${["attaque", "portée", "dégâts"][k]} +${n * 6} %`).filter(Boolean).join(", "); if (cut) { const i = document.createElement("span"), x = document.createElement("em"); x.textContent = cut; i.append(x); l.append(i); }
@@ -235,8 +237,8 @@ function tile(id, size, pressed) {
   n.textContent = force(id); n.className = d > 0 ? "plus" : ""; b.append(stickPicture(id, size), n); b.classList.add(`t${B.rare}`); return b;
 }
 const order = Object.keys(SUBS), ranked = (l) => l.sort((a, b) => branch(b).rare - branch(a).rare || order.indexOf(branch(a).sub) - order.indexOf(branch(b).sub));
-/** Peut-on forger quelque chose ? */
-const ready = () => bundle.some((o) => graft(bundle, o, Object.values(held)));
+/** De quoi faire gagner un niveau à l'arme en main ? */
+const ready = () => { const id = held[fam]; return cuttings(bundle, id, Object.values(held)).reduce((a, o) => a + worth(o), growth(branch(id).pts ?? 0)[1]) >= dose(branch(id).lv ?? 0); };
 /** L'écran du héros : lui en grand, son compagnon, ses trois armes, et les branches de l'arme choisie. */
 /** Le niveau du héros et ce qui manque pour le suivant. */
 const rank_ = (name) => { const i = el("i"), have = Math.max(0, seve); i.style.width = `${(have / treeCost(tree)) * 100}%`; return el("div", "niveau", el("p", "", el("b", "", `${name} ${tree + 1}`), el("span", "", `${have} / ${treeCost(tree)}`)), el("span", "jauge", i)); };
@@ -247,11 +249,11 @@ function figures() {
 }
 function showHero() {
   panel("tas"); $("moi").replaceChildren(rank_("Niveau")); $("stats").replaceChildren(...figures()); describe($("tasdesc"), stick); $("tascarte").replaceChildren(tilt(armCard(stick), () => showArms(fam)));
-  $("greffer").hidden = !open_("forge"); $("graver").hidden = !open_("runes"); $("greffer").onclick = () => showForge(stick); badge($("greffer"), ready() ? "!" : 0);
+  $("greffer").hidden = !open_("greffe"); $("graver").hidden = !open_("runes"); $("greffer").onclick = () => showGreffe(stick); badge($("greffer"), ready() ? "!" : 0);
   badge($("changer"), news.length + raws.length); badge($("graver"), freshRunes().length); badge($("arbre"), spare());
 }
 /** Une arme en carte : le cadre dit sa rareté, le chiffre sa force. */
-const armCard = (id, o = {}) => { const b = branch(id); return card({ fam: `r${b.rare}`, name: b.dream, rank: force(id), art: () => rack(id, b.rare, stickPicture(id, 150)), label: `${b.name}, ${b.dream}, ${RARITY[b.rare]}, force ${force(id)}`, ...o }); };
+const armCard = (id, o = {}) => { const b = branch(id); return card({ fam: `r${b.rare}`, name: b.lv ? `${b.dream} +${b.lv}` : b.dream, rank: force(id), art: () => rack(id, b.rare, stickPicture(id, 150)), label: `${b.name}, ${b.dream}, ${RARITY[b.rare]}, force ${force(id)}`, ...o }); };
 /** Toutes les armes, sur un écran entier. `shelf` : le style regardé. */
 let shelf = fam;
 function showArms(look = shelf) {
@@ -262,35 +264,30 @@ function showArms(look = shelf) {
 }
 function openArm(id) {
   news = news.filter((o) => o !== id); keep(); const text = el("p", "fiche"); describe(text, id);
-  const close = zoom(armCard(id), [text, id === stick ? null : act("Équiper", "fort", () => { take(id); close(); }), branch(id).rare < 4 && open_("forge") && act("Améliorer à la forge", "", () => showForge(id))], () => showArms());
+  const close = zoom(armCard(id), [text, id === stick ? null : act("Équiper", "fort", () => { take(id); close(); }), open_("greffe") && act("Greffer", "", () => showGreffe(id))], () => showArms());
 }
 $("changer").onclick = () => showArms(news.length ? branch(news.at(-1)).fam : fam);
-/** La forge : une arme sur l'enclume, deux branches de même rareté au feu. On voit ce que ça donnera avant de frapper. */
-const MANY = ["communes", "belles", "rares", "épiques"];
-function showForge(first) {
-  let main = first && branch(first).rare < 4 ? first : null, gifts = [], busy = false; const hands = () => Object.values(held);
-  const slot = (e, id, hint, off) => { e.replaceChildren(id ? stickPicture(id, e.id === "enclume" ? 104 : 72) : Object.assign(document.createElement("span"), { textContent: hint })); e.className = `pose ${id ? `plein t${branch(id).rare}` : ""}`; e.disabled = !id; e.setAttribute("aria-label", id ? `Retirer ${branch(id).name}` : hint); e.onclick = () => { if (busy) return; off(); show(); }; };
-  function show(done = null) {
-    const rare = main ? branch(main).rare : -1, can = main && bundle.filter((o) => o !== main && !hands().includes(o) && branch(o).rare === rare).length, left = 2 - gifts.length, ok = main && !left, up = ok && raised(main);
-    slot($("enclume"), main, "Arme à améliorer", () => { main = null; gifts = []; }); slot($("feu1"), gifts[0], "À brûler", () => gifts.splice(0, 1)); slot($("feu2"), gifts[1], "À brûler", () => gifts.splice(1, 1));
-    $("forgeaide").textContent = done ? `${branch(done).name} est maintenant ${RARITY[branch(done).rare].toLowerCase()} !` : !main ? "Choisis l'arme à améliorer." : can < 2 ? `Il te faut 2 autres branches ${MANY[rare]} à brûler, et tu en as ${can || "zéro"}. Tu en trouveras en jouant.` : left ? `Choisis ${left > 1 ? "2 branches" : "encore 1 branche"} ${left > 1 ? MANY[rare] : MANY[rare].slice(0, -1)} à brûler.` : "Les deux branches du feu vont disparaître.";
-    const r = $("forgeres"); r.replaceChildren(); if (ok) { const A = branch(main), B = branch(up), row = (t, a, b, k = "") => { const p = document.createElement("p"), x = document.createElement("span"), y = document.createElement("b"); x.textContent = `${t}${a} → `; y.textContent = b; y.className = k; p.append(x, y); r.append(p); }; row("", RARITY[A.rare], RARITY[B.rare], `r${B.rare}`); row("Force ", force(main), force(up)); for (const k in B.powers) if (B.powers[k] !== A.powers[k]) { const p = document.createElement("p"), had = Object.values(awake(up, tree)).reduce((a, n) => a + n, 0), all = Object.values(B.powers).reduce((a, n) => a + n, 0); p.textContent = `${A.powers[k] ? "Pouvoir renforcé" : "Nouveau pouvoir"} : ${POWERS[k].name}${B.powers[k] > 1 ? ` ×${B.powers[k]}` : ""}${had < all ? ` (niveau ${WAKE[all - 1] + 1})` : ""}`; r.append(p); } }
-    $("forger").disabled = !ok; $("forger").onclick = strike;
-    const y = $("forgeliste").scrollTop, list = ranked(bundle.filter((o) => branch(o).rare < 4));
-    $("forgeliste").replaceChildren(...list.map((id) => {
-      const on = id === main || gifts.includes(id), mine = hands().includes(id), b = tile(id, 62, on); if (mine) { const m = document.createElement("i"); m.textContent = "équipée"; b.append(m); }
-      if (main && rare < 4 && !on && (branch(id).rare !== rare || mine || !left)) b.classList.add("non");
-      b.onclick = () => { if (busy) return; if (id === main) { main = null; gifts = []; } else if (gifts.includes(id)) gifts = gifts.filter((o) => o !== id); else if (!main || rare > 3) { main = id; gifts = []; } else if (mine) return note("Elle est équipée : elle ne peut pas brûler.", 2200); else if (branch(id).rare !== rare) return note(`Il faut la même rareté : ${RARITY[rare].toLowerCase()}.`, 2200); else if (left) gifts.push(id); else return note("Le feu est plein. Touche une branche posée pour la retirer.", 2400); show(); }; return b;
-    })); $("forgeliste").scrollTop = y;
+/** La greffe : les autres armes du même type donnent leurs points à celle-ci. On voit ce qu'elle devient avant de se décider. */
+function showGreffe(main) {
+  let gifts = [], busy = false; const hands = () => Object.values(held);
+  function show(done = false) {
+    const A = branch(main), out = gifts.length ? greffe(bundle, main, gifts, hands()) : null, B = branch(out?.id ?? main), [now, rest] = growth(A.pts ?? 0), [next, over] = growth(B.pts ?? 0), up = next - now, bar = el("i"), more = gifts.reduce((a, o) => a + worth(o), 0);
+    bar.style.width = `${(over / dose(next)) * 100}%`; const row = (t, a, b, k = "") => el("p", "", t, a === b ? el("b", k, a) : `${a} → `, a === b ? "" : el("b", k, b)), had = Object.values(awake(B.id, tree)).reduce((a, n) => a + n, 0), all = Object.values(B.powers).reduce((a, n) => a + n, 0);
+    $("greffecarte").replaceChildren(armCard(B.id));
+    $("greffeplus").replaceChildren(row("Niveau ", now, next), el("span", "jauge", bar), el("p", "reste", `${up ? over : rest + more} / ${dose(next)}`), row("Force ", force(main), force(B.id)), row("", RARITY[A.rare], RARITY[B.rare], `r${B.rare}`),
+      ...Object.keys(B.powers).filter((k) => B.powers[k] !== A.powers[k]).map((k) => el("p", "", `${POWERS[k].name}${B.powers[k] > 1 ? ` ×${B.powers[k]}` : ""}${had < all ? ` (niveau ${WAKE[all - 1] + 1})` : ""}`)));
+    const list = ranked(cuttings(bundle, main, hands())); $("greffeaide").textContent = done ? "La greffe a pris !" : list.length ? `Choisis les armes à greffer. Elles disparaîtront.${B.rare < 4 ? ` Tous les ${CRAN} niveaux, la tienne change de rareté.` : ""}` : `Il te faut une autre arme du même type : ${A.dream.toLowerCase()}. ${raws.length ? "Casse une branche pour en faire une." : "Tu trouveras des branches en jouant."}`;
+    const y = $("greffeliste").scrollTop; $("greffeliste").replaceChildren(...list.map((id) => { const on = gifts.includes(id), b = tile(id, 62, on), n = b.querySelector("span"); n.className = ""; n.textContent = `+${worth(id)}`; b.onclick = () => { if (busy) return; gifts = on ? gifts.filter((o) => o !== id) : [...gifts, id]; blip(on ? 300 : 420); show(); }; return b; })); $("greffeliste").scrollTop = y;
+    $("greffeok").hidden = !list.length && !raws.length; $("greffeok").textContent = list.length ? "Greffer" : "Casser une branche"; $("greffeok").disabled = list.length > 0 && !out; $("greffeok").onclick = list.length ? join : () => $("atelier").onclick();
   }
-  function strike() {
-    const out = forge(bundle, main, gifts, hands()); if (busy || !out) return; busy = true; $("forger").disabled = true; $("atre").className = "frappe"; noise(0.06, 1900, 0.5); setTimeout(() => noise(0.07, 2300, 0.6), 260);
+  function join() {
+    const out = greffe(bundle, main, gifts, hands()); if (busy || !out) return; busy = true; $("greffeok").disabled = true; $("greffe").className = "voile page prend"; noise(0.12, 900, 0.4);
     setTimeout(() => {
-      const f = branch(main).fam, inHand = held[f] === main; bundle = out.bundle; news = news.filter((o) => bundle.includes(o)); if (inHand) held[f] = out.id; if (runes[main]) { runes[out.id] = runes[main]; delete runes[main]; save("runes", runes); } if (stick === main) stick = out.id; keep();
-      noise(0.18, 3000, 0.7); navigator.vibrate?.(40); main = out.id; gifts = []; busy = false; $("atre").className = "forge"; show(out.id); if (branch(out.id).rare > 3) $("enclume").disabled = true; setTimeout(() => ($("atre").className = ""), 900);
-    }, CALM ? 0 : 620);
+      const f = branch(main).fam, inHand = held[f] === main; for (const o of gifts) delete runes[o]; bundle = out.bundle; news = news.filter((o) => bundle.includes(o)); if (inHand) held[f] = out.id; if (runes[main]) { runes[out.id] = runes[main]; delete runes[main]; } save("runes", runes); if (stick === main) stick = out.id; keep();
+      play("niveau"); navigator.vibrate?.(40); main = out.id; gifts = []; busy = false; $("greffe").className = "voile page pris"; show(true); setTimeout(() => $("greffe").classList.remove("pris"), 700);
+    }, CALM ? 0 : 480);
   }
-  panel("forge"); $("atre").className = ""; $("forgeliste").scrollTop = 0; show();
+  panel("greffe"); $("greffe").className = "voile page"; $("greffeliste").scrollTop = 0; show();
 }
 /** Casser une branche brute, sur le sol du monde, pour en faire une arme. `back(id)` : où revenir ; id : l'arme, ou null si on remet à plus tard. */
 function carve(raw, back) {
@@ -570,9 +567,10 @@ function windows() {
     gain(el("span", "logo", stickPicture(p.stick, 52)), m1 > m0 ? `${SUBS[sub].dream}, maîtrise ${m0} → ${m1}` : `${SUBS[sub].dream}, maîtrise ${m1}`, "", m1 > m0 ? 0 : mastery(whole(had.learned[sub], 0, 1e7))[1] / lesson(m1), rest / lesson(m1)));
   const seeds = graines - had.graines, charms = !open_("charmes") ? [] : owned().filter((k) => !had.charms.includes(k)), carvings = !open_("runes") ? [] : freshRunes().filter((k) => !had.runes.includes(k));
   $("gagnes").replaceChildren(...(seeds > 0 && !defi ? [line("graine-or", seeds > 1 ? `${seeds} graines anciennes` : "Graine ancienne", `${seeds > 1 ? `${seeds} points` : "Un point"} de plus pour ton arbre`)] : []), ...charms.map((k) => line(k, `Nouveau charme : ${CHARMES[k].name}`, CHARMES[k].desc)), ...carvings.map((k) => line(k, `Nouvelle rune : ${RUNES[k].name}`, runeText(k))));
-  if (won) { const k = Object.keys(BIENTOT).find((o) => !open_(o)); if (k) $("gagnes").append(line(BIENTOT[k][0], `Bientôt : ${BIENTOT[k][1].replace(/^./, (c) => c.toLowerCase())}`, `Gagne encore ${OUVRE[k] - far > 1 ? `${OUVRE[k] - far} niveaux` : "un niveau"}`)); }
+  if (first) $("gagnes").append(...suite(far).map(([k, , what, X]) => line(k, `${what} : ${X.name}`, X.desc)));
+  if (won) { const k = Object.keys(BIENTOT).find((o) => !open_(o)), n = !k && suite()[0]; if (n) $("gagnes").append(line(n[0], `Bientôt : ${n[3].name}`, `${n[2].replace("Nouvelle", "Une nouvelle")}, encore ${n[1] - far > 1 ? `${n[1] - far} niveaux` : "un niveau"}`)); if (k) $("gagnes").append(line(BIENTOT[k][0], `Bientôt : ${BIENTOT[k][1].replace(/^./, (c) => c.toLowerCase())}`, `Gagne encore ${OUVRE[k] - far > 1 ? `${OUVRE[k] - far} niveaux` : "un niveau"}`)); }
   if (free && !defi && open_("heros")) { const b = el("button", "", `Placer ${free > 1 ? `${free} points` : "un point"} dans ton arbre`); b.onclick = () => { quit(); showTree(); }; $("gagnes").append(b); } $("gagnes").hidden = !$("gagnes").children.length; $("trouvailles").hidden = !st.found.length;
-  if (!defi) promise(won ? (st.boss ? 2 : 1) : st.abime ? Math.min(5, Math.floor(st.room / 10)) : 0, first); { const show = (k) => { panel("fin"); $("fincartes").hidden = defi || !offers.length && !k; $("fincartes").replaceChildren(...(k && !offers.length ? [line(k, `${POWERS[k].name} : gagnée`, cards[k][0] || cards[k][1] ? `Copies en réserve : ${cards[k][1]}` : "Ajoute-la à ton deck depuis le menu")] : [act(offers.length > 1 ? `Ouvrir mes paquets (${offers.length})` : "Ouvrir mon paquet", "paquetgagne", () => showPack(show))])); }; show(); }
+  if (!defi) promise(first ? (st.boss ? 2 : 1) : st.abime ? Math.max(0, Math.floor(st.room / 10) - Math.floor(best / 10)) : 0, first); { const show = (k) => { panel("fin"); $("fincartes").hidden = defi || won && !first && !offers.length || !offers.length && !k; $("fincartes").replaceChildren(...(k && !offers.length ? [line(k, `${POWERS[k].name} : gagnée`, cards[k][0] || cards[k][1] ? `Copies en réserve : ${cards[k][1]}` : "Ajoute-la à ton deck depuis le menu")] : [act(offers.length > 1 ? `Ouvrir mes paquets (${offers.length})` : "Ouvrir mon paquet", "paquetgagne", () => showPack(show))])); }; show(); }
   $("suite").textContent = defi ? "Voir le classement" : next ? "Niveau suivant" : "Rejouer"; $("finliste").scrollTop = 0;
   { const { abime } = st, gift = () => offers.some((o) => !o[3]), start = () => (gift() ? showPack(start) : herald(() => solo(abime))); $("suite").onclick = () => (defi ? (menu(), showDefi()) : net ? net.ws?.send(JSON.stringify({ t: "again", next })) : start()); }
   $("trouvailles").replaceChildren(...st.found.slice(-4).map((raw) => { const e = document.createElement("button"), t = document.createElement("b"), size = st.found.length > 1 ? 86 : 130; t.className = `r${branch(raw).rare}`; t.textContent = RARITY[branch(raw).rare]; e.append(stickPicture(raw, size, true), t, el("span", "", "Casser")); e.onclick = () => { const now = raws.find((o) => open(o).seed === open(raw).seed); if (now) carve(now, (id) => { panel("fin"); if (id) { t.textContent = branch(id).dream; e.replaceChildren(stickPicture(id, size), t); e.disabled = true; } }); }; return e; }));

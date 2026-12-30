@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { LOSS, rang, stage, typeOf, onGround, PACTES, ranger, W, AUTEL, CHARMES, climb, crans, create, grow, tempo, treeCost, BETS, epreuve, isRune, PATHS, price, purse, RUNES, SHOP, difficulty, FOES, pick, step, LEVELS, plan, need, STORY, WORLDS } from "../../public/donjon/sim.js";
-import { awake, branch, drop, WAKE, WAKE_WOOD, find, FAMILIES, forge, graft, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
+import { awake, branch, drop, WAKE, WAKE_WOOD, find, FAMILIES, greffe, growth, worth, limbs, raised, read, SUBS, wild, wildId} from "../../public/donjon/branches.js";
 import { boost, booster, CADEAUX, deckOf, OUVRE, FIRST, ELEMENTS, FUSIONS, levelsOf, POWERS, TYPES } from "../../public/donjon/cartes.js";
 import { doree, doreesOf, OR } from "../../public/donjon/cartes.js";
 import { DEFI_TREE, gilded, DEFI_VOIES } from "../../public/donjon/sim.js";
@@ -150,7 +150,6 @@ test("donjon : rareté sous l'écorce, greffe et arbre", () => {
   const ids = Array.from({ length: 4000 }, () => drop(0)), n = [0, 1, 2, 3, 4].map((r) => ids.filter((i) => branch(i).rare === r).length); assert.ok(n[0] > n[1] && n[1] > n[2] && n[2] > 0 && !n[3] && !n[4]); assert.ok(Array.from({ length: 2000 }, () => branch(drop(1)).rare).includes(4)); // épiques et légendaires viennent plus loin
   assert.ok(Array.from({ length: 50 }, () => branch(drop(1, 2)).rare).every((r) => r > 1));
   for (let r = 0; r < 4; r++) { const a = branch(`epee-k3f.${r}`), b = branch(raised(a.id)); assert.equal(b.rare, r + 1); assert.ok(b.dmg > a.dmg); assert.equal(a.main, b.main); for (const k in a.powers) assert.ok(b.powers[k] >= a.powers[k]); }
-  assert.deepEqual(graft(["arc-1.1", "arc-2.1", "arc-3.0", "epee-4.1"], "arc-1.1"), ["arc-2.1", "epee-4.1"]); assert.equal(graft(["arc-1.1", "arc-2.1", "epee-4.1"], "arc-1.1", ["epee-4.1"] as never), null); assert.equal(graft(["arc-1.4", "arc-2.4", "arc-3.4"], "arc-1.4"), null);
   const p = (arbre: unknown) => create({ players: [{ stick: "arc-1.0", arbre } as never] }).players[0].max; const base = p(0); assert.equal(p(10), base + 20); assert.equal(p(200), base + 400); assert.equal(p("x"), base);
 });
 
@@ -161,9 +160,18 @@ test("donjon : la sève fait monter de niveau, et l'arme s'éveille avec le hér
   const p = create({ players: [{ stick: id }] }).players[0], q = create({ players: [{ stick: id, arbre: 20 } as never] }).players[0]; for (let l = 1; l <= 20; l++) grow(p, l); assert.equal(p.max, q.max); assert.equal(p.hp, q.hp); assert.deepEqual(p.powers, q.powers); // monter en jouant ou avant de jouer : pareil
 });
 
-test("donjon : la forge", () => {
-  const l = ["arc-1.1", "arc-2.1", "epee-3.1", "arc-4.0"], out = forge(l, "arc-1.1", ["arc-2.1", "epee-3.1"])!; assert.equal(out.id, "arc-1.2"); assert.deepEqual(out.bundle, ["arc-1.2", "arc-4.0"]);
-  assert.equal(forge(l, "arc-1.1", ["arc-2.1", "arc-4.0"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1", "arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-1.1", "arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1"]), null); assert.equal(forge(l, "arc-1.1", ["arc-2.1", "epee-3.1"], ["epee-3.1"] as never), null);
+test("donjon : la greffe donne des niveaux entre armes du même type, sans maximum", () => {
+  const l = ["arc-1.1", "arc-2.1", "epee-3.1", "arc-4.0", "arc-5.3"], out = greffe(l, "arc-1.1", ["arc-2.1", "arc-4.0"])!; assert.equal(out.id, "arc-1.1~3"); assert.deepEqual(out.bundle, ["arc-1.1~3", "epee-3.1", "arc-5.3"]); assert.equal(branch(out.id).lv, 2); assert.ok(branch(out.id).dmg > branch("arc-1.1").dmg);
+  assert.equal(greffe(out.bundle, out.id, ["arc-5.3"])!.id, "arc-1.1~11"); assert.equal(worth("arc-1.1~11"), 13); assert.deepEqual(growth(3), [2, 0]);
+  for (const bad of [["epee-3.1"], ["arc-1.1"], ["arc-2.1", "arc-2.1"], ["arc-9.1"], []]) assert.equal(greffe(l, "arc-1.1", bad), null); assert.equal(greffe(l, "arc-1.1", ["arc-2.1"], ["arc-2.1"] as never), null);
+  assert.equal(branch("arc-1.1~15").rare, 2); assert.equal(branch("arc-1.4~900").rare, 4); assert.equal(raised("arc-1.1~15"), "arc-1.2~15"); for (const k of ["arc-1.1~0", "arc-1.1~x", "arc-1.1~3~3"]) assert.equal(branch(k), null);
+  let last = 0; for (let p = 1; p < 400; p++) { const d = branch(`epee-k3f.0~${p}`).dmg; assert.ok(d >= last); last = d; }
+});
+
+test("donjon : il y a toujours quelque chose à découvrir jusqu'au bout du voyage", () => {
+  const at = [...Object.values(POWERS), ...Object.values(RELIQUES)].map((o: any) => o.from ?? 0).concat(Object.values(RUNES).map((r) => r.at), Object.values(CHARMES).flatMap((c) => (c.gain[0] === "etape" ? [Number(c.gain[1]) + 1] : [])), Object.values(OUVRE)).filter((n) => n > 1).sort((a, b) => a - b);
+  for (let i = 1; i < at.length; i++) assert.ok(at[i] - at[i - 1] <= 10, `${at[i - 1]} → ${at[i]}`); assert.ok(at.at(-1)! >= 195);
+  const own = (level: number, far?: number) => create({ level, players: [{ stick: "arc", far } as never], seed: 3 }).players[0].sac; assert.ok(own(1).length >= 9); assert.ok(!own(1).includes("r-soleil")); assert.ok(own(1, 195).includes("r-soleil"));
 });
 
 const solo = (more: object = {}, opt: object = {}) => { const st = create({ players: [{ stick: "arc", ...more } as never], seed: 2, ...opt } as never); st.walls = []; st.zones = []; st.pots = []; return st; };
@@ -200,7 +208,7 @@ const until = (st: St, f: () => boolean, max = 12000) => { for (let i = 0; i < m
 const offers = (st: St) => (st.picks as unknown as { of: string[] }[])[0].of;
 
 test("donjon : la proposition s'affiche toute seule, on peut la refuser, et elle ouvre ce qu'elle dit", () => {
-  const long = { world: STORY[1], level: 17 }, at = (seed: number) => { const st = solo({}, { ...long, seed }); until(st, () => st.altar === "chemin" && st.phase === "pick"); return st; }, seen = new Set<string>();
+  const long = { world: STORY[2], level: 17 }, at = (seed: number) => { const st = solo({}, { ...long, seed }); until(st, () => st.altar === "chemin" && st.phase === "pick"); return st; }, seen = new Set<string>();
   for (let seed = 1; seed < 25; seed++) {
     const st = at(seed), of = offers(st); assert.ok(of.length === 3 && of[2] === "rien" && of.slice(0, 2).every((k) => k in PATHS && !(PATHS as Record<string, { off?: boolean }>)[k].off)); assert.equal(st.autel, null); assert.equal(st.room % 3, 0);
     const no = structuredClone(st); assert.ok(pick(no, 0, "rien")); step(no); step(no); assert.equal(no.phase, "exit");
@@ -254,7 +262,7 @@ test("donjon : les bâtons restent rares, et les légendaires pour la fin", () =
 });
 
 test("donjon : le pacte vient après une salle parfaite, et coûte ce qu'il dit", () => {
-  const go = (hit: boolean, seed = 2) => { const st = solo({}, { world: STORY[1], level: 17, seed }); st.room = 2; st.waves = 0; st.foes = []; if (hit) st.players[0].touched = 1; step(st); return st; };
+  const go = (hit: boolean, seed = 2) => { const st = solo({}, { world: STORY[2], level: 17, seed }); st.room = 2; st.waves = 0; st.foes = []; if (hit) st.players[0].touched = 1; step(st); return st; };
   const all = Array.from({ length: 60 }, (_, i) => i + 1); assert.ok(all.every((s) => !go(true, s).offres.length)); const lucky = all.filter((s) => (go(false, s).offres as string[])[0] === "pacte"); assert.ok(lucky.length > 6 && lucky.length < 32); const st = go(false, lucky[0]); step(st); assert.equal(st.altar, "pacte"); assert.equal(st.phase, "pick");
   const of = (st.picks as unknown as { of: string[] }[])[0].of; assert.equal(of.length, 3); assert.equal(of[2], "p-non"); assert.ok(of.every((k) => k in PACTES)); assert.ok(pick(st, 0, "p-non")); assert.equal(st.players[0].max, 100);
   const take = (k: string) => { const g = solo(); g.phase = "pick"; g.altar = "pacte"; g.picks = [{ of: [k], done: "" }] as never; assert.ok(pick(g, 0, k)); return g.players[0] as unknown as { max: number; hp: number; force: number; frag: number; faim: number; powers: Record<string, number> }; };

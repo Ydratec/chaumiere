@@ -5,9 +5,9 @@
 export const POWERS = {
   double: { name: "Double attaque", desc: "Un tir de plus, mais tu tires 15 % moins vite. À l'épée : +50 % de dégâts." },
   rebond: { name: "Rebond", desc: "Tes tirs rebondissent sur les murs, en perdant 30 % de leur force. À l'épée : portée +25 %." },
-  feu: { name: "Feu", desc: "Brûle les monstres pendant 3 secondes." },
-  glace: { name: "Glace", desc: "Ralentit les monstres touchés." },
-  vol: { name: "Vol de vie", desc: "Chaque monstre vaincu te rend de la vie." },
+  feu: { name: "Feu", desc: "Brûle les monstres : 4 dégâts par seconde, pendant 3 secondes." },
+  glace: { name: "Glace", desc: "Ralentit les monstres touchés pendant une seconde et demie." },
+  vol: { name: "Vol de vie", desc: "Chaque monstre vaincu te rend 3 points de vie." },
   vitesse: { name: "Vitesse", desc: "Attaque 25 % plus vite." },
   epines: { name: "Épines", desc: "Deux épines tournent autour de toi et blessent les monstres." },
   critique: { name: "Coup critique", desc: "Un coup sur six fait le double de dégâts." },
@@ -19,29 +19,37 @@ export const POWERS = {
   lumiere: { name: "Lumière", desc: "Un coup sur quatre éblouit le monstre et l'arrête un instant.", from: 14 },
   aimant: { name: "Aimant", desc: "Le butin vient de loin et l'expérience compte 20 % de plus." },
   perce: { name: "Perce", desc: "Tes tirs traversent un monstre de plus, en perdant un tiers de leur force. À l'épée : +15 % de dégâts." },
-  dos: { name: "Dans le dos", desc: "Tu tires aussi derrière toi. À l'épée : tu frappes tout autour.", max: 1 },
-  second: { name: "Second souffle", desc: "Une fois, tu te relèves au lieu de tomber.", max: 1 },
-  rage: { name: "Rage", desc: "Plus tu es blessé, plus tu frappes fort." },
+  dos: { name: "Dans le dos", desc: "Tu tires aussi derrière toi. À l'épée : tu frappes tout autour.", max: 1, from: 32 },
+  second: { name: "Second souffle", desc: "Une fois, tu te relèves au lieu de tomber.", max: 1, from: 25 },
+  rage: { name: "Rage", desc: "Plus tu es blessé, plus tu frappes fort.", from: 43 },
   elan: { name: "Élan", desc: "Ta ruée blesse et se recharge plus vite." },
   floraison: { name: "Floraison", desc: "Les monstres vaincus éclatent et blessent leurs voisins." },
-  garde: { name: "Garde", desc: "Bloque un coup toutes les 14 secondes.", max: 1 },
-  fournaise: { name: "Fournaise", desc: "Un coup sur cinq fait jaillir des flammes sur les monstres voisins.", from: 15 },
-  banquise: { name: "Banquise", desc: "Un monstre vaincu gèle tous ceux qui l'entourent.", from: 16 },
-  tonnerre: { name: "Tonnerre", desc: "Toutes les 4 secondes, la foudre tombe sur le monstre le plus solide.", from: 18 },
-  spores: { name: "Spores", desc: "Un monstre vaincu empoisonne tous ceux qui l'entourent.", from: 20 },
-  rafale: { name: "Rafale", desc: "Ta ruée souffle et blesse les monstres autour de toi.", from: 24 },
-  aube: { name: "Aube", desc: "+30 % de dégâts pendant les 6 premières secondes de chaque salle.", from: 26 },
-  prisme: { name: "Prisme", desc: "Tes coups font 40 % de plus sur un monstre qui craint un de tes éléments.", from: 28 },
-  achever: { name: "Achever", desc: "+50 % de dégâts sur un monstre presque vaincu.", from: 10 },
-  rosee: { name: "Rosée", desc: "Rend 6 % de ta vie à chaque nouvelle salle.", from: 12 },
-  lancee: { name: "Contre-pied", desc: "Le coup qui suit une ruée fait +80 %.", from: 16 },
-  riposte: { name: "Riposte", desc: "Quand on te blesse, tout ce qui t'entoure est blessé aussi.", from: 19 },
-  chasse: { name: "Chasse", desc: "+4 % de dégâts par monstre vaincu dans la salle, jusqu'à dix.", from: 23 },
-  acharne: { name: "Acharnement", desc: "Chaque coup sur un même monstre fait 5 % de plus que le précédent.", from: 28 },
-  malice: { name: "Malice", desc: "+12 % de dégâts pour chaque mal du monstre : feu, poison, froid.", from: 34 },
-  verre: { name: "Verre", desc: "+40 % de dégâts, mais tu encaisses 30 % de plus.", from: 39 },
-  eventail: { name: "Main pleine", desc: "Une carte de plus à chaque choix.", max: 1, flat: true, from: 46 },
-  reflet: { name: "Reflet", desc: "La prochaine carte que tu prends compte double.", max: 1, flat: true, from: 54 },
+  garde: { name: "Garde", desc: "Bloque un coup toutes les 14 secondes.", max: 1, from: 15 },
+  fournaise: { name: "Fournaise", desc: "Un coup sur cinq fait jaillir des flammes sur les monstres voisins.", from: 36 },
+  banquise: { name: "Banquise", desc: "Un monstre vaincu gèle tous ceux qui l'entourent.", from: 22 },
+  tonnerre: { name: "Tonnerre", desc: "Toutes les 4 secondes, la foudre tombe sur le monstre le plus solide.", from: 57 },
+  spores: { name: "Spores", desc: "Un monstre vaincu empoisonne tous ceux qui l'entourent.", from: 47 },
+  rafale: { name: "Rafale", desc: "Ta ruée souffle et blesse les monstres autour de toi.", from: 69 },
+  aube: { name: "Aube", desc: "+30 % de dégâts pendant les 6 premières secondes de chaque salle.", from: 103 },
+  prisme: { name: "Prisme", desc: "Tes coups font 40 % de plus sur un monstre qui craint un de tes éléments.", from: 97 },
+  achever: { name: "Achever", desc: "+50 % de dégâts sur un monstre à moins d'un tiers de sa vie.", from: 12 },
+  rosee: { name: "Rosée", desc: "Rend 6 % de ta vie à chaque nouvelle salle.", from: 19 },
+  lancee: { name: "Contre-pied", desc: "Le coup qui suit une ruée fait +80 %.", from: 39 },
+  riposte: { name: "Riposte", desc: "Quand on te blesse, tout ce qui t'entoure est blessé aussi.", from: 29 },
+  chasse: { name: "Chasse", desc: "+4 % de dégâts par monstre vaincu dans la salle, jusqu'à dix.", from: 52 },
+  acharne: { name: "Acharnement", desc: "Chaque coup sur un même monstre fait 5 % de plus que le précédent.", from: 63 },
+  malice: { name: "Malice", desc: "+12 % de dégâts pour chaque mal du monstre : feu, poison, froid.", from: 79 },
+  verre: { name: "Verre", desc: "+40 % de dégâts, mais tu encaisses 30 % de plus.", from: 91 },
+  eventail: { name: "Main pleine", desc: "Une carte de plus à chaque choix.", max: 1, flat: true, from: 117 },
+  reflet: { name: "Reflet", desc: "La prochaine carte que tu prends compte double.", max: 1, flat: true, from: 142 },
+  cueillette: { name: "Cueillette", desc: "Les monstres laissent deux fois plus souvent un cœur.", from: 74 },
+  face: { name: "Face à face", desc: "+25 % de dégâts quand il ne reste qu'un monstre.", from: 85 },
+  carrure: { name: "Carrure", desc: "+5 % de dégâts pour 50 points de vie maximale, jusqu'à +40 %.", from: 110 },
+  contagion: { name: "Contagion", desc: "Un monstre vaincu passe son feu, son poison et son froid à ses voisins.", from: 125, max: 1 },
+  sursis: { name: "Dos au mur", desc: "Sous un tiers de ta vie, tu encaisses 25 % de moins.", from: 133 },
+  enracine: { name: "Enraciné", desc: "+25 % de dégâts après une seconde sans bouger.", from: 152 },
+  detonation: { name: "Détonation", desc: "Une touche sur dix éclate et blesse les monstres autour.", from: 166 },
+  soif: { name: "Soif", desc: "Un coup critique te rend 0,5 % de ta vie.", from: 182 },
 };
 /** Les six éléments. Une carte prise donne le sien à tous tes coups. */
 export const ELEMENTS = {
@@ -66,13 +74,16 @@ export const FUSIONS = {
   tessons: { of: ["verre", "riposte"], name: "Tessons", desc: "Ta riposte fait trois fois plus mal." },
   hallali: { of: ["chasse", "acharne"], name: "Hallali", desc: "La chasse continue d'une salle à l'autre." },
   source: { of: ["rosee", "vigueur"], name: "Source", desc: "La rosée soigne deux fois plus." },
+  epidemie: { of: ["contagion", "spores"], name: "Épidémie", desc: "La contagion et les spores portent deux fois plus loin." },
+  poudre: { of: ["detonation", "feu"], name: "Poudrière", desc: "Tes détonations mettent le feu." },
+  carnage: { of: ["soif", "rage"], name: "Carnage", desc: "La soif rend deux fois plus de vie." },
 };
 /** La famille d'une carte : frappe (rouge), nature (verte), vie (bleue), chance (dorée), ombre. C'est la couleur de son cadre, et ce que comptent les reliques. */
-const KINDS = { nature: ["feu", "glace", "venin", "foudre", "floraison", "epines", "malice", "vent", "lumiere", "fournaise", "banquise", "tonnerre", "spores", "rafale", "aube", "prisme"], vie: ["vol", "armure", "vigueur", "second", "garde", "rosee", "riposte"], chance: ["aimant", "eventail", "reflet"], ombre: ["ronce"] };
+const KINDS = { nature: ["feu", "glace", "venin", "foudre", "floraison", "epines", "malice", "vent", "lumiere", "fournaise", "banquise", "tonnerre", "spores", "rafale", "aube", "prisme", "contagion", "detonation"], vie: ["vol", "armure", "vigueur", "second", "garde", "rosee", "riposte", "sursis", "soif"], chance: ["aimant", "eventail", "reflet", "cueillette"], ombre: ["ronce"] };
 export const kindOf = (k) => Object.keys(KINDS).find((f) => KINDS[f].includes(k)) ?? "frappe";
 export const MAX_STACK = 3, DECK = 12, LEAST = 8;
-/** Ce que le jeu découvre peu à peu : l'étape de l'histoire à partir de laquelle chaque chose existe. Une nouveauté à la fois, étalées sur les deux premiers mondes et un peu plus. Le défi du jour est fermé pour l'instant : le rouvrir, c'est lui remettre une étape ici, et son annonce dans NEUF (game.js). */
-export const OUVRE = { cartes: 2, heros: 3, carnet: 8, deck: 11, elements: 14, reliques: 17, forge: 21, runes: 26, charmes: 31, chemins: 36, abime: 41 };
+/** Ce que le jeu découvre peu à peu : l'étape de l'histoire à partir de laquelle chaque chose existe. Une nouveauté à la fois, étalées sur les trois premiers mondes ; ensuite, les cartes (from), les reliques, les runes et les charmes prennent le relais jusqu'au bout du voyage. Le défi du jour est fermé pour l'instant : le rouvrir, c'est lui remettre une étape ici, et son annonce dans NEUF (game.js). */
+export const OUVRE = { cartes: 2, heros: 3, carnet: 8, deck: 11, elements: 14, reliques: 17, greffe: 21, runes: 28, charmes: 34, chemins: 44, abime: 55 };
 /** Les premières cartes : quatre paquets de trois, toutes à garder, au bout de ces niveaux-là. Avec la douzième, le deck est plein et l'on peut commencer à le composer. Le cinquième paquet complète les éléments. */
 export const CADEAUX = { 1: ["double", "feu", "vitesse"], 3: ["critique", "vol", "glace"], 6: ["armure", "epines", "vigueur"], 10: ["rebond", "foudre", "floraison"], 13: ["vent", "lumiere", "venin"] };
 export const FIRST = Object.keys(CADEAUX).filter((l) => l < OUVRE.deck).flatMap((l) => CADEAUX[l]);
