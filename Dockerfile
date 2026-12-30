@@ -23,8 +23,10 @@ RUN pnpm build
 
 FROM node:22-slim AS run
 WORKDIR /app
-ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
-RUN groupadd -r app && useradd -r -g app app
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 SYLVE_DB=/data/sylve.db
+# /data : les parties de Sylve. À relier à un volume permanent dans Coolify, sinon elles repartent à zéro à chaque déploiement.
+# Numéros fixes : le volume doit rester lisible d'une image à l'autre.
+RUN groupadd -r -g 1001 app && useradd -r -u 1001 -g app app && mkdir /data && chown app:app /data
 COPY --from=build --chown=app:app /app/.next/standalone ./
 COPY --from=build --chown=app:app /app/.next/static ./.next/static
 COPY --from=build --chown=app:app /app/public ./public

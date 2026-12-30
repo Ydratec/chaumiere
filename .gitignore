@@ -43,3 +43,6 @@ next-env.d.ts
 # réglages personnels de Claude Code
 .claude/settings.local.json
 !.env.example
+
+# parties de Sylve en local
+/.data/

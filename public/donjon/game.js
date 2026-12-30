@@ -1,4 +1,5 @@
 // Affichage, commandes et réseau. Les règles : sim.js. Le paysage et les particules : decor.js. Les mondes et créatures : mondes.js. Le héros : hero.js.
+import { changed } from "./sauvegarde.js"; // en premier : met la bonne partie en place avant qu'on la lise
 import { typeOf, AUTEL, BETS, blocked, bossName, CHARMES, DEFI_TREE, epreuve, isRune, PATHS, price, purse, RIEN, RUNES, SHOP, climb, crans, create, dashWait, DT, gilded, FLAT, FOES, thorn, geyserOn, grow, H, NEXT, LEVELS, moveHero, pick, plan, ranger, need, stage, step, STORY, PACTES, might, swing, tempo, RIVAL, treeCost, W, WORLDS } from "./sim.js";
 import { boost, booster, doree, doreesOf, CADEAUX, DECK, deckOf, elementOf, ELEMENTS, FUSIONS, isCard, kindOf, LEAST, levelsOf, most, OUVRE, POWERS, RONCE, tally, TYPES, upgrade } from "./cartes.js";
 import { awake, BONUS, branch, drop, FAMILIES, find, forge, graft, raised, RARITY, SUBS, TINT, WAKE, WAKE_WOOD, wildId, WOODS } from "./branches.js";
@@ -28,7 +29,7 @@ let decor; try { decor = createDecor($("fond"), $("air")); } catch (e) { console
 
 for (const e of document.querySelectorAll("[data-signe]")) e.prepend(sign(e.dataset.signe));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(`donjon:${k}`)) ?? d; } catch { return d; } };
-const save = (k, v) => { try { localStorage.setItem(`donjon:${k}`, JSON.stringify(v)); } catch {} };
+const save = (k, v) => { try { const key = `donjon:${k}`, s = JSON.stringify(v); if (localStorage.getItem(key) === s) return; localStorage.setItem(key, s); changed(); } catch {} };
 const query = new URLSearchParams(location.search); // ?sp=cat&co=0 : le personnage de l'app, comme pour l'Usine
 // Le fagot : toutes les branches trouvées. `held` : celle qu'on tient dans chaque style ; `fam` : le style choisi.
 const starter = (f) => { let b; do b = branch(find(f)); while (b.rare || SUBS[b.sub] !== SUBS[branch(f).sub]); return b.id; }; // une première branche simple, mais déjà unique
@@ -447,10 +448,10 @@ function showBook() {
   $("betes").replaceChildren(...Object.keys(all).map((k) => { const n = bilan.tues[k] ?? 0, boss = k in CHIEFS, w = boss ? (k === "brute" ? 0 : Number(k.replace(/\D/g, ""))) : HOME[k], kind = boss ? k.replace(/\d/g, "") : k, pic = { fam: boss ? "ombre" : "bete", name: n ? all[k][0] : "?", art: () => lair(k, kind, w, boss, !!n), cls: n ? "" : "close" }, e = card({ ...pic, key: `bete${k}${!!n}` });
     e.onclick = () => zoom(card({ ...pic, text: n ? `${cap(all[k][1])}.${open_("elements") ? ` Craint ${ELEMENTS[typeOf(w, kind).craint].le}.` : ""}` : `Tu ne l'as pas encore vaincue. ${boss ? "Elle garde" : "Elle vit dans"} ${WORLDS[w].name.replace(/^L/, "l")}.` }), n ? [el("p", "centre", el("b", "", `${n} victoire${n > 1 ? "s" : ""}`))] : []); return e; }));
 }
-/** Repartir de zéro : on demande une fois, puis on efface tout ce que le jeu retient sur ce téléphone. */
+/** Repartir de zéro : on demande une fois, puis on efface tout ce que le jeu retient, ici et sur le serveur. */
 $("effacer").onclick = () => { $("effacer").hidden = true; $("surtout").hidden = false; $("surtout").scrollIntoView({ block: "end" }); };
 $("nonrien").onclick = () => { $("effacer").hidden = false; $("surtout").hidden = true; };
-$("ouitout").onclick = () => { for (const k of Object.keys(localStorage)) if (k.startsWith("donjon:")) localStorage.removeItem(k); location.reload(); };
+$("ouitout").onclick = () => { for (const k of Object.keys(localStorage)) if (k.startsWith("donjon:")) localStorage.removeItem(k); changed(); location.reload(); };
 const find_ = (k) => bundle.find((b) => branch(b).sub === k) ?? `${k}-7.0`;
 $("pagearmes").onclick = () => { records = false; arms = true; showBook(); }; $("pagebetes").onclick = () => { records = arms = false; showBook(); }; $("pagerecords").onclick = () => { arms = false; records = true; showBook(); };
 for (const b of $("onglets").children) b.prepend(icon(`o-${b.dataset.page}`));
